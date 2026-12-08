@@ -222,7 +222,9 @@ database, so a shared project means local development writes to real family data
 ### 1. Node version
 
 Next 16 requires **Node ≥ 20.9**. On Vercel that's _Project Settings → Node.js
-Version_ — the default for new projects is fine; check it on an older one.
+Version_ — the default for new projects is fine; check it on an older one. Report
+tracing (`BRAINTRUST_API_KEY`, see `.env.local.example`) needs **Node ≥ 22.18**:
+choose 22.x or 24.x.
 
 ### 2. Import the repo and set the environment
 
