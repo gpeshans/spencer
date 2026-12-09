@@ -26,7 +26,14 @@ function fakeSdk() {
     };
   };
   const logger = { startSpan: vi.fn(span), flush: vi.fn(async () => {}) };
-  return { spans, span, logger, initLogger: vi.fn<(options: Logged) => typeof logger>(() => logger) };
+  /** What each state was built with: the real one sends upload errors to its onFlushError. */
+  const states: Array<{ options: Logged }> = [];
+  class BraintrustState {
+    constructor(readonly options: Logged) {
+      states.push(this);
+    }
+  }
+  return { spans, span, logger, states, BraintrustState, initLogger: vi.fn<(options: Logged) => typeof logger>(() => logger) };
 }
 
 let sdk: ReturnType<typeof fakeSdk>;
@@ -35,7 +42,7 @@ let warn: MockInstance<typeof console.warn>;
 beforeEach(() => {
   sdk = fakeSdk();
   vi.resetModules();
-  vi.doMock('braintrust', () => ({ initLogger: sdk.initLogger }));
+  vi.doMock('braintrust', () => ({ BraintrustState: sdk.BraintrustState, initLogger: sdk.initLogger }));
   vi.stubEnv('BRAINTRUST_API_KEY', ' bt-test-key\n');
   vi.stubEnv('VERCEL_ENV', 'production');
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -114,7 +121,8 @@ describe('traceRun', () => {
     await traceRun(RUN_ID, async () => failed);
 
     expect(sdk.initLogger).toHaveBeenCalledOnce();
-    expect(sdk.initLogger).toHaveBeenCalledWith(expect.objectContaining({ projectName: 'spencer-reports', apiKey: 'bt-test-key' }));
+    expect(sdk.states).toHaveLength(1);
+    expect(sdk.initLogger).toHaveBeenCalledWith({ projectName: 'spencer-reports', apiKey: 'bt-test-key', state: sdk.states[0] });
     const [first, second] = sdk.spans;
     expect(first).toEqual({
       args: { name: 'report.run', type: 'task' },
@@ -226,6 +234,17 @@ describe('traceRun', () => {
     ).resolves.toBe(succeeded);
     expect(sdk.spans[0].ends).toEqual([{}]);
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('warns when an upload fails', async () => {
+    const { traceRun } = await tracing();
+    await traceRun(RUN_ID, async () => succeeded);
+    const [state] = sdk.states;
+    expect(state.options).toEqual({ apiKey: 'bt-test-key', onFlushError: expect.any(Function) });
+
+    const rejected = new Error('401 invalid API key');
+    (state.options.onFlushError as (error: unknown) => void)(rejected);
+    expect(warn).toHaveBeenCalledWith('report tracing: an upload failed:', rejected);
   });
 
   it('runs untraced when the SDK fails to load', async () => {

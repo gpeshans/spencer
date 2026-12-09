@@ -30,12 +30,12 @@ function getTracer(): Promise<Logger | null> {
     const apiKey = process.env.BRAINTRUST_API_KEY?.trim();
     if (!apiKey) return null;
     try {
-      const { initLogger } = await import('braintrust');
-      return initLogger({
-        projectName: reportsConfig.tracing.project,
-        apiKey,
-        onFlushError: (error) => warn('an upload failed', error),
-      });
+      const { BraintrustState, initLogger } = await import('braintrust');
+      // The SDK reports a failed upload, such as a rejected key, only to a
+      // callback that the uploading state was built with; initLogger ignores
+      // its own onFlushError.
+      const state = new BraintrustState({ apiKey, onFlushError: (error) => warn('an upload failed', error) });
+      return initLogger({ projectName: reportsConfig.tracing.project, apiKey, state });
     } catch (error) {
       warn('off, the Braintrust SDK failed to start', error);
       return null;
