@@ -30,11 +30,13 @@ export const reportsConfig = {
   /** How often the report page polls a run that is working without a stream. */
   pollMs: 2000,
   /**
-   * Production traces in Braintrust, sent only when BRAINTRUST_API_KEY is set
-   * (lib/reports/tracing.ts). They carry metadata and metrics only (decided 2026-12-09).
+   * Braintrust, used only where BRAINTRUST_API_KEY is set. Production report
+   * runs send it traces, metadata and metrics only (lib/reports/tracing.ts,
+   * decided 2026-12-09), and each CI eval run becomes one of its experiments
+   * (evals/reports/README.md, "Running in CI").
    */
-  tracing: {
-    /** The Braintrust project; the SDK creates it on first use. */
+  braintrust: {
+    /** The project for both; the SDK creates it on first use. */
     project: 'spencer-reports',
   },
 } as const;

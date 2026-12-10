@@ -137,7 +137,8 @@ export const STATE = {
 
 class CeilingReached extends Error {}
 
-const readLines = <T>(file: string): T[] =>
+/** A JSONL file's records; none when the file doesn't exist. */
+export const readLines = <T>(file: string): T[] =>
   existsSync(file)
     ? readFileSync(file, 'utf8')
         .split('\n')
@@ -395,7 +396,7 @@ export function summarize(summary: EvalSummary): string {
   return `${lines.filter((line, index, all) => line !== '' || all[index - 1] !== '').join('\n')}\n`;
 }
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);

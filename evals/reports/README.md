@@ -34,10 +34,43 @@ Flags:
 | `--concurrency N` | 3 | Run this many cases at once. |
 | `--variant` | `baseline` | `baseline` or `v1`, `v2`, …: the only names the report reads. |
 | `--max-usd X` | 12 | No new case starts once X dollars are spent. Cases already running can still finish, each within its own $0.50 budget. |
+| `--out <folder>` | `results/` | Write the results there instead. CI gives it an empty folder, so every case runs. Not with `--fake-llm`, which always uses a temporary folder. |
 
 For a variant, put one line saying what changed in `results/v1/change.md`; the report shows it.
 
 A run resumes. Results are written as each case finishes, and a rerun only does the (case, rep) pairs that have no result yet, so an interrupted run loses nothing. To start a variant again, delete its folder.
+
+The command exits with 1 when an attempt broke isolation (a security bug, see below) or when no attempt was scored.
+
+## Running in CI
+
+[`.github/workflows/evals.yml`](../../.github/workflows/evals.yml) runs the eval in GitHub Actions and uploads it to Braintrust. **Each run spends about $1.60**, so it never starts on its own:
+
+- **On a pull request:** add the `run-evals` label. Only branches of this repository run: pull requests from forks get no secrets. The run takes the label off, so adding it again starts another run.
+- **By hand:** Actions → Report evals → Run workflow. A run on `main` is what pull requests are compared with.
+
+A run:
+
+1. runs every case once into an empty folder, with `--max-usd 3`;
+2. uploads every attempt to the Braintrust project `spencer-reports` as one experiment, named `pr-<number>-run-<n>` or `<branch>-run-<n>`, where `<n>` is the workflow's run number;
+3. compares it with the latest CI run on `main`, and comments the result on the pull request. The job summary also lists every attempt;
+4. keeps the results and the transcripts as an artifact for 30 days.
+
+It fails when an attempt breaks isolation, when no attempt was scored, or when the upload fails. A lower score doesn't fail it: read the comparison.
+
+What goes where:
+
+- **Braintrust** gets each attempt whole: the question, the expected and the found facts, the three grades, tokens and cost. The household is made up, so nothing real is sent. The transcripts stay on GitHub.
+- **The comment and the job summary** name the experiment but don't link to it: the link would show the Braintrust organization's name, and this repository is public. For the same reason, anyone signed in to GitHub can download the artifact. It holds only the made-up data and the prompts, which are in this repository anyway.
+
+**What a run is compared with.** By default, Braintrust compares a run with the latest run on the same branch, which for a pull request is never `main`. So the uploader looks up the latest CI run on `main` itself, by the experiment's metadata, and sets it as the base. Until `main` has a CI run, a pull request's run is uploaded without a comparison.
+
+**Secrets** (Settings → Secrets and variables → Actions):
+
+- `ANTHROPIC_API_KEY_CI`: a key of its own, in an Anthropic Console workspace with a monthly spend limit, so a leaked CI secret can't run up the production key.
+- `BRAINTRUST_API_KEY`.
+
+**From your machine:** with `BRAINTRUST_API_KEY` in `.env.local`, `npm run reports:eval:upload -- evals/reports/results/v1` uploads a variant's results. The experiment is named `local-<commit>-<time>`, and it is never what a pull request is compared with. The key in `.env.local` also turns on production-style traces for `npm run dev`.
 
 ## Reading the results
 

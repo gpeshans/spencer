@@ -581,7 +581,7 @@ Execution continues in `after()`, so it survives a closed tab. Small mutations (
 - `SUPABASE_SECRET_KEY`
 - `CRON_SECRET`
 - `REPORTS_SCOPE_KEY` (the same value is stored in Vault, §5.2)
-- `BRAINTRUST_API_KEY` (optional, Production only: turns on production traces, §10)
+- `BRAINTRUST_API_KEY` (optional, Production only: turns on production traces, §10). CI has its own copy, a GitHub secret, to upload eval runs (§11).
 
 **Types:** `types/database.ts` is updated for the new tables.
 
@@ -625,6 +625,7 @@ Execution continues in `after()`, so it survives a closed tab. Small mutations (
     - **Grading is by code**, on the raw results and the derived values: the right outcome, every expected value (to the cent, or a percentage rounded to a tenth), and isolation. The expected values are worked out from the data in plain code, and a database test checks them against the reporting views.
     - **The grader's own tests:** an oracle passes every case and empty runs fail them. The harness is tested offline with a scripted LLM.
     - **Results** go to `evals/reports/results/<variant>/` in the Claude API skill's eval layout, and `npm run reports:eval:report` renders them.
+    - **In CI** (`.github/workflows/evals.yml`, built 2026-12), it runs only when started by hand or when a pull request gets the `run-evals` label. Each run becomes a Braintrust experiment in the same project as the production traces. It is compared with the latest CI run on `main`, and the result goes on the pull request as a comment. The run fails only on broken isolation, when nothing was scored, or when the upload fails. Details: `evals/reports/README.md`, "Running in CI".
 
 ## 12. Cost estimate (Opus 5.5; to be measured)
 

@@ -13,7 +13,8 @@
     "reports:model": "tsx scripts/reports-model.ts",
     "reports:model:live": "tsx --env-file=.env.local scripts/reports-model.ts --url",
     "reports:smoke": "tsx --env-file=.env.local scripts/reports-smoke.ts",
-    "reports:eval": "tsx --env-file=.env.local scripts/reports-eval.ts",
+    "reports:eval": "tsx --env-file-if-exists=.env.local scripts/reports-eval.ts",
+    "reports:eval:upload": "tsx --env-file-if-exists=.env.local scripts/reports-eval-upload.ts",
     "reports:eval:report": "node evals/reports/build-report-lite.mjs evals/reports/results"
   },
   "dependencies": {
