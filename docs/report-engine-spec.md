@@ -581,6 +581,7 @@ Execution continues in `after()`, so it survives a closed tab. Small mutations (
 - `SUPABASE_SECRET_KEY`
 - `CRON_SECRET`
 - `REPORTS_SCOPE_KEY` (the same value is stored in Vault, §5.2)
+- `BRAINTRUST_API_KEY` (optional, Production only: turns on production traces, §10)
 
 **Types:** `types/database.ts` is updated for the new tables.
 
@@ -594,7 +595,12 @@ Execution continues in `after()`, so it survives a closed tab. Small mutations (
 - **Logs.**
   - Structured JSON logs (on Vercel) carry `run_id` on every line.
   - They never contain row data, prompts or SQL literals.
-- **Tracing.**
+- **Production traces (Braintrust, built 2026-12).**
+  - Spencer sends them only when `BRAINTRUST_API_KEY` is set (`lib/reports/tracing.ts`), to the project named in `reports.config.ts`. The engine doesn't know about them: spencer builds the spans from `onCall`.
+  - Each piece of work on a run is one trace: a `report.run` span with the run's id, Vercel environment, status, stage and error code, and an `llm` span per model request, with its model, stage, attempt, fallback, tokens, cost and timings.
+  - Metadata and metrics only: no question, prompt, SQL or row leaves spencer. The Anthropic client isn't wrapped, since that is what would send prompts.
+  - Tracing never fails a run, and the upload is awaited inside `after()`.
+- **Tracing (OpenTelemetry, not built).**
   - OpenTelemetry spans go through `@opentelemetry/api` only, so they do nothing unless the app registers an SDK.
   - They follow the GenAI and database conventions, with content capture off.
   - They're compatible with Langfuse, if wanted later.

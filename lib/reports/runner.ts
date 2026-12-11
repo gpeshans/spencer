@@ -23,6 +23,7 @@ import { reportsEnv } from './env';
 import { createEventStream } from './sse';
 import { stalledFailure, type StoredRun } from './status';
 import { claimRun, recordEvent, recordLlmCall, recordProbes, recordQuery, saveRun, spentSince, type Owner } from './store';
+import { flushTraces, traceRun, type TraceLlmCall } from './tracing';
 
 /**
  * Runs a report through the engine for one person: their household's signed
@@ -56,8 +57,18 @@ export async function dailyBudgetLeft(): Promise<boolean> {
   return (await dailyBudget.before('check')).ok;
 }
 
-/** Runs whatever comes next for the run: planning, then execution if nothing pauses it. */
-async function drive(initial: RunState, owner: Owner, emit: (state: RunState) => void): Promise<RunState> {
+/** Runs whatever comes next for the run, inside its trace (lib/reports/tracing.ts). */
+function drive(initial: RunState, owner: Owner, emit: (state: RunState) => void): Promise<RunState> {
+  return traceRun(initial.id, (traceLlmCall) => advance(initial, owner, emit, traceLlmCall));
+}
+
+/** Planning, then execution if nothing pauses the run. */
+async function advance(
+  initial: RunState,
+  owner: Owner,
+  emit: (state: RunState) => void,
+  traceLlmCall: TraceLlmCall,
+): Promise<RunState> {
   let latest = initial;
   const deadline = AbortSignal.timeout(RUN_DEADLINE_MS);
   try {
@@ -67,7 +78,10 @@ async function drive(initial: RunState, owner: Owner, emit: (state: RunState) =>
     const llm = createAnthropicProvider({
       apiKey: env.anthropicApiKey,
       guard: allGuards(budget, dailyBudget),
-      onCall: (call) => recordLlmCall(initial.id, owner.ownerId, call),
+      onCall: (call) => {
+        traceLlmCall(call);
+        return recordLlmCall(initial.id, owner.ownerId, call);
+      },
     });
     const run = (queries: readonly ReportQuery[]) =>
       engine.executor.run({
@@ -159,13 +173,14 @@ export function streamRun(state: RunState, owner: Owner): Response {
   const events = createEventStream();
   events.send('state', state);
   const work = drive(state, owner, (next) => events.send('state', next)).finally(() => events.close());
-  after(() => work);
+  // The trace uploads once the stream has closed, still inside the function.
+  after(() => work.finally(flushTraces));
   return events.response;
 }
 
 /** Starts work after the response, unwatched; the page polls the run. */
 export function runInBackground(state: RunState, owner: Owner): void {
-  after(() => drive(state, owner, () => {}));
+  after(() => drive(state, owner, () => {}).finally(flushTraces));
 }
 
 /**
