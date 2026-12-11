@@ -1,0 +1,99 @@
+# How Spencer works
+
+This page is for anyone who wants to understand or change Spencer. To set it up, see [Self-hosting Spencer](self-hosting.md).
+
+- [The household](#the-household)
+- [Spendings](#spendings)
+- [Income](#income)
+- [Categories and budget buckets](#categories-and-budget-buckets)
+- [Month and Year](#month-and-year)
+- [Reports](#reports)
+- [Security](#security)
+- [Project map](#project-map)
+
+## The household
+
+Each person belongs to a household: a row in `groups`. The migrations create one household, Family, and the sign-up trigger puts every new account in it. Row-level security scopes every table to the household of the person asking, so people in one household never see another's data.
+
+## Spendings
+
+A spending has an amount, a category, a date, an optional note and the person who entered it. The database fills in the household and the person from the session, so a client can't choose them.
+
+Tap the pencil on any spending, in the month's list or inside a bucket, to edit it in a bottom sheet; the bin icon deletes it. Anyone in the household can edit or delete any spending (`0006_edit_spendings`), but the author never changes. When a spending moves to another category, a trigger moves it to that category's bucket too.
+
+## Income
+
+Income is per category (salary, bonus and so on) and **effective-dated**: a change applies from the current month on, and every month before keeps its own figure. So a raise doesn't rewrite last year. A row dated far in the past applies to every month until a later one replaces it; see [Setting an income that has always applied](self-hosting.md#setting-an-income-that-has-always-applied).
+
+## Categories and budget buckets
+
+Each household has its own categories, which you edit in the app under _Categories & budget_: add, rename or archive them, and pick an icon and a colour. They live in `public.categories`, seeded with 14 expense and 5 income categories. Spendings refer to a category by its key, so archiving one keeps its history intact. `lib/categories.ts` keeps the catch-all **Other** at the end of every list.
+
+Every expense category belongs to one of four **buckets**, which show how the income is split:
+
+| Bucket | Default target |
+|---|---|
+| Needs | 20 % |
+| Wants | 10 % |
+| Savings & Investments | 40 % |
+| Emergency | 30 % |
+
+You choose each category's bucket and the targets on the same screen; the targets must add up to 100 %. A trigger copies the bucket onto each spending from its category, and the targets live in `bucket_targets` (`0004_buckets`, `0005_editable_categories`).
+
+## Month and Year
+
+**Month** shows the income, what's been spent and what's left; each bucket against its goal, with its categories and spendings a tap away; a donut by category; the split by person; and the month's spendings day by day.
+
+**Year** shows the same for the whole year: income, spent and saved; spending month by month; the buckets against their goals; the categories; and twelve stacked bars split by person.
+
+Each person keeps the same colour everywhere, assigned in the order people joined (`lib/members.ts`), so the colours don't shift from month to month.
+
+## Reports
+
+Reports answer a question in plain language with a report: a headline, short insights, charts, tables and a PDF. The engine lives in `packages/report-engine`, to be published as `querybrief`, and [the report engine spec](report-engine-spec.md) describes it in full. In short:
+
+1. **Understand and plan.** Claude, Anthropic's model, reads the question and plans the report's sections against a description of the reporting views (`supabase/reporting/semantic-model.json`). An unclear question gets a question back. A large plan, or one that might go over its budget, waits for your approval first.
+2. **Write and check the SQL.** Claude writes each section's SQL, and code checks it with the real Postgres parser before it runs: a single `SELECT`, over the reporting views only, calling only allow-listed functions.
+3. **Run it.** All of a report's SQL runs in one read-only transaction, under the separate `reports_login` database login, which sees only the asking household's rows.
+4. **Verify and narrate.** Code recomputes the numbers it can with SQL compiled from the plan, and marks any section it couldn't verify. Claude then writes the headline and insights from the checked results.
+
+## Security
+
+- **Only people on the allow-list get in, and the database enforces it.** Sign-in is Google only. The sign-up trigger refuses any address missing from `allowed_emails`. The household lookup behind every row-level security policy checks the list too (`0010_allow_list_gates_access`), so removing an address cuts that account off at once, even mid-session. The app reads `ALLOWED_EMAILS` only to send other accounts away with a clear message.
+- **Every table is scoped and locked down.** Row-level security scopes each table to the household. Tables have only the grants they need (`0007_tighten_table_grants`). The allow-list itself is hidden from the API (`0002_lock_allowed_emails`). Direct API writes can't change a spending's author or store malformed values (`0009_reporting_hardening`).
+- **Sign-in redirects are pinned.** In production, sign-in returns to `NEXT_PUBLIC_SITE_URL` rather than to a host named in the request's headers, so a spoofed header can't send someone elsewhere once they're signed in. The session cookies are `Secure` there too.
+- **Reports are read-only.** Their SQL runs as a separate login, read-only, over views only. It's scoped to one household by a value signed with a key kept in Supabase Vault, so even wrong SQL can't reach another household's rows. Each report and each day have a spending cap (`reports.config.ts`).
+- **What leaves your Supabase project:**
+  - Google sees sign-ins.
+  - Anthropic sees report questions, their query results, and your category, bucket and person names, and only when someone runs a report.
+  - Braintrust, if you set it up, sees report metadata only: models, stages, tokens, cost and timing.
+
+## Project map
+
+```
+app/
+  (app)/                 signed-in screens, with the header and the bottom bar
+    page.tsx             Add spending (home)
+    overview/            Month
+    year/                Year
+    income/              Monthly income
+    settings/            Categories & budget
+    reports/             Reports: ask a question, read a report
+  api/reports/           report runs: start, follow, answer, approve, reject, PDF
+  login/                 Google sign-in
+  auth/callback/         the sign-in code exchange and the allow-list check
+components/              the screens' parts; ui/ is shadcn/ui
+lib/                     Supabase clients, session, categories, formatting, server actions, reports
+packages/report-engine/  the report engine, published separately as querybrief
+proxy.ts                 session refresh and the sign-in redirect (Next.js 16 Proxy)
+reports.config.ts        the report engine's settings: models, limits, timeouts
+supabase/migrations/     schema, row-level security and triggers (0001 → 0010)
+supabase/reporting/      the semantic model the report planner reads
+evals/reports/           the report evaluation: questions, made-up data, grading
+scripts/                 report model, smoke-test and evaluation commands
+tests/db/                database tests on a throwaway Postgres (needs Docker)
+types/                   hand-written database types and view models
+docs/                    these guides, the report engine spec and the README images
+```
+
+The app is a PWA: you can install it on a phone's home screen, but it has no offline mode.
