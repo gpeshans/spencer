@@ -1,0 +1,85 @@
+# The report eval in CI, uploaded to Braintrust (evals/reports/README.md,
+# "Running in CI"). Each run spends about $1.60 of Anthropic credit, so it
+# never starts on its own: start it from the Actions tab, or add the run-evals
+# label to a pull request from this repository. The run removes the label, so
+# adding it again starts another run.
+name: Report evals
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+# One eval at a time per pull request; another label's run, which skips the job, can't displace a queued one.
+concurrency:
+  group: report-evals-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name }}
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    # Pull requests from forks get no secrets, so only this repository's own branches run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-evals' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Take the label off
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: >-
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/run-evals" --silent ||
+          echo "::warning::Couldn't remove the run-evals label."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Every case once, on a throwaway Postgres in Docker. --max-usd stops new cases once $3 is spent.
+      - name: Run the eval
+        timeout-minutes: 20
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_CI }}
+        run: npm run reports:eval -- --out "$RUNNER_TEMP/report-eval" --max-usd 3
+
+      - name: Upload to Braintrust
+        if: ${{ !cancelled() }}
+        env:
+          BRAINTRUST_API_KEY: ${{ secrets.BRAINTRUST_API_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npm run reports:eval:upload -- "$RUNNER_TEMP/report-eval/baseline" --markdown "$RUNNER_TEMP/comment.md"
+
+      - name: Comment on the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -s "$RUNNER_TEMP/comment.md" ]; then
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+          fi
+
+      - name: Keep the results and transcripts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-eval
+          path: ${{ runner.temp }}/report-eval
+          retention-days: 30
+          if-no-files-found: ignore
+          overwrite: true

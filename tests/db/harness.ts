@@ -25,7 +25,7 @@ export interface TestDatabase {
 /**
  * Starts a throwaway Postgres container on a random local port. Containers
  * carry the label `spencer-dbtest`, so a crashed run can be cleaned up with
- * `docker rm -f $(docker ps -q --filter label=spencer-dbtest)`.
+ * `docker rm -f -v $(docker ps -q --filter label=spencer-dbtest)`.
  */
 export async function startDatabase(): Promise<TestDatabase> {
   const name = `spencer-dbtest-${randomBytes(4).toString('hex')}`;
@@ -42,8 +42,10 @@ export async function startDatabase(): Promise<TestDatabase> {
     ],
     { stdio: 'ignore' },
   );
+  // -v: the image keeps its data in a volume, which --rm deletes only when the
+  // container stops by itself. Without it, every test database leaves its volume behind.
   const removeContainer = () => {
-    spawnSync('docker', ['rm', '-f', name], { stdio: 'ignore' });
+    spawnSync('docker', ['rm', '-f', '-v', name], { stdio: 'ignore' });
   };
 
   try {

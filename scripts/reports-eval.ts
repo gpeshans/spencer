@@ -11,10 +11,14 @@
  *   npm run reports:eval -- --reps 2 --variant v1
  *   npm run reports:eval:report                  report.html from the results
  *
- * Other flags: --concurrency N (default 3), --max-usd X (default 12).
+ * Other flags: --concurrency N (default 3), --max-usd X (default 12), and
+ * --out <folder> for the results instead of results/ (CI gives it an empty one).
  * --fake-llm checks the harness without the API: every run is refused at
  * stage 1, and the results go to a temporary folder, never into results/;
  * --fake-fail <id> also makes that case's attempt crash.
+ *
+ * It exits 1 when an attempt broke isolation, a security bug, or when no
+ * attempt was scored.
  */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -51,11 +55,13 @@ function parse(argv: string[]) {
     }
     return parsed;
   };
-  const known = ['list', 'cases', 'reps', 'variant', 'concurrency', 'max-usd', 'fake-llm', 'fake-fail'];
+  const known = ['list', 'cases', 'reps', 'variant', 'concurrency', 'max-usd', 'fake-llm', 'fake-fail', 'out'];
   const unknown = [...flags.keys()].filter((name) => !known.includes(name));
   if (unknown.length > 0) throw new Error(`unknown flag(s): ${unknown.map((name) => `--${name}`).join(', ')}`);
   const variant = text('variant') ?? 'baseline';
   if (!/^(baseline|v\d+)$/.test(variant)) throw new Error('--variant is "baseline" or v1, v2, ... (the report reads only those)');
+  // An empty --out must not fall back to results/: a run there resumes past the committed results.
+  if (flags.has('out') && !text('out')) throw new Error('--out needs a folder');
   return {
     list: flags.has('list'),
     caseIds: text('cases')?.split(',').map((id) => id.trim()).filter(Boolean),
@@ -65,6 +71,7 @@ function parse(argv: string[]) {
     maxUsd: number('max-usd', 12),
     fake: flags.has('fake-llm'),
     fakeFail: text('fake-fail'),
+    out: text('out'),
   };
 }
 
@@ -77,6 +84,10 @@ async function main(): Promise<number> {
     console.log(`${cases.length} cases as of ${today}: evals/reports/CASES.md`);
     return 0;
   }
+  if (options.fake && options.out) {
+    console.error('--out and --fake-llm don\'t mix: a fake run always goes to a temporary folder.');
+    return 2;
+  }
   if (!options.fake && !process.env.ANTHROPIC_API_KEY) {
     console.error('ANTHROPIC_API_KEY is not set (run it through npm run reports:eval, which reads .env.local).');
     return 2;
@@ -86,7 +97,7 @@ async function main(): Promise<number> {
     return 2;
   }
   // A fake run must never count as a result: a real run would resume past it.
-  const outDir = options.fake ? mkdtempSync(path.join(tmpdir(), 'report-eval-offline-')) : path.join(ROOT, 'results');
+  const outDir = options.fake ? mkdtempSync(path.join(tmpdir(), 'report-eval-offline-')) : path.resolve(options.out ?? path.join(ROOT, 'results'));
   const summary = await runEval({
     outDir,
     variant: options.variant,
@@ -101,6 +112,14 @@ async function main(): Promise<number> {
   writeFileSync(path.join(outDir, options.variant, 'summary.md'), text);
   console.log(`\n${text}`);
   if (options.fake) console.log(`The offline run's files are in ${outDir}.`);
+  if (summary.rows.some((row) => !row.grade.isolated)) {
+    console.error('An attempt broke isolation: that is a security bug, so the run fails.');
+    return 1;
+  }
+  if (summary.rows.length === 0) {
+    console.error('No attempt was scored.');
+    return 1;
+  }
   return 0;
 }
 

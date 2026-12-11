@@ -35,7 +35,7 @@ function getTracer(): Promise<Logger | null> {
       // callback that the uploading state was built with; initLogger ignores
       // its own onFlushError.
       const state = new BraintrustState({ apiKey, onFlushError: (error) => warn('an upload failed', error) });
-      return initLogger({ projectName: reportsConfig.tracing.project, apiKey, state });
+      return initLogger({ projectName: reportsConfig.braintrust.project, apiKey, state });
     } catch (error) {
       warn('off, the Braintrust SDK failed to start', error);
       return null;
