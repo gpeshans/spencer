@@ -270,7 +270,7 @@ function RunDetails({ run }: { run: RunState }) {
   if (run.costUsd <= 0 && failed.length === 0 && errorDetails.length === 0) return null;
   return (
     <details className="text-xs text-muted-foreground">
-      <summary className="w-fit cursor-pointer select-none hover:text-foreground">Details</summary>
+      <summary className="-my-2 w-fit cursor-pointer py-2 select-none hover:text-foreground">Details</summary>
       <div className="mt-2 flex flex-col gap-2 break-words">
         {run.costUsd > 0 && <p>This report cost {usd(run.costUsd)} in model usage.</p>}
         {failed.map((result) => (

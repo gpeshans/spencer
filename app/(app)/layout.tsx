@@ -4,6 +4,7 @@ import { AppHeader } from '@/components/app-header';
 import { BottomNav } from '@/components/bottom-nav';
 import { CategoriesProvider } from '@/components/categories-provider';
 import { HouseholdProvider } from '@/components/household-provider';
+import { Sidebar } from '@/components/sidebar';
 import { getCategories } from '@/lib/categories-data';
 import { getGroupContext } from '@/lib/session';
 
@@ -21,18 +22,39 @@ export default async function AppLayout({
   // provider, so every screen resolves category label/icon/color/bucket from one
   // source (kept serializable — icons are resolved from names client-side).
   const { expense, income } = await getCategories();
+  const profile = {
+    me: ctx.profile,
+    groupName: ctx.group.name,
+    members: ctx.members,
+    isOwner: ctx.isOwner,
+    isAdmin: ctx.isAdmin,
+  };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <AppHeader me={ctx.profile} groupName={ctx.group.name} members={ctx.members} isOwner={ctx.isOwner} isAdmin={ctx.isAdmin} />
-      <HouseholdProvider household={ctx.household}>
-        <CategoriesProvider expense={expense} income={income}>
-          <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]">
-            {children}
-          </main>
-        </CategoriesProvider>
-      </HouseholdProvider>
-      <BottomNav />
-    </div>
+    <HouseholdProvider household={ctx.household}>
+      <CategoriesProvider expense={expense} income={income}>
+        <a
+          href="#content"
+          className="fixed top-2 left-2 z-[70] rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground not-focus:sr-only"
+        >
+          Skip to content
+        </a>
+        {/* One of two: the header and bottom bar on a phone, the sidebar on anything wider. */}
+        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col tablet:max-w-none tablet:flex-row">
+          <AppHeader {...profile} />
+          <Sidebar {...profile} />
+          <div className="min-w-0 flex-1 tablet:pr-[env(safe-area-inset-right)]">
+            <main
+              id="content"
+              tabIndex={-1}
+              className="mx-auto w-full max-w-6xl pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none tablet:px-2 tablet:pt-2 tablet:pb-8 lg:px-6 lg:pt-4"
+            >
+              {children}
+            </main>
+          </div>
+        </div>
+        <BottomNav />
+      </CategoriesProvider>
+    </HouseholdProvider>
   );
 }

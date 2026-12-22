@@ -8,9 +8,8 @@ import { getProfile } from '@/lib/session';
 type Result = { error: string | null };
 
 function revalidateAll() {
-  revalidatePath('/');
-  revalidatePath('/overview');
-  revalidatePath('/year');
+  // Spendings, or totals of them, are on nearly every page.
+  revalidatePath('/', 'layout');
 }
 
 export async function addSpending(input: {

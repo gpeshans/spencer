@@ -73,7 +73,7 @@ export function BucketGoals({
 
         const bar = (
           <>
-            <div className="flex items-baseline justify-between gap-2 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: b.color }} />
                 <span className="truncate font-medium">{b.label}</span>
@@ -87,7 +87,7 @@ export function BucketGoals({
                   />
                 )}
               </span>
-              <span className="shrink-0 tabular-nums">
+              <span className="ml-auto shrink-0 tabular-nums">
                 <span className="font-medium">{formatMoney(actual, household)}</span>
                 {hasIncome && (
                   <span className="text-muted-foreground"> / {formatMoney(targetAmount, household)}</span>

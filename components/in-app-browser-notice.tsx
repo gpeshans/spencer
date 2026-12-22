@@ -38,13 +38,13 @@ export function InAppBrowserNotice({ app, platform, path = '/' }: InAppBrowser &
             : 'Open Spencer in your browser to sign in. If the button does nothing, tap the ⋯ or share menu, then “Open in browser”.'}
         </p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {platform !== 'other' && (
-          <Button size="lg" className="h-11 flex-1" onClick={open}>
+          <Button size="lg" className="h-11 grow" onClick={open}>
             <ExternalLink /> Open in browser
           </Button>
         )}
-        <Button size="lg" variant="outline" className="h-11 flex-1" onClick={copy}>
+        <Button size="lg" variant="outline" className="h-11 grow" onClick={copy}>
           <Copy /> Copy link
         </Button>
       </div>

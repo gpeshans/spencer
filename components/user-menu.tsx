@@ -1,12 +1,13 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import { Download, FileChartColumn, House, LogOut, Monitor, Moon, SlidersHorizontal, Sun, Users, Wallet } from 'lucide-react';
+import { ChevronsUpDown, Download, LogOut, Monitor, Moon, Sun, Users } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 
+import { REPORTS, setupPages } from '@/components/nav-pages';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { initialsFrom } from '@/lib/format';
 import { memberName } from '@/lib/members';
@@ -29,14 +30,18 @@ export function UserMenu({
   members,
   isOwner,
   isAdmin,
+  inSidebar = false,
 }: {
   me: GroupMember;
   groupName: string;
   members: GroupMember[];
   isOwner: boolean;
   isAdmin: boolean;
+  /** At the foot of the sidebar, which already lists the pages. */
+  inSidebar?: boolean;
 }) {
   const router = useRouter();
+  const pages = inSidebar ? [] : [REPORTS, ...setupPages({ isOwner, isAdmin })];
   const { theme, setTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const install = useInstallPrompt();
@@ -54,22 +59,41 @@ export function UserMenu({
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label="Open profile menu"
-        className="rounded-full outline-none transition-transform focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
+        className={cn(
+          'outline-none focus-visible:ring-3',
+          inSidebar
+            ? 'flex w-full items-center justify-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-sidebar-accent focus-visible:ring-sidebar-ring data-[popup-open]:bg-sidebar-accent'
+            : '-m-1 rounded-full p-1 transition-transform focus-visible:ring-ring/50 active:scale-95',
+        )}
       >
-        <Avatar className="border">
+        <Avatar className={cn('border', inSidebar && 'border-sidebar-border text-foreground')}>
           {me.avatar_url ? (
             <AvatarImage src={me.avatar_url} alt="" referrerPolicy="no-referrer" />
           ) : null}
           <AvatarFallback>{initialsFrom(me.display_name, me.email)}</AvatarFallback>
         </Avatar>
+        {inSidebar && (
+          <>
+            <span className="hidden min-w-0 flex-1 lg:block">
+              <span className="block truncate text-sm font-medium text-sidebar-accent-foreground">{memberName(me)}</span>
+              <span className="block truncate text-xs">{groupName}</span>
+            </span>
+            <ChevronsUpDown className="hidden size-4 shrink-0 lg:block" />
+          </>
+        )}
+        <span className="sr-only">Open profile menu</span>
       </Menu.Trigger>
 
       <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50 outline-none">
+        <Menu.Positioner
+          side={inSidebar ? 'top' : 'bottom'}
+          align={inSidebar ? 'start' : 'end'}
+          sideOffset={8}
+          className="z-50 outline-none"
+        >
           <Menu.Popup
             className={cn(
-              'w-64 origin-top-right rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg shadow-black/5 outline-none',
+              'max-h-(--available-height) w-64 origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border bg-popover px-1.5 pt-1.5 text-popover-foreground shadow-lg shadow-black/5 outline-none',
               'transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
             )}
           >
@@ -142,33 +166,16 @@ export function UserMenu({
               ))}
             </div>
 
-            <Menu.Separator className="my-1.5 h-px bg-border" />
-
-            <Menu.Item className={itemClass} onClick={() => router.push('/income')}>
-              <Wallet className="size-4 text-muted-foreground" />
-              Monthly income
-            </Menu.Item>
-
-            <Menu.Item className={itemClass} onClick={() => router.push('/reports')}>
-              <FileChartColumn className="size-4 text-muted-foreground" />
-              Reports
-            </Menu.Item>
-
-            <Menu.Item className={itemClass} onClick={() => router.push('/settings')}>
-              <SlidersHorizontal className="size-4 text-muted-foreground" />
-              Categories &amp; budget
-            </Menu.Item>
-
-            <Menu.Item className={itemClass} onClick={() => router.push('/household')}>
-              <Users className="size-4 text-muted-foreground" />
-              Members{isOwner && ' & household'}
-            </Menu.Item>
-
-            {isAdmin && (
-              <Menu.Item className={itemClass} onClick={() => router.push('/admin')}>
-                <House className="size-4 text-muted-foreground" />
-                Households
-              </Menu.Item>
+            {pages.length > 0 && (
+              <>
+                <Menu.Separator className="my-1.5 h-px bg-border" />
+                {pages.map(({ href, label, icon: Icon }) => (
+                  <Menu.Item key={href} className={itemClass} onClick={() => router.push(href)}>
+                    <Icon className="size-4 text-muted-foreground" />
+                    {label}
+                  </Menu.Item>
+                ))}
+              </>
             )}
 
             {(install.canPrompt || install.showIOSHint) && (
@@ -181,20 +188,22 @@ export function UserMenu({
               </>
             )}
 
-            <Menu.Separator className="my-1.5 h-px bg-border" />
-
-            <Menu.Item
-              className={cn(
-                itemClass,
-                'text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive',
-              )}
-              closeOnClick={false}
-              disabled={signingOut}
-              onClick={signOut}
-            >
-              <LogOut className="size-4" />
-              {signingOut ? 'Signing out…' : 'Sign out'}
-            </Menu.Item>
+            {/* Stays in view on a small phone, where the menu is taller than the screen. */}
+            <div className="sticky bottom-0 mt-1.5 bg-popover pb-1.5">
+              <Menu.Separator className="mb-1.5 h-px bg-border" />
+              <Menu.Item
+                className={cn(
+                  itemClass,
+                  'text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive',
+                )}
+                closeOnClick={false}
+                disabled={signingOut}
+                onClick={signOut}
+              >
+                <LogOut className="size-4" />
+                {signingOut ? 'Signing out…' : 'Sign out'}
+              </Menu.Item>
+            </div>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -245,7 +254,9 @@ function useInstallPrompt() {
   const isIOS = useSyncExternalStore(
     () => () => {},
     () =>
-      /ipad|iphone|ipod/i.test(navigator.userAgent) &&
+      // An iPad says it is a Mac, but no Mac has a touchscreen.
+      (/ipad|iphone|ipod/i.test(navigator.userAgent) ||
+        (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) &&
       !/crios|fxios|edgios/i.test(navigator.userAgent),
     () => false,
   );

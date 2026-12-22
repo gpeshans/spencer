@@ -11,10 +11,10 @@ export function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground tablet:text-sm">{label}</p>
       <p
         className={cn(
-          'mt-0.5 text-sm font-semibold leading-tight tabular-nums',
+          'mt-0.5 text-sm font-semibold leading-tight tabular-nums tablet:text-xl',
           tone === 'positive' && 'text-green-700 dark:text-green-400',
           tone === 'negative' && 'text-red-600 dark:text-red-400',
         )}

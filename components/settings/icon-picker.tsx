@@ -16,7 +16,7 @@ export function IconPicker({
   onChange: (name: string) => void;
 }) {
   return (
-    <div className="grid max-h-40 grid-cols-8 gap-1 overflow-y-auto rounded-lg border p-2">
+    <div className="grid max-h-40 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 overflow-y-auto rounded-lg border p-2">
       {CATEGORY_ICON_NAMES.map((name) => {
         const active = name === value;
         return (

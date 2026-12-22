@@ -46,7 +46,7 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
             <label htmlFor={`inc-${c.key}`} className="flex-1 font-medium">
               {c.label}
             </label>
-            <div className="flex items-center gap-1 rounded-lg border px-3 py-2">
+            <div className="flex items-center gap-1 rounded-lg border px-3 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
               <span className="text-muted-foreground">{currencySymbol(household)}</span>
               <input
                 id={`inc-${c.key}`}
@@ -54,7 +54,7 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
                 onChange={(e) => setValues((v) => ({ ...v, [c.key]: e.target.value }))}
                 inputMode="decimal"
                 placeholder="0"
-                className="w-24 bg-transparent text-right font-medium tabular-nums outline-none"
+                className="w-24 bg-transparent py-2 text-right font-medium tabular-nums outline-none"
               />
             </div>
           </div>

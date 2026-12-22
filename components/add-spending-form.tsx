@@ -5,12 +5,13 @@ import { toast } from 'sonner';
 
 import { useExpenseCategories } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
+import { PageTitle } from '@/components/page-title';
 import { SpendingActions } from '@/components/spending-actions';
-import { SpendingFields, type SpendingFieldValues } from '@/components/spending-fields';
+import { SpendingFields } from '@/components/spending-fields';
 import { SpendingRow } from '@/components/spending-row';
 import { Button } from '@/components/ui/button';
 import { addSpending } from '@/lib/actions/spendings';
-import { parseAmount } from '@/lib/format';
+import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 import type { AuthoredSpending } from '@/types/models';
 
 export function AddSpendingForm({
@@ -20,12 +21,14 @@ export function AddSpendingForm({
   recent: AuthoredSpending[];
   today: string;
 }) {
-  const [values, setValues] = useState<SpendingFieldValues>({
+  const [typed, setTyped] = useState<Omit<SpendingFieldValues, 'date'> & { date: string | null }>({
     amount: '',
     category: null,
     description: '',
-    date: today,
+    // Today, until they pick another: the page can stay open past midnight.
+    date: null,
   });
+  const values: SpendingFieldValues = { ...typed, date: typed.date ?? today };
   const [isPending, startTransition] = useTransition();
   const categories = useExpenseCategories();
   const { locale } = useHousehold();
@@ -35,17 +38,12 @@ export function AddSpendingForm({
     (state, item) => [item, ...state].slice(0, 8),
   );
 
-  const patch = (p: Partial<SpendingFieldValues>) => setValues((v) => ({ ...v, ...p }));
+  const patch = (p: Partial<SpendingFieldValues>) => setTyped((v) => ({ ...v, ...p }));
 
   function handleSubmit() {
-    const { amount, category, description, date } = values;
-    const amt = parseAmount(amount, locale);
-    if (!amt || amt <= 0) {
-      toast.error('Enter an amount');
-      return;
-    }
-    if (!category) {
-      toast.error('Pick a category');
+    const { spending, error } = readSpending(values, locale);
+    if (error !== null) {
+      toast.error(error);
       return;
     }
 
@@ -54,11 +52,11 @@ export function AddSpendingForm({
       id: `optimistic-${nowIso}`,
       group_id: '',
       user_id: '',
-      amount: amt,
-      category,
-      bucket: categories.find((c) => c.key === category)?.bucket ?? 'wants',
-      description: description.trim(),
-      spent_on: date,
+      amount: spending.amount,
+      category: spending.category,
+      bucket: categories.find((c) => c.key === spending.category)?.bucket ?? 'wants',
+      description: spending.description.trim(),
+      spent_on: spending.spentOn,
       created_at: nowIso,
       updated_at: nowIso,
       authorName: 'You',
@@ -66,7 +64,7 @@ export function AddSpendingForm({
 
     startTransition(async () => {
       addOptimistic(optimistic);
-      const res = await addSpending({ amount: amt, category, description, spentOn: date });
+      const res = await addSpending(spending);
       if (res.error) toast.error(res.error);
       else toast.success('Spending added');
     });
@@ -77,9 +75,9 @@ export function AddSpendingForm({
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-6 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
-        <h1 className="text-xl font-semibold tracking-tight">Add spending</h1>
+    <div className="flex flex-col gap-6 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] tablet:pb-6 md:grid md:grid-cols-2 md:items-start lg:gap-12">
+      <div className="flex min-w-0 flex-col gap-6">
+        <PageTitle>Add spending</PageTitle>
 
         <SpendingFields
           value={values}
@@ -90,43 +88,43 @@ export function AddSpendingForm({
           onAmountEnter={handleSubmit}
         />
 
-        {optimisticRecent.length > 0 && (
-          <div>
-            <p className="mb-1 text-sm font-medium text-muted-foreground">Recent</p>
-            <div className="divide-y">
-              {optimisticRecent.map((s) => {
-                // An optimistic row's id is synthetic, so editing or deleting it
-                // would address a row the server doesn't have. It gets its
-                // actions once revalidation swaps it for the stored one.
-                const pending = s.id.startsWith('optimistic-');
-                return (
-                  <SpendingRow
-                    key={s.id}
-                    category={s.category}
-                    description={s.description}
-                    amount={s.amount}
-                    authorName={s.authorName}
-                    dimmed={pending}
-                    trailing={pending ? undefined : <SpendingActions spending={s} />}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {/* On a phone, fixed in the thumb zone, just above the bottom nav. */}
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto w-full max-w-md border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 tablet:static tablet:max-w-none tablet:border-0 tablet:p-0 tablet:backdrop-blur-none">
+          <Button
+            onClick={handleSubmit}
+            disabled={isPending}
+            size="lg"
+            className="h-14 w-full text-base"
+          >
+            {isPending ? 'Adding…' : 'Add spending'}
+          </Button>
+        </div>
       </div>
 
-      {/* Fixed thumb-zone action bar, sitting just above the bottom nav */}
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <Button
-          onClick={handleSubmit}
-          disabled={isPending}
-          size="lg"
-          className="h-14 w-full text-base"
-        >
-          {isPending ? 'Adding…' : 'Add spending'}
-        </Button>
-      </div>
-    </>
+      {optimisticRecent.length > 0 && (
+        <div className="min-w-0">
+          <h2 className="mb-1 text-sm font-medium text-muted-foreground">Recent</h2>
+          <div className="divide-y">
+            {optimisticRecent.map((s) => {
+              // An optimistic row's id is synthetic, so editing or deleting it
+              // would address a row the server doesn't have. It gets its
+              // actions once revalidation swaps it for the stored one.
+              const pending = s.id.startsWith('optimistic-');
+              return (
+                <SpendingRow
+                  key={s.id}
+                  category={s.category}
+                  description={s.description}
+                  amount={s.amount}
+                  authorName={s.authorName}
+                  dimmed={pending}
+                  trailing={pending ? undefined : <SpendingActions spending={s} />}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

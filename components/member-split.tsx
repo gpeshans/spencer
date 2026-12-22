@@ -49,58 +49,63 @@ export function MemberSplit({
   const nameByKey = new Map(series.map((m) => [m.key, m.name]));
 
   return (
-    <div className="flex flex-col gap-2">
-      <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-[240px]">
-        <PieChart>
-          <ChartTooltip
-            content={
-              <ChartTooltipContent
-                nameKey="member"
-                hideLabel
-                formatter={(value, name) => (
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <span className="text-muted-foreground">
-                      {nameByKey.get(String(name)) ?? String(name)}
-                    </span>
-                    <span className="font-medium tabular-nums text-foreground">
-                      {formatMoney(Number(value), household)}
-                    </span>
-                  </div>
-                )}
-              />
-            }
-          />
-          <Pie
-            data={chartData}
-            dataKey="value"
-            nameKey="member"
-            innerRadius={64}
-            outerRadius={100}
-            paddingAngle={2}
-            strokeWidth={2}
-          >
-            <Label
-              content={({ viewBox }) => {
-                if (!viewBox || !('cx' in viewBox) || !('cy' in viewBox)) return null;
-                const cx = Number(viewBox.cx);
-                const cy = Number(viewBox.cy);
-                return (
-                  <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                    <tspan x={cx} y={cy - 6} className={cn('fill-foreground font-semibold', label.length > 12 ? 'text-sm' : 'text-lg')}>
-                      {label}
-                    </tspan>
-                    <tspan x={cx} y={cy + 14} className="fill-muted-foreground text-xs">
-                      spent
-                    </tspan>
-                  </text>
-                );
-              }}
+    <div className="@container">
+      <div className="flex flex-col gap-2 @lg:flex-row @lg:items-start @lg:gap-6">
+        <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-[240px] shrink-0 @lg:max-w-[220px]">
+          <PieChart>
+            <ChartTooltip
+              content={
+                <ChartTooltipContent
+                  nameKey="member"
+                  hideLabel
+                  formatter={(value, name) => (
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <span className="text-muted-foreground">
+                        {nameByKey.get(String(name)) ?? String(name)}
+                      </span>
+                      <span className="font-medium tabular-nums text-foreground">
+                        {formatMoney(Number(value), household)}
+                      </span>
+                    </div>
+                  )}
+                />
+              }
             />
-          </Pie>
-        </PieChart>
-      </ChartContainer>
+            <Pie
+              data={chartData}
+              dataKey="value"
+              nameKey="member"
+              innerRadius="56%"
+              outerRadius="88%"
+              paddingAngle={2}
+              strokeWidth={2}
+            >
+              <Label
+                content={({ viewBox }) => {
+                  if (!viewBox || !('cx' in viewBox) || !('cy' in viewBox)) return null;
+                  const cx = Number(viewBox.cx);
+                  const cy = Number(viewBox.cy);
+                  return (
+                    <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
+                      <tspan x={cx} y={cy - 6} className={cn('fill-foreground font-semibold', label.length > 12 ? 'text-sm' : 'text-lg')}>
+                        {label}
+                      </tspan>
+                      <tspan x={cx} y={cy + 14} className="fill-muted-foreground text-xs">
+                        spent
+                      </tspan>
+                    </text>
+                  );
+                }}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
 
-      <MemberLegend series={series} spendings={spendings} />
+        {/* Centred beside the ring, until an open member makes it the taller of the two. */}
+        <div className="min-w-0 flex-1 @lg:self-center">
+          <MemberLegend series={series} spendings={spendings} />
+        </div>
+      </div>
     </div>
   );
 }

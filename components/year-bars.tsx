@@ -23,7 +23,7 @@ export function YearBars({ data }: { data: { month: number; spent: number }[] })
   const chartData = data.map((d) => ({ month: MONTH_NAMES[d.month], spent: d.spent }));
 
   return (
-    <ChartContainer config={config} className="aspect-[4/3] w-full">
+    <ChartContainer config={config} className="aspect-[4/3] w-full tablet:aspect-auto tablet:h-72">
       <BarChart data={chartData} margin={{ left: 0, right: 0, top: 8, bottom: 0 }}>
         <CartesianGrid vertical={false} />
         <XAxis

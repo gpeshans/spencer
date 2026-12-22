@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin']
 const brandFont = Bricolage_Grotesque({ variable: '--font-brand', subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Spencer',
-  description: 'Simple mobile-first family spending tracker.',
+  title: { default: 'Spencer', template: '%s · Spencer' },
+  description: 'A simple spending tracker for your family.',
   applicationName: 'Spencer',
   manifest: '/manifest.webmanifest',
   appleWebApp: {

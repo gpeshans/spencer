@@ -52,7 +52,7 @@ export function ReportView({ report, format, actions }: { report: ReportDocument
       )}
       {report.sources.length > 0 && (
         <details className="text-xs text-muted-foreground">
-          <summary className="w-fit cursor-pointer select-none hover:text-foreground">How these numbers were computed</summary>
+          <summary className="-my-2 w-fit cursor-pointer py-2 select-none hover:text-foreground">How these numbers were computed</summary>
           <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 break-words">
             {report.sources.map((source) => (
               <li key={source.section}>
@@ -83,11 +83,14 @@ function SectionCard({ section, format }: { section: ReportSection; format: Form
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {block.kind === 'figures' && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3">
             {block.figures.map((figure, index) => (
               <div key={index} className="min-w-0 rounded-lg bg-muted/60 px-3 py-2">
                 <p className="text-xs text-muted-foreground">{figure.label}</p>
-                <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums">{formatValue(figure.value, figure.format, format)}</p>
+                {/* A long amount may wrap before its currency, as in Stat. */}
+                <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums">
+                  {formatValue(figure.value, figure.format, format).replace(/\u00a0/g, ' ')}
+                </p>
               </div>
             ))}
           </div>
@@ -97,7 +100,7 @@ function SectionCard({ section, format }: { section: ReportSection; format: Form
             <ReportChart chart={block.chart} format={format} />
             {block.table.truncated && <Truncated />}
             <details className="group text-sm">
-              <summary className="cursor-pointer select-none text-xs text-muted-foreground hover:text-foreground">
+              <summary className="-my-2 cursor-pointer py-2 text-xs text-muted-foreground select-none hover:text-foreground">
                 <span className="group-open:hidden">Show the numbers</span>
                 <span className="hidden group-open:inline">Hide the numbers</span>
               </summary>

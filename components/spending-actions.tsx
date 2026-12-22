@@ -20,7 +20,7 @@ export function SpendingActions({ spending }: { spending: AuthoredSpending }) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <>
+    <span className="flex">
       <button
         type="button"
         aria-label={`Edit ${spending.description || 'spending'}`}
@@ -31,6 +31,6 @@ export function SpendingActions({ spending }: { spending: AuthoredSpending }) {
       </button>
       <DeleteSpendingButton id={spending.id} />
       <EditSpendingSheet spending={spending} open={editing} onOpenChange={setEditing} />
-    </>
+    </span>
   );
 }

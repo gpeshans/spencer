@@ -1,11 +1,12 @@
 import { addMonths, format, isValid, parse, parseISO, startOfMonth, subMonths } from 'date-fns';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import type { Metadata } from 'next';
 
 import { BucketGoals } from '@/components/bucket-goals';
 import { CategoryBreakdown } from '@/components/category-breakdown';
 import { CategoryPie } from '@/components/category-pie';
 import { MemberSplit } from '@/components/member-split';
+import { PeriodSwitcher } from '@/components/period-switcher';
+import { RefreshOnReturn } from '@/components/refresh-on-return';
 import { SpendingDayList } from '@/components/spending-day-list';
 import { Stat } from '@/components/stat';
 import { getBucketTargets } from '@/lib/categories-data';
@@ -21,11 +22,15 @@ function parseMonth(m: string | undefined, timeZone: string): Date {
   return startOfMonth(parseISO(currentMonthStartISO(timeZone)));
 }
 
-export default async function OverviewPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ m?: string }>;
-}) {
+type Props = { searchParams: Promise<{ m?: string }> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { m } = await searchParams;
+  const { household } = await requireGroupContext();
+  return { title: formatMonthTitle(parseMonth(m, household.timeZone), household.locale) };
+}
+
+export default async function OverviewPage({ searchParams }: Props) {
   const { m } = await searchParams;
   // React-cached, so this reuses the layout's round trip.
   const { household, members } = await requireGroupContext();
@@ -42,30 +47,13 @@ export default async function OverviewPage({
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-6 pt-4">
-      {/* Month switcher */}
-      <div className="flex items-center justify-between">
-        <Link
-          href={`/overview?m=${prevKey}`}
-          aria-label="Previous month"
-          className="rounded-full p-3 text-muted-foreground hover:bg-muted"
-        >
-          <ChevronLeft className="size-5" />
-        </Link>
-        <h1 className="text-lg font-semibold tracking-tight">{formatMonthTitle(month, household.locale)}</h1>
-        {canGoNext ? (
-          <Link
-            href={`/overview?m=${nextKey}`}
-            aria-label="Next month"
-            className="rounded-full p-3 text-muted-foreground hover:bg-muted"
-          >
-            <ChevronRight className="size-5" />
-          </Link>
-        ) : (
-          <span className="p-3 text-muted-foreground/30">
-            <ChevronRight className="size-5" />
-          </span>
-        )}
-      </div>
+      <RefreshOnReturn />
+      <PeriodSwitcher
+        title={formatMonthTitle(month, household.locale)}
+        unit="month"
+        previous={`/overview?m=${prevKey}`}
+        next={canGoNext ? `/overview?m=${nextKey}` : null}
+      />
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
@@ -83,32 +71,41 @@ export default async function OverviewPage({
           No spendings this month yet.
         </div>
       ) : (
-        <>
-          <section>
-            <h2 className="mb-3 text-sm font-medium text-muted-foreground">Buckets vs. goals</h2>
-            <BucketGoals
-              data={data.byBucket}
-              income={data.incomeTotal}
-              targets={targets}
-              spendings={data.spendings}
-            />
-          </section>
-          <CategoryPie data={data.byCategory} total={data.spentTotal} />
-          <CategoryBreakdown data={data.byCategory} total={data.spentTotal} />
-          <section>
-            <h2 className="mb-3 text-sm font-medium text-muted-foreground">Split by member</h2>
-            <MemberSplit
-              data={data.byMember}
-              members={members}
-              total={data.spentTotal}
-              spendings={data.spendings}
-            />
-          </section>
-          <div>
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
+          <div className="flex min-w-0 flex-col gap-6 tablet:gap-8">
+            <section>
+              <h2 className="mb-3 text-sm font-medium text-muted-foreground">Buckets vs. goals</h2>
+              <BucketGoals
+                data={data.byBucket}
+                income={data.incomeTotal}
+                targets={targets}
+                spendings={data.spendings}
+              />
+            </section>
+            {/* Side by side where this column has the room. */}
+            <div className="@container">
+              <div className="flex flex-col gap-6 @lg:flex-row @lg:items-center">
+                <CategoryPie data={data.byCategory} total={data.spentTotal} />
+                <div className="min-w-0 flex-1">
+                  <CategoryBreakdown data={data.byCategory} total={data.spentTotal} />
+                </div>
+              </div>
+            </div>
+            <section>
+              <h2 className="mb-3 text-sm font-medium text-muted-foreground">Split by member</h2>
+              <MemberSplit
+                data={data.byMember}
+                members={members}
+                total={data.spentTotal}
+                spendings={data.spendings}
+              />
+            </section>
+          </div>
+          <div className="min-w-0">
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">All spendings</h2>
             <SpendingDayList spendings={data.spendings} household={household} />
           </div>
-        </>
+        </div>
       )}
     </div>
   );

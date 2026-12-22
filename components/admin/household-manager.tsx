@@ -24,7 +24,7 @@ export function HouseholdManager({
   const done = () => setEditing(null);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
       {editing === 'new' ? (
         <HouseholdForm
           initial={{ name: '', ...DEFAULT_SETTINGS }}
@@ -33,16 +33,16 @@ export function HouseholdManager({
           onSave={(values) => saveHousehold(null, values)}
           onSaved={done}
           onCancel={done}
-          className="rounded-2xl border p-4"
+          className="rounded-2xl border p-4 lg:col-span-2 lg:max-w-xl"
         />
       ) : (
-        <Button variant="outline" size="lg" className="h-11" onClick={() => setEditing('new')}>
+        <Button variant="outline" size="lg" className="h-11 tablet:justify-self-start tablet:px-4 lg:col-span-2" onClick={() => setEditing('new')}>
           <Plus /> New household
         </Button>
       )}
 
       {households.map((household) => (
-        <section key={household.id} aria-label={household.name} className="flex flex-col gap-3 rounded-2xl border p-4">
+        <section key={household.id} aria-label={household.name} className="flex min-w-0 flex-col gap-3 rounded-2xl border p-4">
           {editing === household.id ? (
             <HouseholdForm
               initial={household}

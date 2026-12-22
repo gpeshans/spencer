@@ -1,10 +1,11 @@
 import { isValid, parse, parseISO, startOfYear } from 'date-fns';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import type { Metadata } from 'next';
 
 import { BucketGoals } from '@/components/bucket-goals';
 import { CategoryBreakdown } from '@/components/category-breakdown';
 import { MemberYearBars } from '@/components/member-year-bars';
+import { PeriodSwitcher } from '@/components/period-switcher';
+import { RefreshOnReturn } from '@/components/refresh-on-return';
 import { Stat } from '@/components/stat';
 import { YearBars } from '@/components/year-bars';
 import { getBucketTargets } from '@/lib/categories-data';
@@ -20,11 +21,15 @@ function parseYear(y: string | undefined, timeZone: string): Date {
   return startOfYear(parseISO(todayISO(timeZone)));
 }
 
-export default async function YearPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ y?: string }>;
-}) {
+type Props = { searchParams: Promise<{ y?: string }> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { y } = await searchParams;
+  const { household } = await requireGroupContext();
+  return { title: String(parseYear(y, household.timeZone).getFullYear()) };
+}
+
+export default async function YearPage({ searchParams }: Props) {
   const { y } = await searchParams;
   // React-cached, so this reuses the layout's round trip.
   const { household, members } = await requireGroupContext();
@@ -38,30 +43,13 @@ export default async function YearPage({
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-6 pt-4">
-      {/* Year switcher */}
-      <div className="flex items-center justify-between">
-        <Link
-          href={`/year?y=${yearNum - 1}`}
-          aria-label="Previous year"
-          className="rounded-full p-3 text-muted-foreground hover:bg-muted"
-        >
-          <ChevronLeft className="size-5" />
-        </Link>
-        <h1 className="text-lg font-semibold tracking-tight">{yearNum}</h1>
-        {canGoNext ? (
-          <Link
-            href={`/year?y=${yearNum + 1}`}
-            aria-label="Next year"
-            className="rounded-full p-3 text-muted-foreground hover:bg-muted"
-          >
-            <ChevronRight className="size-5" />
-          </Link>
-        ) : (
-          <span className="p-3 text-muted-foreground/30">
-            <ChevronRight className="size-5" />
-          </span>
-        )}
-      </div>
+      <RefreshOnReturn />
+      <PeriodSwitcher
+        title={String(yearNum)}
+        unit="year"
+        previous={`/year?y=${yearNum - 1}`}
+        next={canGoNext ? `/year?y=${yearNum + 1}` : null}
+      />
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
@@ -79,20 +67,20 @@ export default async function YearPage({
           No spendings recorded in {yearNum}.
         </div>
       ) : (
-        <>
-          <div>
+        <div className="flex flex-col gap-6 tablet:gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
+          <div className="min-w-0">
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">Spending by month</h2>
             <YearBars data={data.byMonth} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="mb-3 text-sm font-medium text-muted-foreground">Buckets vs. goals</h2>
             <BucketGoals data={data.byBucket} income={data.incomeTotal} targets={targets} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="mb-1 text-sm font-medium text-muted-foreground">By category</h2>
             <CategoryBreakdown data={data.byCategory} total={data.spentTotal} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">Split by member</h2>
             <MemberYearBars
               byMonth={data.byMonth}
@@ -100,7 +88,7 @@ export default async function YearPage({
               members={members}
             />
           </div>
-        </>
+        </div>
       )}
     </div>
   );

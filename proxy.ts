@@ -1,11 +1,18 @@
-import type { NextRequest } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
+import { opensOnMonth } from '@/lib/start-page';
 import { updateSession } from '@/lib/supabase/proxy-session';
 
 // Next.js 16 renamed Middleware to Proxy. This runs on the Node runtime and is
-// used only to keep the Supabase session cookie fresh + soft-redirect. Real
-// authorization happens in the (app) layout and Server Actions.
+// used only to pick the start page, keep the Supabase session cookie fresh and
+// soft-redirect. Real authorization happens in the (app) layout and Server Actions.
 export async function proxy(request: NextRequest) {
+  // Before the session: the month's own request checks it.
+  if (request.nextUrl.pathname === '/' && opensOnMonth(request)) {
+    const month = request.nextUrl.clone();
+    month.pathname = '/overview';
+    return NextResponse.redirect(month);
+  }
   return updateSession(request);
 }
 

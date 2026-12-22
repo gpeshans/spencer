@@ -1,11 +1,3 @@
-import { AddSpendingForm } from '@/components/add-spending-form';
-import { todayISO } from '@/lib/format';
-import { getRecentSpendings } from '@/lib/reports';
-import { requireGroupContext } from '@/lib/session';
-
-export default async function AddPage() {
-  const { household } = await requireGroupContext();
-  const recent = await getRecentSpendings(8);
-  const today = todayISO(household.timeZone);
-  return <AddSpendingForm recent={recent} today={today} />;
-}
+// Phones open on the Add form. Computers and tablets never get here: the Proxy
+// (proxy.ts) sends them to the month.
+export { default, metadata } from './add/page';

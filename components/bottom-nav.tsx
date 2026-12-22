@@ -1,25 +1,28 @@
 'use client';
 
-import { BarChart3, PieChart, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { isCurrentPage, MONTH, type NavPage, YEAR } from '@/components/nav-pages';
 import { cn } from '@/lib/utils';
 
-const ITEMS = [
-  { href: '/', label: 'Add', icon: Plus },
-  { href: '/overview', label: 'Month', icon: PieChart },
-  { href: '/year', label: 'Year', icon: BarChart3 },
-] as const;
+const ADD: NavPage = { href: '/add', label: 'Add', icon: Plus };
 
+/** The phone's main pages, in thumb reach. Wide screens have the Sidebar. */
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+    <nav
+      aria-label="Pages"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75 tablet:hidden"
+    >
       <ul className="grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+        {[ADD, MONTH, YEAR].map((page) => {
+          const { href, label, icon: Icon } = page;
+          // Phones open on the Add form, which is then at "/".
+          const active = isCurrentPage(page, pathname) || (page === ADD && pathname === '/');
           return (
             <li key={href}>
               <Link
