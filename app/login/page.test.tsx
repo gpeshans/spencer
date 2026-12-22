@@ -29,7 +29,7 @@ describe('the login page', () => {
   });
 
   it('keeps a session whose access was removed here, instead of bouncing it to the app and back', async () => {
-    // Still on ALLOWED_EMAILS, but off the allowed_emails table: RLS hides the profile (0010).
+    // Signed in, but off the allowed_emails table: RLS hides the profile (0010).
     vi.mocked(getAuthed).mockResolvedValue(signedIn as never);
     const html = await page();
     expect(html).toContain('not on the allow-list');

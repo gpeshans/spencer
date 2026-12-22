@@ -13,10 +13,12 @@ export function AppHeader({
   me,
   groupName,
   members,
+  isAdmin,
 }: {
   me: GroupMember;
   groupName: string;
   members: GroupMember[];
+  isAdmin: boolean;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/70">
@@ -28,7 +30,7 @@ export function AppHeader({
         >
           <Wordmark />
         </Link>
-        <UserMenu me={me} groupName={groupName} members={members} />
+        <UserMenu me={me} groupName={groupName} members={members} isAdmin={isAdmin} />
       </div>
     </header>
   );

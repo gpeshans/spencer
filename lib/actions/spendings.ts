@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { getCategories } from '@/lib/categories-data';
-import { getAuthed } from '@/lib/session';
+import { getProfile } from '@/lib/session';
 
 type Result = { error: string | null };
 
@@ -19,7 +19,7 @@ export async function addSpending(input: {
   description: string;
   spentOn: string;
 }): Promise<Result> {
-  const authed = await getAuthed();
+  const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
   const amount = Math.round(Number(input.amount) * 100) / 100;
@@ -50,7 +50,7 @@ export async function updateSpending(input: {
   description: string;
   spentOn: string;
 }): Promise<Result> {
-  const authed = await getAuthed();
+  const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
   const amount = Math.round(Number(input.amount) * 100) / 100;
@@ -86,7 +86,7 @@ export async function updateSpending(input: {
 }
 
 export async function deleteSpending(id: string): Promise<Result> {
-  const authed = await getAuthed();
+  const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
   // RLS restricts the delete to the caller's own group.

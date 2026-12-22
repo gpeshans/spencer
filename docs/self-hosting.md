@@ -62,11 +62,14 @@ insert into public.allowed_emails (email) values
   ('you@example.com'),
   ('partner@example.com')
 on conflict do nothing;
+
+-- You manage households and people from the app.
+update public.allowed_emails set is_admin = true where email = 'you@example.com';
 ```
 
-Everyone on the list shares one household: the same spendings, income and budget.
+Everyone added this way shares one household: the same spendings, income and budget. As an admin, you can add more people from the app later, and [other families](#adding-another-family), each in a household of its own.
 
-The list is data, not code, so a deploy doesn't copy it. Add it to each Supabase project. You'll repeat the same addresses as `ALLOWED_EMAILS` in step 5. The app reads that variable to turn other accounts away with a clear message; the table is what actually blocks them.
+The list is data, not code, so a deploy doesn't copy it. Add it to each Supabase project. Changes to it apply at once, with no redeploy.
 
 ## 4. Turn on Google sign-in
 
@@ -95,9 +98,7 @@ Then fill in `.env.local`:
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The **publishable** key, `sb_publishable_…`, from _Project Settings → API Keys_. The legacy anon key also works. |
-| `ALLOWED_EMAILS` | The addresses from step 3, comma-separated. |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000`, as in the example. |
-| `NEXT_PUBLIC_LOCALE`, `NEXT_PUBLIC_TIMEZONE` | Optional: `de-DE` and `Europe/Berlin` unless you change them. |
 
 Start Spencer:
 
@@ -107,9 +108,10 @@ npm run dev
 
 Open <http://localhost:3000> and sign in with an allow-listed Google account. Then:
 
-1. Set your monthly income: open the profile menu (your avatar, top right), then _Monthly income_. The budget goals measure spending against it.
-2. Add a spending from the home screen. It shows up under **Month** and **Year**.
-3. Optionally, adjust the categories and budget targets in _Categories & budget_ in the same menu.
+1. Set your household's name, currency, number format and time zone: open the profile menu (your avatar, top right), then _Households_.
+2. Set your monthly income: in the same menu, _Monthly income_. The budget goals measure spending against it.
+3. Add a spending from the home screen. It shows up under **Month** and **Year**.
+4. Optionally, adjust the categories and budget targets in _Categories & budget_ in the same menu.
 
 ## 6. Deploy to Vercel
 
@@ -125,7 +127,7 @@ Spencer is a standard Next.js app: Vercel needs no adapter and no `vercel.json`,
 
 Two things to know:
 
-- **`NEXT_PUBLIC_*` values are built into the app.** After changing one in Vercel, redeploy; a restart isn't enough. `ALLOWED_EMAILS` is read at runtime, but Vercel only passes a changed variable to new deployments, so redeploy after that too.
+- **`NEXT_PUBLIC_*` values are built into the app.** After changing one in Vercel, redeploy; a restart isn't enough. Vercel passes changes to the other variables only to new deployments, so redeploy after those too.
 - **Database changes don't deploy with the code.** Run `npx supabase db push` against the production project whenever an update brings new migrations. See [Updating](#updating).
 
 <details>
@@ -151,7 +153,7 @@ How it works:
 
 The design is in [the report engine spec](report-engine-spec.md).
 
-**Cost.** In the evaluation set, a question costs about $0.05 in API usage. Spencer stops a single report at $0.50 and the whole household at $5 a day, and allows 20 reports per person per hour. The limits are in `reports.config.ts`.
+**Cost.** In the evaluation set, a question costs about $0.05 in API usage. Spencer stops a single report at $0.50 and the whole deployment, all households together, at $5 a day, and allows 20 reports per person per hour. The limits are in `reports.config.ts`.
 
 1. **Create two secrets.** Generate two random values, one for the reports login's password and one for the key that signs each query's household. Hexadecimal values keep the password safe to put in a URL:
 
@@ -195,28 +197,38 @@ Set `BRAINTRUST_API_KEY` to send a trace of each report to the `spencer-reports`
 
 ### Adding someone
 
-1. Add their Google address to the `allowed_emails` table, as in [step 3](#3-choose-who-can-sign-in).
-2. Add it to `ALLOWED_EMAILS` too, and redeploy.
-3. While your Google app is in _Testing_, also add them as a test user.
+1. As an admin, open the profile menu, then _Households_, and add their Google address to a household.
+2. While your Google app is in _Testing_, also add them as a test user.
 
-They join the household the first time they sign in.
+They join that household the first time they sign in, and stay in it: what they record belongs to the household, so nobody can be moved to another one.
+
+No _Households_ in the menu? You aren't an admin yet. Set `is_admin` as in [step 3](#3-choose-who-can-sign-in).
+
+### Adding another family
+
+In _Households_, choose _New household_ and set its name, currency, number format and time zone. It starts with the default categories and budget targets. Then add the family's addresses to it.
+
+- **Families can't see each other's data.** Row-level security keeps every household to itself, and an admin gets no exception: the screen shows names, addresses and settings only. Whoever can open your Supabase project can read everything in it, though, so tell the other family that.
+- **Reports share your API key** and the daily spending cap.
 
 ### Removing someone
 
-Delete their address from the `allowed_emails` table. That ends their access to all household data at once, through the app or the Supabase API, even in a session they already have. Adding the address back restores it. Also remove the address from `ALLOWED_EMAILS` and redeploy, so the app sends them to the sign-in page.
+In _Households_, remove their address. That ends their access to all household data at once, through the app or the Supabase API, even in a session they already have. Adding the address back to the same household restores it. You can't remove yourself.
 
 Don't delete their Supabase user. The spendings and income they recorded point at their profile, so the deletion fails. Keeping the profile also keeps the household's history attributed to them.
 
-### Changing the currency
+### Changing the currency, number format or time zone
 
-A household has one currency, `EUR` unless you change it. Set it in _SQL Editor_ with its three-letter ISO 4217 code, such as `GBP` or `MKD`:
+Each household has its own, in _Households_. Changing the currency changes how amounts are shown; it doesn't convert the ones already recorded.
+
+The screen offers a few currencies and formats. For another, set it in _SQL Editor_, with an ISO 4217 currency code and a language tag such as `en-US`:
 
 ```sql
-update public.groups set currency = 'GBP'
+update public.groups set currency = 'USD', locale = 'en-US'
 where id = '00000000-0000-0000-0000-000000000001';
 ```
 
-This changes how amounts are shown; it doesn't convert the ones already recorded. (Earlier versions read `NEXT_PUBLIC_CURRENCY` instead. That variable no longer does anything.)
+(Earlier versions read `NEXT_PUBLIC_CURRENCY`, `NEXT_PUBLIC_LOCALE`, `NEXT_PUBLIC_TIMEZONE` and `ALLOWED_EMAILS` instead. Those variables no longer do anything. If yours weren't the defaults, `EUR`, `de-DE` and `Europe/Berlin`, set them on the household when you update.)
 
 ### Setting an income that has always applied
 
@@ -254,14 +266,13 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 
 | Symptom | Cause |
 |---|---|
-| `/login?error=not_allowed` after Google | The account is missing from `ALLOWED_EMAILS`. Add it, then **redeploy**. On Vercel, a changed variable only reaches new deployments. |
-| `/login?error=auth` on a **first** sign-in | The address is missing from the `allowed_emails` **table**, so the database refused to create the account. The table and the variable must agree. |
+| `/login?error=not_allowed` after Google | The address isn't on the allow-list. [Add it](#adding-someone). |
 | `/login?error=auth` for an existing account | The sign-in exchange failed. Usually the callback URL is missing from the Supabase Redirect URLs. |
 | Google shows `redirect_uri_mismatch` | The Google client is missing `https://<project-ref>.supabase.co/auth/v1/callback`. |
 | Google shows "access blocked" or "not a test user" | The consent screen is still in _Testing_ and the account isn't a test user. |
 | Sign-in on a preview lands on production | `NEXT_PUBLIC_SITE_URL` is set to the production domain in the Preview environment. |
 | Signed in, but there are no categories to pick | The migrations weren't all applied. Run `npx supabase db push`. |
-| Amounts or dates in the wrong format | Set `NEXT_PUBLIC_LOCALE` and `NEXT_PUBLIC_TIMEZONE`, then redeploy. For the currency, see [Changing the currency](#changing-the-currency). |
+| Amounts or dates in the wrong format | See [Changing the currency, number format or time zone](#changing-the-currency-number-format-or-time-zone). |
 | "Reports aren't set up: … is missing" | A reports variable is missing or too short. See [step 7](#7-optional-reports). |
 
 ## Reference
@@ -282,6 +293,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0008_reporting` | The reports' read-only `reporting` schema and login, the signed household scope, and the report log tables. |
 | `0009_reporting_hardening` | Checks that stop direct API writes from changing a spending's author or bucket or an income's creator, or storing over-long or malformed values; deny-by-default grants for future tables. |
 | `0010_allow_list_gates_access` | The allow-list gates **all** data access, not only sign-up: removing an address cuts that account off at once. Limits on profile names and avatar URLs. |
+| `0011_households_admin` | Several households: each allow-list entry names the household it joins, and each household has a locale and time zone. Admins, and the functions behind the _Households_ screen. |
 
 ### Environment variables
 
@@ -291,10 +303,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | the app | `https://<project-ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the app | `sb_publishable_…`, or the legacy anon key. |
-| `ALLOWED_EMAILS` | the app | Comma-separated. Server-only: never prefix it with `NEXT_PUBLIC_`. Empty means nobody can sign in. |
 | `NEXT_PUBLIC_SITE_URL` | production | This deployment's own address, without a trailing slash. Sign-in returns to it rather than trusting the request's forwarded host. |
-| `NEXT_PUBLIC_LOCALE` | optional | Number and date format. Default `de-DE`. |
-| `NEXT_PUBLIC_TIMEZONE` | optional | The IANA time zone that decides "today" and "this month". Default `Europe/Berlin`. |
 | `ANTHROPIC_API_KEY` | reports | Server-only. |
 | `SUPABASE_SECRET_KEY` | reports | `sb_secret_…`. Server-only. |
 | `REPORTS_SCOPE_KEY` | reports | The same value as the Vault secret `reports_scope_key`, at least 32 characters. |

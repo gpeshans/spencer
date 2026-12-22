@@ -1,7 +1,7 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import { Download, FileChartColumn, LogOut, Monitor, Moon, SlidersHorizontal, Sun, Users, Wallet } from 'lucide-react';
+import { Download, FileChartColumn, House, LogOut, Monitor, Moon, SlidersHorizontal, Sun, Users, Wallet } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -27,10 +27,12 @@ export function UserMenu({
   me,
   groupName,
   members,
+  isAdmin,
 }: {
   me: GroupMember;
   groupName: string;
   members: GroupMember[];
+  isAdmin: boolean;
 }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -154,6 +156,13 @@ export function UserMenu({
               <SlidersHorizontal className="size-4 text-muted-foreground" />
               Categories &amp; budget
             </Menu.Item>
+
+            {isAdmin && (
+              <Menu.Item className={itemClass} onClick={() => router.push('/admin')}>
+                <House className="size-4 text-muted-foreground" />
+                Households
+              </Menu.Item>
+            )}
 
             {(install.canPrompt || install.showIOSHint) && (
               <>

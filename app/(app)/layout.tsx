@@ -7,7 +7,7 @@ import { HouseholdProvider } from '@/components/household-provider';
 import { getCategories } from '@/lib/categories-data';
 import { getGroupContext } from '@/lib/session';
 
-// The real auth + email-whitelist boundary: every page under (app) renders
+// The real auth + allow-list boundary: every page under (app) renders
 // through this server guard.
 export default async function AppLayout({
   children,
@@ -24,7 +24,7 @@ export default async function AppLayout({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <AppHeader me={ctx.profile} groupName={ctx.group.name} members={ctx.members} />
+      <AppHeader me={ctx.profile} groupName={ctx.group.name} members={ctx.members} isAdmin={ctx.isAdmin} />
       <HouseholdProvider household={ctx.household}>
         <CategoriesProvider expense={expense} income={income}>
           <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]">

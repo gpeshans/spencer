@@ -1,7 +1,6 @@
 import { addMonths, format, isValid, parse, parseISO, startOfMonth, subMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 
 import { BucketGoals } from '@/components/bucket-goals';
 import { CategoryBreakdown } from '@/components/category-breakdown';
@@ -12,14 +11,14 @@ import { Stat } from '@/components/stat';
 import { getBucketTargets } from '@/lib/categories-data';
 import { currentMonthStartISO, formatMoney, formatMonthTitle } from '@/lib/format';
 import { getMonthData } from '@/lib/reports';
-import { getGroupContext } from '@/lib/session';
+import { requireGroupContext } from '@/lib/session';
 
-function parseMonth(m?: string): Date {
+function parseMonth(m: string | undefined, timeZone: string): Date {
   if (m) {
     const d = parse(m, 'yyyy-MM', new Date());
     if (isValid(d)) return startOfMonth(d);
   }
-  return startOfMonth(parseISO(currentMonthStartISO()));
+  return startOfMonth(parseISO(currentMonthStartISO(timeZone)));
 }
 
 export default async function OverviewPage({
@@ -28,18 +27,13 @@ export default async function OverviewPage({
   searchParams: Promise<{ m?: string }>;
 }) {
   const { m } = await searchParams;
-  const month = parseMonth(m);
-  // getGroupContext() is React-cached, so this reuses the layout's auth round trip.
-  const [data, targets, ctx] = await Promise.all([
-    getMonthData(month),
-    getBucketTargets(),
-    getGroupContext(),
-  ]);
-  if (!ctx) redirect('/login');
-  const { household, members } = ctx;
+  // React-cached, so this reuses the layout's round trip.
+  const { household, members } = await requireGroupContext();
+  const month = parseMonth(m, household.timeZone);
+  const [data, targets] = await Promise.all([getMonthData(month), getBucketTargets()]);
 
   const monthKey = format(month, 'yyyy-MM');
-  const currentKey = currentMonthStartISO().slice(0, 7);
+  const currentKey = currentMonthStartISO(household.timeZone).slice(0, 7);
   const prevKey = format(subMonths(month, 1), 'yyyy-MM');
   const nextKey = format(addMonths(month, 1), 'yyyy-MM');
   const canGoNext = monthKey < currentKey;
@@ -57,7 +51,7 @@ export default async function OverviewPage({
         >
           <ChevronLeft className="size-5" />
         </Link>
-        <h1 className="text-lg font-semibold tracking-tight">{formatMonthTitle(month)}</h1>
+        <h1 className="text-lg font-semibold tracking-tight">{formatMonthTitle(month, household.locale)}</h1>
         {canGoNext ? (
           <Link
             href={`/overview?m=${nextKey}`}

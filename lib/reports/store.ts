@@ -131,6 +131,13 @@ export interface Owner {
   groupId: string;
 }
 
+/** The household's time zone, which decides what "today" and "this month" mean in its reports. */
+export async function householdTimeZone(groupId: string): Promise<string> {
+  const { data, error } = await adminClient().from('groups').select('time_zone').eq('id', groupId).single();
+  if (error) throw new StoreError('load household', error.message);
+  return data.time_zone;
+}
+
 export async function insertRun(state: RunState, { ownerId, groupId }: Owner): Promise<void> {
   const now = new Date();
   const { error } = await adminClient()

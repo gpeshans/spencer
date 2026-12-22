@@ -15,14 +15,13 @@ import {
   type SpendGuard,
 } from 'report-engine';
 
-import { APP_TIMEZONE } from '@/lib/format';
 import { reportsConfig } from '@/reports.config';
 
 import { reportEngine } from './engine';
 import { reportsEnv } from './env';
 import { createEventStream } from './sse';
 import { stalledFailure, type StoredRun } from './status';
-import { claimRun, recordEvent, recordLlmCall, recordProbes, recordQuery, saveRun, spentSince, type Owner } from './store';
+import { claimRun, householdTimeZone, recordEvent, recordLlmCall, recordProbes, recordQuery, saveRun, spentSince, type Owner } from './store';
 import { flushTraces, traceRun, type TraceLlmCall } from './tracing';
 
 /**
@@ -74,6 +73,7 @@ async function advance(
   try {
     const env = reportsEnv();
     const engine = reportEngine();
+    const timeZone = await householdTimeZone(owner.groupId);
     const budget = createRunBudget(reportsConfig.limits.runUsd, initial.costUsd);
     const llm = createAnthropicProvider({
       apiKey: env.anthropicApiKey,
@@ -92,6 +92,7 @@ async function advance(
           expectedTenant: owner.groupId,
         },
         queries,
+        timeZone,
       });
     const save = async (next: RunState) => {
       // A stage cut off by the deadline fails as "aborted"; say why, before the
@@ -111,7 +112,7 @@ async function advance(
       latest = state;
       emit(state);
     };
-    const shared = { vocabulary: engine.vocabulary, cachePrefix: engine.cachePrefix, llm, timeZone: APP_TIMEZONE, now: () => new Date(), save };
+    const shared = { vocabulary: engine.vocabulary, cachePrefix: engine.cachePrefix, llm, timeZone, now: () => new Date(), save };
 
     let state = initial;
     if (state.status === 'received' || state.status === 'planning') {

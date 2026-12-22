@@ -1,7 +1,6 @@
 import { isValid, parse, parseISO, startOfYear } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 
 import { BucketGoals } from '@/components/bucket-goals';
 import { CategoryBreakdown } from '@/components/category-breakdown';
@@ -11,14 +10,14 @@ import { YearBars } from '@/components/year-bars';
 import { getBucketTargets } from '@/lib/categories-data';
 import { formatMoney, todayISO } from '@/lib/format';
 import { getYearData } from '@/lib/reports';
-import { getGroupContext } from '@/lib/session';
+import { requireGroupContext } from '@/lib/session';
 
-function parseYear(y?: string): Date {
+function parseYear(y: string | undefined, timeZone: string): Date {
   if (y && /^\d{4}$/.test(y)) {
     const d = parse(y, 'yyyy', new Date());
     if (isValid(d)) return startOfYear(d);
   }
-  return startOfYear(parseISO(todayISO()));
+  return startOfYear(parseISO(todayISO(timeZone)));
 }
 
 export default async function YearPage({
@@ -27,18 +26,13 @@ export default async function YearPage({
   searchParams: Promise<{ y?: string }>;
 }) {
   const { y } = await searchParams;
-  const year = parseYear(y);
-  // getGroupContext() is React-cached, so this reuses the layout's auth round trip.
-  const [data, targets, ctx] = await Promise.all([
-    getYearData(year),
-    getBucketTargets(),
-    getGroupContext(),
-  ]);
-  if (!ctx) redirect('/login');
-  const { household, members } = ctx;
+  // React-cached, so this reuses the layout's round trip.
+  const { household, members } = await requireGroupContext();
+  const year = parseYear(y, household.timeZone);
+  const [data, targets] = await Promise.all([getYearData(year, household.timeZone), getBucketTargets()]);
 
   const yearNum = year.getFullYear();
-  const currentYear = Number(todayISO().slice(0, 4));
+  const currentYear = Number(todayISO(household.timeZone).slice(0, 4));
   const canGoNext = yearNum < currentYear;
   const saved = data.incomeTotal - data.spentTotal;
 
