@@ -24,7 +24,7 @@ export default async function AppLayout({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <AppHeader me={ctx.profile} groupName={ctx.group.name} members={ctx.members} isAdmin={ctx.isAdmin} />
+      <AppHeader me={ctx.profile} groupName={ctx.group.name} members={ctx.members} isOwner={ctx.isOwner} isAdmin={ctx.isAdmin} />
       <HouseholdProvider household={ctx.household}>
         <CategoriesProvider expense={expense} income={income}>
           <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))]">

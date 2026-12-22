@@ -69,6 +69,8 @@ update public.allowed_emails set is_admin = true where email = 'you@example.com'
 
 Everyone added this way shares one household: the same spendings, income and budget. As an admin, you can add more people from the app later, and [other families](#adding-another-family), each in a household of its own.
 
+To let anyone with a Google account start a household of their own instead, see [Opening sign-up](#opening-sign-up).
+
 The list is data, not code, so a deploy doesn't copy it. Add it to each Supabase project. Changes to it apply at once, with no redeploy.
 
 ## 4. Turn on Google sign-in
@@ -211,6 +213,16 @@ In _Households_, choose _New household_ and set its name, currency, number forma
 - **Families can't see each other's data.** Row-level security keeps every household to itself, and an admin gets no exception: the screen shows names, addresses and settings only. Whoever can open your Supabase project can read everything in it, though, so tell the other family that.
 - **Reports share your API key** and the daily spending cap.
 
+### Opening sign-up
+
+Sign-up is closed until an admin opens it: in _Households_, choose _Open sign-up_. From then on, anyone with a Google account can sign in and set up a household of their own, which they own. They can't see any other household. _Close sign-up_ stops new ones; the households that exist keep working.
+
+Before you open it, publish the Google app, because in _Testing_ only its test users can sign in. Everyone's reports share your API key and the daily spending cap.
+
+### The household's owner
+
+Each household has one owner, who can change its name, currency, number format and time zone under _Household settings_ in the profile menu. It's whoever set the household up. In one that an admin made, it's the first person to join. If the owner is removed, an admin in the household takes over, or else whoever joined first.
+
 ### Removing someone
 
 In _Households_, remove their address. That ends their access to all household data at once, through the app or the Supabase API, even in a session they already have. Adding the address back to the same household restores it. You can't remove yourself.
@@ -219,7 +231,7 @@ Don't delete their Supabase user. The spendings and income they recorded point a
 
 ### Changing the currency, number format or time zone
 
-Each household has its own, in _Households_. Changing the currency changes how amounts are shown; it doesn't convert the ones already recorded.
+Each household has its own. Its owner changes them in _Household settings_, and an admin in _Households_. Changing the currency changes how amounts are shown; it doesn't convert the ones already recorded.
 
 The screen offers a few currencies and formats. For another, set it in _SQL Editor_, with an ISO 4217 currency code and a language tag such as `en-US`:
 
@@ -295,6 +307,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0009_reporting_hardening` | Checks that stop direct API writes from changing a spending's author or bucket or an income's creator, or storing over-long or malformed values; deny-by-default grants for future tables. |
 | `0010_allow_list_gates_access` | The allow-list gates **all** data access, not only sign-up: removing an address cuts that account off at once. Limits on profile names and avatar URLs. |
 | `0011_households_admin` | Several households: each allow-list entry names the household it joins, and each household has a locale and time zone. Admins, and the functions behind the _Households_ screen. |
+| `0012_self_service_households` | Lets an admin open sign-up, so that anyone can start a household of their own. It starts closed. Each household gets an owner, who can change its settings. |
 
 ### Environment variables
 

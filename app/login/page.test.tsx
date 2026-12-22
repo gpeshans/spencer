@@ -1,11 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getAuthed, getProfile } from '@/lib/session';
+import { finishSignIn, getAuthed, getProfile, isSignupOpen } from '@/lib/session';
 
 import LoginPage from './page';
 
-vi.mock('@/lib/session', () => ({ getAuthed: vi.fn(), getProfile: vi.fn() }));
+vi.mock('@/lib/session', () => ({
+  finishSignIn: vi.fn(),
+  getAuthed: vi.fn(),
+  getProfile: vi.fn(),
+  isSignupOpen: vi.fn(),
+}));
 const request = vi.hoisted(() => ({ userAgent: '' }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'user-agent': request.userAgent }) }));
 vi.mock('next/navigation', () => ({
@@ -23,6 +28,8 @@ describe('the login page', () => {
     request.userAgent = 'Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0';
     vi.mocked(getAuthed).mockResolvedValue(null);
     vi.mocked(getProfile).mockResolvedValue(null);
+    vi.mocked(finishSignIn).mockResolvedValue('refused');
+    vi.mocked(isSignupOpen).mockResolvedValue(false);
   });
 
   it('sends a signed-in member on to the app', async () => {
@@ -37,6 +44,26 @@ describe('the login page', () => {
     const html = await page();
     expect(html).toContain('not on the allow-list');
     expect(html).toContain('Continue with Google');
+  });
+
+  it('sends someone without a household yet to set one up', async () => {
+    vi.mocked(getAuthed).mockResolvedValue(signedIn as never);
+    vi.mocked(finishSignIn).mockResolvedValue('setup');
+    await expect(page()).rejects.toThrow('REDIRECT /welcome');
+  });
+
+  it("doesn't blame the allow-list when the database can't say", async () => {
+    vi.mocked(getAuthed).mockResolvedValue(signedIn as never);
+    vi.mocked(finishSignIn).mockResolvedValue(null);
+    const html = await page();
+    expect(html).toContain('Sign-in failed');
+    expect(html).not.toContain('not on the allow-list');
+  });
+
+  it('says who can sign in', async () => {
+    expect(await page()).toContain('Only allow-listed accounts');
+    vi.mocked(isSignupOpen).mockResolvedValue(true);
+    expect(await page()).toContain('set up a household');
   });
 
   it('shows a plain sign-in page when signed out', async () => {

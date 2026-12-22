@@ -6,7 +6,7 @@ import { GoogleSignInButton } from '@/components/google-sign-in-button';
 import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Wordmark } from '@/components/wordmark';
 import { inAppBrowser } from '@/lib/in-app-browser';
-import { getAuthed, getProfile } from '@/lib/session';
+import { finishSignIn, getAuthed, getProfile, isSignupOpen } from '@/lib/session';
 
 const ERROR_MESSAGES: Record<string, string> = {
   not_allowed: 'This Google account is not on the allow-list for Spencer.',
@@ -18,19 +18,22 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  // Signed in and still a member -> skip the login screen. A session whose
-  // access was removed (the allowed_emails table, migration 0010) stays here:
-  // its profile is no longer readable, so the app would send it straight back.
+  // Signed in and still a member -> skip the login screen. Someone who signed
+  // up but has no household yet goes on to set one up. A session whose access
+  // was removed (the allowed_emails table, migration 0010) stays here: its
+  // profile is no longer readable, so the app would send it straight back.
   if (await getProfile()) redirect('/');
+  const authed = await getAuthed();
+  const status = authed && (await finishSignIn(authed));
+  if (status === 'member') redirect('/');
+  if (status === 'setup') redirect('/welcome');
 
   const inApp = inAppBrowser((await headers()).get('user-agent') ?? '');
+  const signupOpen = await isSignupOpen();
   const { error } = await searchParams;
-  const removed = !error && (await getAuthed()) !== null;
-  const message = error
-    ? (ERROR_MESSAGES[error] ?? 'Something went wrong.')
-    : removed
-      ? ERROR_MESSAGES.not_allowed
-      : null;
+  // Still signed in here means refused, or that the database couldn't say.
+  const problem = error ?? (authed ? (status === 'refused' ? 'not_allowed' : 'auth') : null);
+  const message = problem && (ERROR_MESSAGES[problem] ?? 'Something went wrong.');
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-10 px-6">
@@ -58,7 +61,9 @@ export default async function LoginPage({
       <div className="w-full">
         <GoogleSignInButton />
         <p className="mt-3 text-center text-xs text-muted-foreground">
-          Only allow-listed accounts can sign in.
+          {signupOpen
+            ? 'New here? Sign in to set up a household for your family.'
+            : 'Only allow-listed accounts can sign in.'}
         </p>
       </div>
     </main>

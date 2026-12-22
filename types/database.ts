@@ -39,6 +39,16 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
+/** What public.finish_sign_in() answers (migration 0012). */
+export type SignInStatus = 'member' | 'setup' | 'refused';
+
+type HouseholdSettingsArgs = {
+  new_name: string;
+  new_currency: string;
+  new_locale: string;
+  new_time_zone: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -49,6 +59,7 @@ export interface Database {
           currency: string;
           locale: string;
           time_zone: string;
+          owner_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -57,6 +68,7 @@ export interface Database {
           currency?: string;
           locale?: string;
           time_zone?: string;
+          owner_id?: string | null;
           created_at?: string;
         };
         Update: Partial<Database['public']['Tables']['groups']['Insert']>;
@@ -411,6 +423,11 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       is_admin: { Args: Record<never, never>; Returns: boolean };
+      signup_open: { Args: Record<never, never>; Returns: boolean };
+      finish_sign_in: { Args: Record<never, never>; Returns: SignInStatus };
+      create_household: { Args: HouseholdSettingsArgs; Returns: string };
+      owner_save_household: { Args: HouseholdSettingsArgs; Returns: undefined };
+      admin_set_signup_open: { Args: { is_open: boolean }; Returns: undefined };
       admin_households: {
         Args: Record<never, never>;
         Returns: {

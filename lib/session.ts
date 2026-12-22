@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 import { createClient } from '@/lib/supabase/server';
-import type { Database, Profile } from '@/types/database';
+import type { Database, Profile, SignInStatus } from '@/types/database';
 import type { GroupMember, HouseholdSettings } from '@/types/models';
 
 type Authed = { supabase: SupabaseClient<Database>; user: User };
@@ -50,7 +50,7 @@ export const getProfile = cache(async function getProfile(): Promise<
 
 /**
  * getProfile(), plus the user's group (id + name), how it shows amounts and
- * dates, everyone else in it, and whether the user is an admin.
+ * dates, everyone else in it, and whether the user is its owner or an admin.
  * Powers the header's profile menu + family list, and the "Split by member"
  * charts on the month/year screens; the group and members are readable under
  * the group-scoped RLS SELECT policies. React-cached like getProfile().
@@ -61,6 +61,7 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
       group: { id: string; name: string };
       household: HouseholdSettings;
       members: GroupMember[];
+      isOwner: boolean;
       isAdmin: boolean;
     })
   | null
@@ -69,7 +70,7 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
   if (!authed) return null;
   const { supabase, profile } = authed;
   const [{ data: group }, { data: members }, { data: isAdmin }] = await Promise.all([
-    supabase.from('groups').select('id, name, currency, locale, time_zone').eq('id', profile.group_id).single(),
+    supabase.from('groups').select('id, name, currency, locale, time_zone, owner_id').eq('id', profile.group_id).single(),
     supabase
       .from('profiles')
       .select('id, display_name, email, avatar_url')
@@ -83,6 +84,7 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
     group: { id: group.id, name: group.name },
     household: { currency: group.currency, locale: group.locale, timeZone: group.time_zone },
     members: members ?? [],
+    isOwner: group.owner_id === profile.id,
     isAdmin: isAdmin === true,
   };
 });
@@ -90,4 +92,22 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
 /** getGroupContext() for a page: anyone who isn't a member goes to the login screen. */
 export async function requireGroupContext() {
   return (await getGroupContext()) ?? redirect('/login');
+}
+
+/**
+ * Where a signed-in account without a readable profile stands (migration 0012):
+ * it can set up a household, it's refused, or it has just been added to the
+ * household that listed it. Null when the database couldn't say.
+ */
+export async function finishSignIn({ supabase }: Pick<Authed, 'supabase'>): Promise<SignInStatus | null> {
+  const { data, error } = await supabase.rpc('finish_sign_in');
+  if (error) console.error('finish_sign_in failed:', error.code, error.message);
+  return data;
+}
+
+/** Whether anyone may start a household, or only allow-listed people may sign in. */
+export async function isSignupOpen(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('signup_open');
+  return data === true;
 }
