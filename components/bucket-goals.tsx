@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { CategoryBreakdown } from '@/components/category-breakdown';
+import { useHousehold } from '@/components/household-provider';
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingRow } from '@/components/spending-row';
 import { BUCKETS, type Bucket, type BucketKey } from '@/lib/categories';
@@ -38,6 +39,7 @@ export function BucketGoals({
   targets: Record<BucketKey, number>;
   spendings?: AuthoredSpending[];
 }) {
+  const household = useHousehold();
   const actualByBucket = new Map(data.map((d) => [d.bucket, d.total]));
   const hasIncome = income > 0;
 
@@ -86,9 +88,9 @@ export function BucketGoals({
                 )}
               </span>
               <span className="shrink-0 tabular-nums">
-                <span className="font-medium">{formatMoney(actual)}</span>
+                <span className="font-medium">{formatMoney(actual, household)}</span>
                 {hasIncome && (
-                  <span className="text-muted-foreground"> / {formatMoney(targetAmount)}</span>
+                  <span className="text-muted-foreground"> / {formatMoney(targetAmount, household)}</span>
                 )}
               </span>
             </div>

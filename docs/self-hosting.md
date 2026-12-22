@@ -97,7 +97,7 @@ Then fill in `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The **publishable** key, `sb_publishable_…`, from _Project Settings → API Keys_. The legacy anon key also works. |
 | `ALLOWED_EMAILS` | The addresses from step 3, comma-separated. |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000`, as in the example. |
-| `NEXT_PUBLIC_CURRENCY`, `NEXT_PUBLIC_LOCALE`, `NEXT_PUBLIC_TIMEZONE` | Optional: `EUR`, `de-DE` and `Europe/Berlin` unless you change them. |
+| `NEXT_PUBLIC_LOCALE`, `NEXT_PUBLIC_TIMEZONE` | Optional: `de-DE` and `Europe/Berlin` unless you change them. |
 
 Start Spencer:
 
@@ -207,6 +207,17 @@ Delete their address from the `allowed_emails` table. That ends their access to 
 
 Don't delete their Supabase user. The spendings and income they recorded point at their profile, so the deletion fails. Keeping the profile also keeps the household's history attributed to them.
 
+### Changing the currency
+
+A household has one currency, `EUR` unless you change it. Set it in _SQL Editor_ with its three-letter ISO 4217 code, such as `GBP` or `MKD`:
+
+```sql
+update public.groups set currency = 'GBP'
+where id = '00000000-0000-0000-0000-000000000001';
+```
+
+This changes how amounts are shown; it doesn't convert the ones already recorded. (Earlier versions read `NEXT_PUBLIC_CURRENCY` instead. That variable no longer does anything.)
+
 ### Setting an income that has always applied
 
 The _Monthly income_ screen changes the income from the current month on: past months keep their own figures, which is right for a raise. To set an income that applies to every month, past ones included, add a row dated far back, once, in _SQL Editor_:
@@ -250,7 +261,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | Google shows "access blocked" or "not a test user" | The consent screen is still in _Testing_ and the account isn't a test user. |
 | Sign-in on a preview lands on production | `NEXT_PUBLIC_SITE_URL` is set to the production domain in the Preview environment. |
 | Signed in, but there are no categories to pick | The migrations weren't all applied. Run `npx supabase db push`. |
-| Amounts or dates in the wrong format | Set `NEXT_PUBLIC_LOCALE`, `NEXT_PUBLIC_CURRENCY` and `NEXT_PUBLIC_TIMEZONE`, then redeploy. |
+| Amounts or dates in the wrong format | Set `NEXT_PUBLIC_LOCALE` and `NEXT_PUBLIC_TIMEZONE`, then redeploy. For the currency, see [Changing the currency](#changing-the-currency). |
 | "Reports aren't set up: … is missing" | A reports variable is missing or too short. See [step 7](#7-optional-reports). |
 
 ## Reference
@@ -283,7 +294,6 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `ALLOWED_EMAILS` | the app | Comma-separated. Server-only: never prefix it with `NEXT_PUBLIC_`. Empty means nobody can sign in. |
 | `NEXT_PUBLIC_SITE_URL` | production | This deployment's own address, without a trailing slash. Sign-in returns to it rather than trusting the request's forwarded host. |
 | `NEXT_PUBLIC_LOCALE` | optional | Number and date format. Default `de-DE`. |
-| `NEXT_PUBLIC_CURRENCY` | optional | Default `EUR`. |
 | `NEXT_PUBLIC_TIMEZONE` | optional | The IANA time zone that decides "today" and "this month". Default `Europe/Berlin`. |
 | `ANTHROPIC_API_KEY` | reports | Server-only. |
 | `SUPABASE_SECRET_KEY` | reports | `sb_secret_…`. Server-only. |

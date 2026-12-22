@@ -80,7 +80,7 @@ export function ReportChart({ chart, format }: { chart: ChartSpec; format: Forma
     const rowHeight = chart.stacked || single ? 30 : 14 * chart.series.length + 12;
     return (
       <ChartContainer config={config} className="aspect-auto w-full" style={{ height: Math.max(96, data.length * rowHeight + (legend ? 40 : 8)) }}>
-        <BarChart data={data} layout="vertical" margin={{ left: 0, right: single ? 76 : 8, top: 0, bottom: 0 }}>
+        <BarChart data={data} layout="vertical" margin={{ left: 0, right: single ? 100 : 8, top: 0, bottom: 0 }}>
           <XAxis type="number" hide />
           <YAxis
             type="category"
@@ -115,7 +115,7 @@ export function ReportChart({ chart, format }: { chart: ChartSpec; format: Forma
     <>
       <CartesianGrid vertical={false} />
       <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} />
-      <YAxis width={68} tickLine={false} axisLine={false} tickFormatter={tick} />
+      <YAxis width={92} tickLine={false} axisLine={false} tickFormatter={tick} />
     </>
   );
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useExpenseResolver } from '@/components/categories-provider';
+import { useHousehold } from '@/components/household-provider';
 import { formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +21,7 @@ export function SpendingRow({
   trailing?: React.ReactNode;
 }) {
   const cat = useExpenseResolver()(category);
+  const household = useHousehold();
   const Icon = cat.icon;
 
   return (
@@ -37,7 +39,7 @@ export function SpendingRow({
         </p>
       </div>
       <div className="flex items-center gap-1">
-        <span className="font-medium tabular-nums">{formatMoney(amount)}</span>
+        <span className="whitespace-nowrap font-medium tabular-nums">{formatMoney(amount, household)}</span>
         {trailing}
       </div>
     </div>

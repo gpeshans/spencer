@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { DEFAULT_CURRENCY, LOCALE, todayISO } from '@/lib/format';
+import { todayISO } from '@/lib/format';
 import { isWorking } from '@/lib/reports/client';
 import type { ReportPresentation } from '@/lib/reports/presentation';
 
@@ -221,16 +221,17 @@ function PlanReview({
 }
 
 function Results({ run, presentation }: { run: RunState; presentation: ReportPresentation }) {
+  const { vocabulary, styles, household } = presentation;
   const report = useMemo(
-    () => buildReport(run, presentation.vocabulary, { currency: DEFAULT_CURRENCY, styles: presentation.styles }),
-    [run, presentation],
+    () => buildReport(run, vocabulary, { currency: household.currency, styles }),
+    [run, vocabulary, styles, household.currency],
   );
   if (!report) return null;
   return (
     <ReportView
       report={report}
-      format={{ locale: LOCALE, currency: report.currency }}
-      actions={<DownloadPdf runId={run.id} fileName={reportFileName(report.title, todayISO())} />}
+      format={{ locale: household.locale, currency: report.currency }}
+      actions={<DownloadPdf runId={run.id} fileName={reportFileName(report.title, todayISO(household.timeZone))} />}
     />
   );
 }

@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
+import { useHousehold } from '@/components/household-provider';
 import { MemberLegend } from '@/components/member-legend';
 import {
   type ChartConfig,
@@ -33,6 +34,7 @@ export function MemberYearBars({
   data: MemberTotal[];
   members: GroupMember[];
 }) {
+  const household = useHousehold();
   const series = buildMemberSeries(members, data);
 
   const chartData = byMonth.map((m) => ({
@@ -57,7 +59,7 @@ export function MemberYearBars({
             tickFormatter={(v) => String(v).slice(0, 1)}
           />
           <ChartTooltip
-            content={<ChartTooltipContent formatter={(value) => formatMoney(Number(value))} />}
+            content={<ChartTooltipContent formatter={(value) => formatMoney(Number(value), household)} />}
           />
           {series.map((s, i) => (
             <Bar

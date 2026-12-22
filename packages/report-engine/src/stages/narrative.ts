@@ -173,7 +173,14 @@ export function narrativeRequest(cachePrefix: string, input: NarrativeInput, ref
 const REFERENCE = /\{(v\d+)\}/g;
 const YEAR = /\b(?:19|20)\d{2}\b/g;
 const LINK = /https?:\/\/|www\./i;
-const UNIT_NEXT_TO_REFERENCE = /\{v\d+\}\s*[%€$£¥]|[€$£¥]\s*\{v\d+\}/;
+const UNIT_NEXT_TO_REFERENCE = /\{v\d+\}\s*(?:[%€$£¥]|ден)|[€$£¥]\s*\{v\d+\}/;
+/** Three capitals next to a reference: a currency code such as MKD, or just a word such as ATM. */
+const CODE_NEXT_TO_REFERENCE = /\{v\d+\}\s*([A-Z]{3})\b|\b([A-Z]{3})\s*\{v\d+\}/g;
+const CURRENCY_CODES: ReadonlySet<string> = new Set(Intl.supportedValuesOf('currency'));
+
+const hasUnitNextToReference = (text: string): boolean =>
+  UNIT_NEXT_TO_REFERENCE.test(text) ||
+  [...text.matchAll(CODE_NEXT_TO_REFERENCE)].some((match) => CURRENCY_CODES.has((match[1] ?? match[2])!));
 
 /** The years a text may name: today's, and those of the figures' dates. An amount like 2000 is not a year. */
 export function yearsOf(references: readonly Reference[], today: string): Set<string> {
@@ -197,7 +204,7 @@ export function checkSentence(text: string, references: ReadonlyMap<string, Refe
   const bare = text.replace(REFERENCE, ' ').replace(YEAR, (year) => (years.has(year) ? ' ' : year));
   const digits = /\d+(?:[.,]\d+)*/.exec(bare);
   if (digits) problems.push(`${quoted} writes the number ${digits[0]} itself; use a reference to a figure, or words.`);
-  if (UNIT_NEXT_TO_REFERENCE.test(text)) problems.push(`${quoted} puts a currency sign or % next to a reference, which shows its unit itself.`);
+  if (hasUnitNextToReference(text)) problems.push(`${quoted} puts a currency or % next to a reference, which shows its unit itself.`);
   if (LINK.test(text)) problems.push(`${quoted} contains a link.`);
   return problems;
 }

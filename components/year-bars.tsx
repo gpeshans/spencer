@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
+import { useHousehold } from '@/components/household-provider';
 import {
   type ChartConfig,
   ChartContainer,
@@ -18,6 +19,7 @@ const MONTH_NAMES = [
 const config = { spent: { label: 'Spent', color: '#1c7ed6' } } satisfies ChartConfig;
 
 export function YearBars({ data }: { data: { month: number; spent: number }[] }) {
+  const household = useHousehold();
   const chartData = data.map((d) => ({ month: MONTH_NAMES[d.month], spent: d.spent }));
 
   return (
@@ -32,7 +34,7 @@ export function YearBars({ data }: { data: { month: number; spent: number }[] })
           tickFormatter={(v) => String(v).slice(0, 1)}
         />
         <ChartTooltip
-          content={<ChartTooltipContent formatter={(value) => formatMoney(Number(value))} />}
+          content={<ChartTooltipContent formatter={(value) => formatMoney(Number(value), household)} />}
         />
         <Bar dataKey="spent" fill="var(--color-spent)" radius={4} />
       </BarChart>

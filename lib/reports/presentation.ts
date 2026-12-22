@@ -9,6 +9,7 @@ import { getCategories } from '@/lib/categories-data';
 import { MEMBER_COLORS } from '@/lib/members';
 import { getGroupContext } from '@/lib/session';
 import modelFile from '@/supabase/reporting/semantic-model.json';
+import type { HouseholdSettings } from '@/types/models';
 
 /**
  * What the report pages and the PDF need to show a finished run: the semantic
@@ -18,6 +19,7 @@ import modelFile from '@/supabase/reporting/semantic-model.json';
 export interface ReportPresentation {
   vocabulary: ReportVocabulary;
   styles: ReportStyles;
+  household: HouseholdSettings;
 }
 
 let vocabulary: ReportVocabulary | undefined;
@@ -59,5 +61,8 @@ export async function reportStyles(): Promise<ReportStyles> {
 }
 
 export async function reportPresentation(): Promise<ReportPresentation> {
-  return { vocabulary: reportVocabulary(), styles: await reportStyles() };
+  const [styles, context] = await Promise.all([reportStyles(), getGroupContext()]);
+  // Never guess the currency: a wrong one would look right.
+  if (!context) throw new Error("The household couldn't be loaded.");
+  return { vocabulary: reportVocabulary(), styles, household: context.household };
 }

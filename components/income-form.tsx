@@ -4,14 +4,16 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { useIncomeCategories } from '@/components/categories-provider';
+import { useHousehold } from '@/components/household-provider';
 import { Button } from '@/components/ui/button';
 import { saveIncome } from '@/lib/actions/income';
-import { formatAmountInput, formatMoney, parseAmount } from '@/lib/format';
+import { currencySymbol, formatAmountInput, formatMoney, parseAmount } from '@/lib/format';
 
 const toNumber = (s: string | undefined) => parseAmount(s ?? '') || 0;
 
 export function IncomeForm({ current }: { current: Record<string, number> }) {
   const categories = useIncomeCategories();
+  const household = useHousehold();
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       categories.map((c) => [c.key, current[c.key] ? formatAmountInput(current[c.key]) : '']),
@@ -46,7 +48,7 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
               {c.label}
             </label>
             <div className="flex items-center gap-1 rounded-lg border px-3 py-2">
-              <span className="text-muted-foreground">€</span>
+              <span className="text-muted-foreground">{currencySymbol(household)}</span>
               <input
                 id={`inc-${c.key}`}
                 value={values[c.key]}
@@ -62,7 +64,7 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
 
       <div className="flex items-center justify-between border-t pt-4">
         <span className="text-sm text-muted-foreground">Monthly total</span>
-        <span className="text-lg font-semibold tabular-nums">{formatMoney(total)}</span>
+        <span className="text-lg font-semibold tabular-nums">{formatMoney(total, household)}</span>
       </div>
 
       <Button onClick={save} disabled={isPending} size="lg" className="h-12 w-full">
