@@ -4,19 +4,19 @@ import { revalidatePath } from 'next/cache';
 
 import { getCategories } from '@/lib/categories-data';
 import { currentMonthStartISO } from '@/lib/format';
-import { getProfile } from '@/lib/session';
+import { getGroupContext } from '@/lib/session';
 
 type Result = { error: string | null };
 
 export async function saveIncome(
   items: { category: string; amount: number }[],
 ): Promise<Result> {
-  const ctx = await getProfile();
+  const ctx = await getGroupContext();
   if (!ctx) return { error: 'Not authorized' };
 
   // Effective from the start of the current month -> applies this month onward,
   // leaving previous months' reports unchanged.
-  const effective_from = currentMonthStartISO();
+  const effective_from = currentMonthStartISO(ctx.household.timeZone);
 
   const { income } = await getCategories();
   const allowed = new Set(income.filter((c) => c.active).map((c) => c.key));

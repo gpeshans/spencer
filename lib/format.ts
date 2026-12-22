@@ -11,11 +11,8 @@ import {
 
 import type { HouseholdSettings } from '@/types/models';
 
-export const LOCALE = process.env.NEXT_PUBLIC_LOCALE || 'de-DE';
-export const APP_TIMEZONE = process.env.NEXT_PUBLIC_TIMEZONE || 'Europe/Berlin';
-
-/** Today's date as 'yyyy-MM-dd' in the app's timezone (not the server's). */
-export function todayISO(tz: string = APP_TIMEZONE): string {
+/** Today's date as 'yyyy-MM-dd' in the household's time zone (not the server's). */
+export function todayISO(tz: string): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: tz,
     year: 'numeric',
@@ -26,8 +23,8 @@ export function todayISO(tz: string = APP_TIMEZONE): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
-/** First day of the current month as 'yyyy-MM-01' in the app's timezone. */
-export function currentMonthStartISO(tz: string = APP_TIMEZONE): string {
+/** First day of the current month as 'yyyy-MM-01' in the household's time zone. */
+export function currentMonthStartISO(tz: string): string {
   return `${todayISO(tz).slice(0, 7)}-01`;
 }
 
@@ -53,19 +50,21 @@ export function currencySymbol({ currency, locale }: MoneyFormat): string {
   return parts.find((p) => p.type === 'currency')?.value ?? currency;
 }
 
-// The decimal separator for the app's locale ("," for de-DE, "." for en-US).
-const DECIMAL_SEP =
-  new Intl.NumberFormat(LOCALE).formatToParts(1.1).find((p) => p.type === 'decimal')?.value ?? '.';
+/** The decimal separator of a locale ("," for de-DE, "." for en-GB). */
+function decimalSeparator(locale: string): string {
+  const parts = new Intl.NumberFormat(locale).formatToParts(1.1);
+  return parts.find((p) => p.type === 'decimal')?.value ?? '.';
+}
 
 /**
- * Parse a user-typed amount using the app locale's convention, so a value the
+ * Parse a user-typed amount using the household locale's convention, so a value the
  * UI displays round-trips. de-DE ("." groups, "," decimals): "3.500" -> 3500,
  * "3.500,50" -> 3500.5, "12,50" -> 12.5. en ("," groups, "." decimals):
  * "3,500.50" -> 3500.5. Returns NaN when empty/invalid.
  */
-export function parseAmount(raw: string): number {
+export function parseAmount(raw: string, locale: string): number {
   let s = raw.trim().replace(/[^\d.,]/g, '');
-  if (DECIMAL_SEP === ',') {
+  if (decimalSeparator(locale) === ',') {
     s = s.replace(/\./g, '').replace(',', '.'); // "." groups, "," is the decimal
   } else {
     s = s.replace(/,/g, ''); // "," groups, "." is the decimal
@@ -80,10 +79,10 @@ export function parseAmount(raw: string): number {
  * symbol and no grouping separators, so it round-trips through parseAmount()
  * and stays easy to retype. 42.5 -> "42,50" (de-DE).
  */
-export function formatAmountInput(amount: number | string): string {
+export function formatAmountInput(amount: number | string, locale: string): string {
   const n = typeof amount === 'string' ? Number(amount) : amount;
   if (!Number.isFinite(n)) return '';
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     useGrouping: false,
@@ -96,8 +95,8 @@ export function toDate(d: string | Date): Date {
 }
 
 /** e.g. "Mon, 14 July" — used as the day group heading in lists. */
-export function formatDayHeading(d: string | Date): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+export function formatDayHeading(d: string | Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'long',
@@ -105,17 +104,21 @@ export function formatDayHeading(d: string | Date): string {
 }
 
 /** e.g. "July 2026" — used as month titles. */
-export function formatMonthTitle(d: Date): string {
-  return new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(d);
+export function formatMonthTitle(d: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
 }
 
-/** e.g. "14.07.2026". */
-export function formatShortDate(d: string | Date): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+/** The day a timestamp falls on in the household's time zone, e.g. "14.07.2026". */
+export function formatShortDate(
+  timestamp: string,
+  { locale, timeZone }: Pick<HouseholdSettings, 'locale' | 'timeZone'>,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  }).format(toDate(d));
+  }).format(parseISO(timestamp));
 }
 
 /** 'yyyy-MM-dd' — for query bounds and inserts. */

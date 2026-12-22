@@ -16,7 +16,6 @@ import {
   type Vocabulary,
 } from 'report-engine';
 
-import { APP_TIMEZONE } from '@/lib/format';
 import { reportsConfig } from '@/reports.config';
 import modelFile from '@/supabase/reporting/semantic-model.json';
 
@@ -63,7 +62,6 @@ export function reportEngine(): ReportEngine {
         ca: SUPABASE_ROOT_CA_2021,
         role: reportsConfig.model.role,
         guard,
-        timeZone: APP_TIMEZONE,
         maxConnections: 3,
       }),
       price: priceOf(MODEL),

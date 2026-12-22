@@ -100,7 +100,7 @@ describe('GET /api/reports/runs/[runId]/pdf', () => {
       const response = await get();
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toBe('application/pdf');
-      expect(response.headers.get('content-disposition')).toBe(`attachment; filename="october-spending-${todayISO()}.pdf"`);
+      expect(response.headers.get('content-disposition')).toBe(`attachment; filename="october-spending-${todayISO('Europe/Berlin')}.pdf"`);
       expect(response.headers.get('cache-control')).toBe('private, no-store');
       const pdf = Buffer.from(await response.arrayBuffer());
       expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');

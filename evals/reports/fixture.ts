@@ -13,6 +13,8 @@ import { applyMigrations, applySupabaseStub, assertHex, startDatabase, type Test
 
 /** The household seeded by migration 0001; reports run as it. */
 export const FAMILY = '00000000-0000-0000-0000-000000000001';
+/** Its time zone, the default of migration 0011. */
+export const TIME_ZONE = 'Europe/Berlin';
 const OTHER_GROUP = '5d1f5c3e-9a7b-4c1e-8f2a-0000000ff0e2';
 const ALICE = '5d1f5c3e-9a7b-4c1e-8f2a-0a11ce000001';
 const BEN = '5d1f5c3e-9a7b-4c1e-8f2a-0000000be001';

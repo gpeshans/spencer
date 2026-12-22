@@ -110,7 +110,7 @@ export type YearData = {
   incomeTotal: number;
 };
 
-export async function getYearData(year: Date): Promise<YearData> {
+export async function getYearData(year: Date, timeZone: string): Promise<YearData> {
   const supabase = await createClient();
   const { start, end } = yearRange(year);
   const [{ data: rows }, { data: incomeRows }] = await Promise.all([
@@ -131,7 +131,7 @@ export async function getYearData(year: Date): Promise<YearData> {
   }[];
   const income = incomeRows ?? [];
 
-  const todayStr = todayISO();
+  const todayStr = todayISO(timeZone);
   const nowYear = Number(todayStr.slice(0, 4));
   const nowMonth = Number(todayStr.slice(5, 7)) - 1;
   const yearNum = year.getFullYear();
@@ -161,9 +161,9 @@ export async function getYearData(year: Date): Promise<YearData> {
 }
 
 /** Latest income amount per category as of today (for the income editor). */
-export async function getCurrentIncome(): Promise<Record<string, number>> {
+export async function getCurrentIncome(timeZone: string): Promise<Record<string, number>> {
   const supabase = await createClient();
-  const today = todayISO();
+  const today = todayISO(timeZone);
   const { data } = await supabase
     .from('income')
     .select('*')

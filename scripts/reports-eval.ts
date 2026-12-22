@@ -26,8 +26,8 @@ import path from 'node:path';
 
 import { todayIn } from 'report-engine';
 
+import { TIME_ZONE } from '../evals/reports/fixture';
 import { buildCases, buildFixture, casesMarkdown, fakeLlm, runEval, summarize } from '../evals/reports/runner';
-import { APP_TIMEZONE } from '../lib/format';
 import { dockerAvailable } from '../tests/db/harness';
 
 const ROOT = path.resolve('evals/reports');
@@ -78,7 +78,7 @@ function parse(argv: string[]) {
 async function main(): Promise<number> {
   const options = parse(process.argv.slice(2));
   if (options.list) {
-    const today = todayIn(APP_TIMEZONE, new Date());
+    const today = todayIn(TIME_ZONE, new Date());
     const cases = buildCases(buildFixture(today));
     writeFileSync(path.join(ROOT, 'CASES.md'), casesMarkdown(cases, today));
     console.log(`${cases.length} cases as of ${today}: evals/reports/CASES.md`);
@@ -105,7 +105,7 @@ async function main(): Promise<number> {
     reps: options.reps,
     concurrency: options.concurrency,
     maxUsd: options.maxUsd,
-    timeZone: APP_TIMEZONE,
+    timeZone: TIME_ZONE,
     ...(options.fake && { llm: fakeLlm(options.fakeFail) }),
   });
   const text = summarize(summary);

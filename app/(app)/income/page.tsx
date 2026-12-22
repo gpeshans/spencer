@@ -1,8 +1,10 @@
 import { IncomeForm } from '@/components/income-form';
 import { getCurrentIncome } from '@/lib/reports';
+import { requireGroupContext } from '@/lib/session';
 
 export default async function IncomePage() {
-  const current = await getCurrentIncome();
+  const { household } = await requireGroupContext();
+  const current = await getCurrentIncome(household.timeZone);
 
   return (
     <div className="flex flex-col gap-6 px-4 pb-6 pt-4">

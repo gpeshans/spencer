@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { BUCKET_KEYS, type BucketKey, type CategoryKind } from '@/lib/categories';
 import { CATEGORY_ICONS } from '@/lib/category-icons';
-import { getAuthed, getProfile } from '@/lib/session';
+import { getProfile } from '@/lib/session';
 
 type Result = { error: string | null };
 
@@ -47,7 +47,7 @@ function validateShape(input: CategoryInput): string | null {
 }
 
 export async function createCategory(input: CategoryInput): Promise<Result> {
-  const authed = await getAuthed();
+  const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
   const problem = validateShape(input);
@@ -86,7 +86,7 @@ export async function createCategory(input: CategoryInput): Promise<Result> {
 }
 
 export async function updateCategory(input: { id: string } & CategoryInput): Promise<Result> {
-  const authed = await getAuthed();
+  const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
   const problem = validateShape(input);
@@ -110,7 +110,7 @@ export async function updateCategory(input: { id: string } & CategoryInput): Pro
 
 /** Archive / restore. We never hard-delete: past rows still resolve by `key`. */
 export async function setCategoryActive(id: string, active: boolean): Promise<Result> {
-  const authed = await getAuthed();
+  const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
   const { error } = await authed.supabase.from('categories').update({ active }).eq('id', id);

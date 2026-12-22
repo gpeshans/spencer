@@ -4,8 +4,7 @@ import postgres from 'postgres';
 import { signScope, todayIn } from 'report-engine';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CATEGORIES, buildFixture, FAMILY, incomeIn, inMonth, MARKERS, prepareEvalDatabase, spend, totalsBy, type EvalDatabase } from '../../evals/reports/fixture';
-import { APP_TIMEZONE } from '../../lib/format';
+import { CATEGORIES, buildFixture, FAMILY, incomeIn, inMonth, MARKERS, prepareEvalDatabase, spend, TIME_ZONE, totalsBy, type EvalDatabase } from '../../evals/reports/fixture';
 import { reportsConfig } from '../../reports.config';
 import { dockerAvailable } from './harness';
 
@@ -16,7 +15,7 @@ import { dockerAvailable } from './harness';
  */
 
 describe.skipIf(!dockerAvailable())('the eval fixture, through the reporting views', () => {
-  const fixture = buildFixture(todayIn(APP_TIMEZONE, new Date()));
+  const fixture = buildFixture(todayIn(TIME_ZONE, new Date()));
   let prepared: EvalDatabase;
   let reader: postgres.Sql;
 
@@ -35,7 +34,7 @@ describe.skipIf(!dockerAvailable())('the eval fixture, through the reporting vie
     reader.begin('read only', async (tx) => {
       await tx`set local role ${tx(reportsConfig.model.role)}`;
       await tx`select set_config(${reportsConfig.scope.setting}, ${signScope({ tenantId: FAMILY, runId: randomUUID(), key: prepared.scopeKey })}, true)`;
-      await tx`select set_config('timezone', ${APP_TIMEZONE}, true)`;
+      await tx`select set_config('timezone', ${TIME_ZONE}, true)`;
       return run(tx);
     });
 

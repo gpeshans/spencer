@@ -43,9 +43,23 @@ export interface Database {
   public: {
     Tables: {
       groups: {
-        Row: { id: string; name: string; currency: string; created_at: string };
-        Insert: { id?: string; name: string; currency?: string; created_at?: string };
-        Update: { id?: string; name?: string; currency?: string; created_at?: string };
+        Row: {
+          id: string;
+          name: string;
+          currency: string;
+          locale: string;
+          time_zone: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          currency?: string;
+          locale?: string;
+          time_zone?: string;
+          created_at?: string;
+        };
+        Update: Partial<Database['public']['Tables']['groups']['Insert']>;
         Relationships: [];
       };
       profiles: {
@@ -395,7 +409,32 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      is_admin: { Args: Record<never, never>; Returns: boolean };
+      admin_households: {
+        Args: Record<never, never>;
+        Returns: {
+          id: string;
+          name: string;
+          currency: string;
+          locale: string;
+          time_zone: string;
+          people: Json;
+        }[];
+      };
+      admin_save_household: {
+        Args: {
+          household: string | null;
+          new_name: string;
+          new_currency: string;
+          new_locale: string;
+          new_time_zone: string;
+        };
+        Returns: string;
+      };
+      admin_add_person: { Args: { household: string; new_email: string }; Returns: undefined };
+      admin_remove_person: { Args: { old_email: string }; Returns: undefined };
+    };
     Enums: {
       bucket: 'needs' | 'wants' | 'savings' | 'emergency';
     };
