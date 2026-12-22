@@ -1,15 +1,16 @@
 import { notFound } from 'next/navigation';
 
 import { HouseholdManager } from '@/components/admin/household-manager';
+import { SignupSwitch } from '@/components/admin/signup-switch';
 import type { HouseholdPerson } from '@/lib/households';
-import { requireGroupContext } from '@/lib/session';
+import { isSignupOpen, requireGroupContext } from '@/lib/session';
 
 /** Households and who may sign in to them. For admins; the database checks too. */
 export default async function AdminPage() {
   const { supabase, isAdmin, profile } = await requireGroupContext();
   if (!isAdmin) notFound();
 
-  const { data, error } = await supabase.rpc('admin_households');
+  const [{ data, error }, signupOpen] = await Promise.all([supabase.rpc('admin_households'), isSignupOpen()]);
   if (error) throw new Error(`Could not load the households: ${error.message}`);
   const households = data.map(({ time_zone, people, ...household }) => ({
     ...household,
@@ -25,6 +26,7 @@ export default async function AdminPage() {
           Each household sees only its own spendings and income. You see names, emails and settings here, nothing else.
         </p>
       </div>
+      <SignupSwitch open={signupOpen} />
       <HouseholdManager
         households={households}
         myEmail={profile.email}

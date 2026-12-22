@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({ exchangeCodeForSession: vi.fn(), signOut: vi.fn() }));
-const session = vi.hoisted(() => ({ getProfile: vi.fn() }));
+const session = vi.hoisted(() => ({ getProfile: vi.fn(), finishSignIn: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth }) }));
 vi.mock('@/lib/session', () => session);
 
@@ -19,6 +19,7 @@ beforeEach(() => {
   auth.signOut.mockReset();
   auth.exchangeCodeForSession.mockReset().mockResolvedValue({ error: null });
   session.getProfile.mockReset().mockResolvedValue({ profile: { id: 'u1' } });
+  session.finishSignIn.mockReset().mockResolvedValue('refused');
 });
 
 describe('GET /auth/callback', () => {
@@ -31,6 +32,26 @@ describe('GET /auth/callback', () => {
   it('signs out someone who was taken off the allow-list', async () => {
     session.getProfile.mockResolvedValue(null);
     expect(await landing('code=c')).toBe('/login?error=not_allowed');
+    expect(auth.signOut).toHaveBeenCalledOnce();
+  });
+
+  it('takes someone new to set up their household, and keeps them signed in', async () => {
+    session.getProfile.mockResolvedValue(null);
+    session.finishSignIn.mockResolvedValue('setup');
+    expect(await landing('code=c&next=/year')).toBe('/welcome');
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it('lets in someone who was added after their account was created', async () => {
+    session.getProfile.mockResolvedValue(null);
+    session.finishSignIn.mockResolvedValue('member');
+    expect(await landing('code=c&next=/year')).toBe('/year');
+  });
+
+  it("doesn't blame the allow-list when the database can't say", async () => {
+    session.getProfile.mockResolvedValue(null);
+    session.finishSignIn.mockResolvedValue(null);
+    expect(await landing('code=c')).toBe('/login?error=auth');
     expect(auth.signOut).toHaveBeenCalledOnce();
   });
 

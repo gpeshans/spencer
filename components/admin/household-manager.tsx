@@ -4,11 +4,11 @@ import { Pencil, Plus, UserMinus } from 'lucide-react';
 import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { HouseholdForm } from '@/components/admin/household-form';
+import { HouseholdForm } from '@/components/household-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { addPerson, removePerson } from '@/lib/actions/households';
-import type { AdminHousehold, HouseholdPerson } from '@/lib/households';
+import { addPerson, removePerson, saveHousehold } from '@/lib/actions/households';
+import { DEFAULT_SETTINGS, type AdminHousehold, type HouseholdPerson } from '@/lib/households';
 
 export function HouseholdManager({
   households,
@@ -26,7 +26,15 @@ export function HouseholdManager({
   return (
     <div className="flex flex-col gap-4">
       {editing === 'new' ? (
-        <HouseholdForm timeZones={timeZones} onDone={done} />
+        <HouseholdForm
+          initial={{ name: '', ...DEFAULT_SETTINGS }}
+          isNew
+          timeZones={timeZones}
+          onSave={(values) => saveHousehold(null, values)}
+          onSaved={done}
+          onCancel={done}
+          className="rounded-2xl border p-4"
+        />
       ) : (
         <Button variant="outline" size="lg" className="h-11" onClick={() => setEditing('new')}>
           <Plus /> New household
@@ -36,7 +44,13 @@ export function HouseholdManager({
       {households.map((household) => (
         <section key={household.id} aria-label={household.name} className="flex flex-col gap-3 rounded-2xl border p-4">
           {editing === household.id ? (
-            <HouseholdForm initial={household} timeZones={timeZones} onDone={done} />
+            <HouseholdForm
+              initial={household}
+              timeZones={timeZones}
+              onSave={(values) => saveHousehold(household.id, values)}
+              onSaved={done}
+              onCancel={done}
+            />
           ) : (
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">

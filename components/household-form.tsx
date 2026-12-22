@@ -6,23 +6,31 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { saveHousehold } from '@/lib/actions/households';
-import { CURRENCIES, LOCALES, type AdminHousehold, type HouseholdInput } from '@/lib/households';
+import { CURRENCIES, LOCALES, type HouseholdInput } from '@/lib/households';
+import { cn } from '@/lib/utils';
 
-const NEW: HouseholdInput = { name: '', currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' };
-
+/** A household's name, currency, number format and time zone. */
 export function HouseholdForm({
   initial,
+  isNew = false,
   timeZones,
-  onDone,
+  onSave,
+  onSaved,
+  onCancel,
+  className,
 }: {
-  initial?: AdminHousehold;
+  initial: HouseholdInput;
+  /** It doesn't exist yet, so it has no amounts a new currency would change. */
+  isNew?: boolean;
   timeZones: string[];
-  onDone: () => void;
+  onSave: (values: HouseholdInput) => Promise<{ error: string | null }>;
+  onSaved?: () => void;
+  onCancel?: () => void;
+  className?: string;
 }) {
   const id = useId();
   const [values, setValues] = useState<HouseholdInput>(() => {
-    const { name, currency, locale, timeZone } = initial ?? NEW;
+    const { name, currency, locale, timeZone } = initial;
     return { name, currency, locale, timeZone };
   });
   const [pending, start] = useTransition();
@@ -31,18 +39,18 @@ export function HouseholdForm({
   function save(event: React.FormEvent) {
     event.preventDefault();
     start(async () => {
-      const res = await saveHousehold(initial?.id ?? null, values);
+      const res = await onSave(values);
       if (res.error) {
         toast.error(res.error);
         return;
       }
-      toast.success(initial ? 'Household saved' : 'Household created');
-      onDone();
+      toast.success(isNew ? 'Household created' : 'Household saved');
+      onSaved?.();
     });
   }
 
   return (
-    <form onSubmit={save} className={initial ? 'flex flex-col gap-4' : 'flex flex-col gap-4 rounded-2xl border p-4'}>
+    <form onSubmit={save} className={cn('flex flex-col gap-4', className)}>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-name`}>Name</Label>
         <Input
@@ -62,7 +70,7 @@ export function HouseholdForm({
         options={CURRENCIES}
         onChange={(currency) => set({ currency })}
       />
-      {initial && values.currency !== initial.currency && (
+      {!isNew && values.currency !== initial.currency && (
         <p className="-mt-2 text-xs text-muted-foreground">
           Amounts already saved keep their number: 100 {initial.currency} becomes 100 {values.currency}.
         </p>
@@ -82,11 +90,13 @@ export function HouseholdForm({
         onChange={(timeZone) => set({ timeZone })}
       />
       <div className="flex gap-2">
-        <Button type="button" variant="outline" className="h-10 flex-1" disabled={pending} onClick={onDone}>
-          Cancel
-        </Button>
+        {onCancel && (
+          <Button type="button" variant="outline" className="h-10 flex-1" disabled={pending} onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
         <Button type="submit" className="h-10 flex-1" disabled={pending}>
-          {pending ? 'Saving…' : initial ? 'Save' : 'Create'}
+          {pending ? 'Saving…' : isNew ? 'Create household' : 'Save'}
         </Button>
       </div>
     </form>
