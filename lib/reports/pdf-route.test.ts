@@ -17,7 +17,7 @@ vi.mock('@/lib/session', () => ({ getProfile: async () => session.profile }));
 vi.mock('@/lib/reports/store', () => store);
 vi.mock('@/lib/reports/presentation', () => {
   const { relations, metrics, dimensions } = buildVocabulary(modelFile as unknown as SemanticModel);
-  return { reportPresentation: async () => ({ vocabulary: { relations, metrics, dimensions }, styles: { category: { Groceries: { color: '#2f9e44' } } } }) };
+  return { reportPresentation: async () => ({ vocabulary: { relations, metrics, dimensions }, styles: { category: { Groceries: { color: '#2f9e44' } } }, household: { currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' } }) };
 });
 
 const { GET } = await import('@/app/api/reports/runs/[runId]/pdf/route');

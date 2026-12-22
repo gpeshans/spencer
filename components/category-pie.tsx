@@ -3,6 +3,7 @@
 import { Label, Pie, PieChart } from 'recharts';
 
 import { useExpenseResolver } from '@/components/categories-provider';
+import { useHousehold } from '@/components/household-provider';
 import {
   type ChartConfig,
   ChartContainer,
@@ -10,10 +11,14 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { formatMoney } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { CategoryTotal } from '@/types/models';
 
 export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: number }) {
   const resolve = useExpenseResolver();
+  const household = useHousehold();
+  // A long amount (120.000,00 MKD) would run into the ring at full size.
+  const label = formatMoney(total, household);
 
   const chartData = data.map((d) => ({
     category: d.category,
@@ -45,7 +50,7 @@ export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: num
                     {resolve(String(name)).label}
                   </span>
                   <span className="font-medium tabular-nums text-foreground">
-                    {formatMoney(Number(value))}
+                    {formatMoney(Number(value), household)}
                   </span>
                 </div>
               )}
@@ -68,8 +73,8 @@ export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: num
               const cy = Number(viewBox.cy);
               return (
                 <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                  <tspan x={cx} y={cy - 6} className="fill-foreground text-lg font-semibold">
-                    {formatMoney(total)}
+                  <tspan x={cx} y={cy - 6} className={cn('fill-foreground font-semibold', label.length > 12 ? 'text-sm' : 'text-lg')}>
+                    {label}
                   </tspan>
                   <tspan x={cx} y={cy + 14} className="fill-muted-foreground text-xs">
                     spent

@@ -4,9 +4,10 @@ import { cache } from 'react';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 import { isAllowed } from '@/lib/auth';
+import { APP_TIMEZONE, LOCALE } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import type { Database, Profile } from '@/types/database';
-import type { GroupMember } from '@/types/models';
+import type { GroupMember, HouseholdSettings } from '@/types/models';
 
 type Authed = { supabase: SupabaseClient<Database>; user: User };
 
@@ -45,7 +46,8 @@ export const getProfile = cache(async function getProfile(): Promise<
 });
 
 /**
- * getProfile(), plus the user's group (id + name) and everyone else in it.
+ * getProfile(), plus the user's group (id + name), how it shows amounts and
+ * dates, and everyone else in it.
  * Powers the header's profile menu + family list, and the "Split by member"
  * charts on the month/year screens; the group and members are readable under
  * the group-scoped RLS SELECT policies. React-cached like getProfile().
@@ -54,6 +56,7 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
   | (Authed & {
       profile: Profile;
       group: { id: string; name: string };
+      household: HouseholdSettings;
       members: GroupMember[];
     })
   | null
@@ -62,7 +65,7 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
   if (!authed) return null;
   const { supabase, profile } = authed;
   const [{ data: group }, { data: members }] = await Promise.all([
-    supabase.from('groups').select('id, name').eq('id', profile.group_id).single(),
+    supabase.from('groups').select('id, name, currency').eq('id', profile.group_id).single(),
     supabase
       .from('profiles')
       .select('id, display_name, email, avatar_url')
@@ -70,5 +73,10 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
       .order('created_at', { ascending: true }),
   ]);
   if (!group) return null;
-  return { ...authed, group, members: members ?? [] };
+  return {
+    ...authed,
+    group: { id: group.id, name: group.name },
+    household: { currency: group.currency, locale: LOCALE, timeZone: APP_TIMEZONE },
+    members: members ?? [],
+  };
 });

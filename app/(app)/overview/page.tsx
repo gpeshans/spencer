@@ -1,6 +1,7 @@
 import { addMonths, format, isValid, parse, parseISO, startOfMonth, subMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { BucketGoals } from '@/components/bucket-goals';
 import { CategoryBreakdown } from '@/components/category-breakdown';
@@ -34,6 +35,8 @@ export default async function OverviewPage({
     getBucketTargets(),
     getGroupContext(),
   ]);
+  if (!ctx) redirect('/login');
+  const { household, members } = ctx;
 
   const monthKey = format(month, 'yyyy-MM');
   const currentKey = currentMonthStartISO().slice(0, 7);
@@ -72,11 +75,11 @@ export default async function OverviewPage({
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
-        <Stat label="Income" value={formatMoney(data.incomeTotal)} />
-        <Stat label="Spent" value={formatMoney(data.spentTotal)} />
+        <Stat label="Income" value={formatMoney(data.incomeTotal, household)} />
+        <Stat label="Spent" value={formatMoney(data.spentTotal, household)} />
         <Stat
           label="Left"
-          value={formatMoney(remaining)}
+          value={formatMoney(remaining, household)}
           tone={remaining >= 0 ? 'positive' : 'negative'}
         />
       </div>
@@ -102,14 +105,14 @@ export default async function OverviewPage({
             <h2 className="mb-3 text-sm font-medium text-muted-foreground">Split by member</h2>
             <MemberSplit
               data={data.byMember}
-              members={ctx?.members ?? []}
+              members={members}
               total={data.spentTotal}
               spendings={data.spendings}
             />
           </section>
           <div>
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">All spendings</h2>
-            <SpendingDayList spendings={data.spendings} />
+            <SpendingDayList spendings={data.spendings} household={household} />
           </div>
         </>
       )}

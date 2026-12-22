@@ -1,7 +1,7 @@
 import { formatValue } from 'report-engine/report';
 import { describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_CURRENCY, formatMoney, LOCALE } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 
 vi.mock('@/lib/categories-data', () => ({
   getCategories: async () => ({
@@ -15,6 +15,7 @@ vi.mock('@/lib/categories-data', () => ({
 
 vi.mock('@/lib/session', () => ({
   getGroupContext: async () => ({
+    household: { currency: 'MKD', locale: 'de-DE', timeZone: 'Europe/Berlin' },
     members: [
       { id: 'a', display_name: 'Ada', email: 'ada@example.com', avatar_url: null },
       { id: 'n', display_name: null, email: 'nameless@example.com', avatar_url: null },
@@ -23,7 +24,7 @@ vi.mock('@/lib/session', () => ({
   }),
 }));
 
-const { reportStyles, reportVocabulary } = await import('./presentation');
+const { reportPresentation, reportStyles, reportVocabulary } = await import('./presentation');
 
 describe('reportStyles', () => {
   it("gives values Spencer's own labels and colours", async () => {
@@ -52,8 +53,15 @@ describe('reportVocabulary', () => {
 
 describe('money in reports', () => {
   it('reads exactly as on the rest of the app', () => {
-    for (const amount of [0, 12.5, 1234.56, -80, 1e6]) {
-      expect(formatValue(amount, { kind: 'money' }, { locale: LOCALE, currency: DEFAULT_CURRENCY })).toBe(formatMoney(amount));
+    for (const currency of ['EUR', 'GBP', 'MKD']) {
+      const format = { locale: 'de-DE', currency };
+      for (const amount of [0, 12.5, 1234.56, -80, 1e6]) {
+        expect(formatValue(amount, { kind: 'money' }, format)).toBe(formatMoney(amount, format));
+      }
     }
+  });
+
+  it("is in the household's own currency", async () => {
+    expect((await reportPresentation()).household.currency).toBe('MKD');
   });
 });

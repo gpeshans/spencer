@@ -9,8 +9,9 @@ import {
   startOfYear,
 } from 'date-fns';
 
+import type { HouseholdSettings } from '@/types/models';
+
 export const LOCALE = process.env.NEXT_PUBLIC_LOCALE || 'de-DE';
-export const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'EUR';
 export const APP_TIMEZONE = process.env.NEXT_PUBLIC_TIMEZONE || 'Europe/Berlin';
 
 /** Today's date as 'yyyy-MM-dd' in the app's timezone (not the server's). */
@@ -30,18 +31,26 @@ export function currentMonthStartISO(tz: string = APP_TIMEZONE): string {
   return `${todayISO(tz).slice(0, 7)}-01`;
 }
 
-/** Format a number as currency (default EUR, de-DE grouping). */
+type MoneyFormat = Pick<HouseholdSettings, 'currency' | 'locale'>;
+
+/** An amount in the household's currency, e.g. "1.234,50 €". */
 export function formatMoney(
   amount: number | string | null | undefined,
-  currency: string = DEFAULT_CURRENCY,
+  { currency, locale }: MoneyFormat,
 ): string {
   const n = typeof amount === 'string' ? Number(amount) : amount ?? 0;
   const safe = Number.isFinite(n) ? (n as number) : 0;
-  return new Intl.NumberFormat(LOCALE, {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     maximumFractionDigits: 2,
   }).format(safe);
+}
+
+/** How formatMoney() writes the currency itself, for beside an input: "€", "£", "MKD". */
+export function currencySymbol({ currency, locale }: MoneyFormat): string {
+  const parts = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0);
+  return parts.find((p) => p.type === 'currency')?.value ?? currency;
 }
 
 // The decimal separator for the app's locale ("," for de-DE, "." for en-US).

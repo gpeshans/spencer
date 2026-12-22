@@ -19,7 +19,8 @@ export function Stat({
           tone === 'negative' && 'text-red-600 dark:text-red-400',
         )}
       >
-        {value}
+        {/* A long amount may wrap before its currency instead of running into the next one. */}
+        {value.replace(/\u00a0/g, ' ')}
       </p>
     </div>
   );

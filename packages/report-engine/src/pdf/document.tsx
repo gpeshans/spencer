@@ -338,7 +338,7 @@ function HorizontalBars({ chart, format }: { chart: ChartSpec; format: FormatOpt
 }
 
 const CHART_HEIGHT = 180;
-const LEFT = 52;
+const LEFT = 62;
 const RIGHT = 6;
 const TOP = 8;
 const BOTTOM = 18;

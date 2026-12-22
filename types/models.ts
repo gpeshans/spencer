@@ -12,5 +12,15 @@ export type BucketTotal = { bucket: string; total: number };
 /** A member and their summed spend, used by the split-by-member charts. */
 export type MemberTotal = { userId: string; total: number };
 
+/** How a household's amounts and dates are shown. */
+export type HouseholdSettings = {
+  /** ISO 4217, e.g. EUR. Every amount of the household is in it. */
+  currency: string;
+  /** BCP 47, e.g. de-DE. */
+  locale: string;
+  /** IANA time zone, e.g. Europe/Berlin. */
+  timeZone: string;
+};
+
 /** The public subset of a profile shown in the header + family list. */
 export type GroupMember = Pick<Profile, 'id' | 'display_name' | 'email' | 'avatar_url'>;

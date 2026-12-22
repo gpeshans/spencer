@@ -4,7 +4,7 @@ import path from 'node:path';
 import { renderReportPdf } from 'report-engine/pdf';
 import { buildReport, reportFileName } from 'report-engine/report';
 
-import { APP_TIMEZONE, DEFAULT_CURRENCY, LOCALE, todayISO } from '@/lib/format';
+import { todayISO } from '@/lib/format';
 import { failure, isRunId, problem, signedIn } from '@/lib/reports/http';
 import { reportPresentation } from '@/lib/reports/presentation';
 import { loadRun } from '@/lib/reports/store';
@@ -39,12 +39,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ run
     // Read as the signed-in person: RLS hides everyone else's runs.
     const stored = await loadRun(me.supabase, runId);
     if (!stored) return problem(404, 'not_found', 'There is no such report run.');
-    const { vocabulary, styles } = await reportPresentation();
-    const report = buildReport(stored.state, vocabulary, { currency: DEFAULT_CURRENCY, styles });
+    const { vocabulary, styles, household } = await reportPresentation();
+    const report = buildReport(stored.state, vocabulary, { currency: household.currency, styles });
     if (!report) return problem(409, 'not_finished', 'This report has no results to download yet.');
     const pdf = await renderReportPdf(report, {
-      locale: LOCALE,
-      timeZone: APP_TIMEZONE,
+      locale: household.locale,
+      timeZone: household.timeZone,
       // A finished run is last written when it ends.
       asOf: stored.updatedAt,
       brand: 'Spencer',
@@ -53,7 +53,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ run
     return new Response(new Uint8Array(pdf), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${reportFileName(report.title, todayISO())}"`,
+        'Content-Disposition': `attachment; filename="${reportFileName(report.title, todayISO(household.timeZone))}"`,
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
       },

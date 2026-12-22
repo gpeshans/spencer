@@ -3,8 +3,10 @@
 import { type Ref, useMemo } from 'react';
 
 import { useExpenseCategories, useExpenseResolver } from '@/components/categories-provider';
+import { useHousehold } from '@/components/household-provider';
 import { Input } from '@/components/ui/input';
 import { textOn } from '@/lib/categories';
+import { currencySymbol } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 export type SpendingFieldValues = {
@@ -43,6 +45,7 @@ export function SpendingFields({
 }) {
   const active = useExpenseCategories();
   const resolve = useExpenseResolver();
+  const household = useHousehold();
 
   // Editing a spending filed under a since-retired category must not force
   // re-categorising it, so the selected key is always offered even when it has
@@ -68,7 +71,7 @@ export function SpendingFields({
             compact ? 'pb-1 text-xl' : 'pb-2 text-2xl',
           )}
         >
-          €
+          {currencySymbol(household)}
         </span>
         <input
           ref={amountRef}
@@ -85,6 +88,8 @@ export function SpendingFields({
           className={cn(
             'w-full max-w-[65%] bg-transparent text-center font-semibold tabular-nums outline-none placeholder:text-muted-foreground/40',
             compact ? 'text-4xl' : 'text-5xl',
+            // Keep every digit in view: 120000,50.
+            value.amount.length > 7 && (compact ? 'text-3xl' : 'text-4xl'),
           )}
         />
       </div>

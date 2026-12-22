@@ -136,8 +136,12 @@ describe('checkSentence', () => {
     ]);
     expect(checkSentence('You spent about 2000 in total.', references, years)[0]).toContain('writes the number 2000 itself');
     expect(checkSentence('Groceries took {v9}.', references, years)).toEqual(['"Groceries took {v9}." refers to {v9}, which isn\'t one of the figures.']);
-    expect(checkSentence('Groceries took {v6}%.', references, years)[0]).toContain('puts a currency sign or %');
-    expect(checkSentence('Spent €{v3}.', references, years)[0]).toContain('puts a currency sign or %');
+    expect(checkSentence('Groceries took {v6}%.', references, years)[0]).toContain('puts a currency or %');
+    expect(checkSentence('Spent €{v3}.', references, years)[0]).toContain('puts a currency or %');
+    for (const text of ['Spent {v3} MKD.', 'Spent GBP {v3}.', 'Spent {v3} ден.']) {
+      expect(checkSentence(text, references, years)[0]).toContain('puts a currency or %');
+    }
+    expect(checkSentence('Of {v3} ATM withdrawals took most.', references, years)).toEqual([]);
     expect(checkSentence('See www.example.com for {v3}.', references, years)).toEqual(['"See www.example.com for {v3}." contains a link.']);
     expect(checkSentence(`${'Long '.repeat(90)}{v3}.`, references, years)[0]).toContain('longer than 400 characters');
   });

@@ -2,6 +2,7 @@
 
 import { Label, Pie, PieChart } from 'recharts';
 
+import { useHousehold } from '@/components/household-provider';
 import { MemberLegend } from '@/components/member-legend';
 import {
   type ChartConfig,
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/chart';
 import { formatMoney } from '@/lib/format';
 import { buildMemberSeries } from '@/lib/members';
+import { cn } from '@/lib/utils';
 import type { AuthoredSpending, GroupMember, MemberTotal } from '@/types/models';
 
 /**
@@ -29,6 +31,9 @@ export function MemberSplit({
   total: number;
   spendings: AuthoredSpending[];
 }) {
+  const household = useHousehold();
+  // A long amount (120.000,00 MKD) would run into the ring at full size.
+  const label = formatMoney(total, household);
   const series = buildMemberSeries(members, data);
   // A zero slice renders as nothing but still claims a paddingAngle gap.
   // Slices are keyed by slot, not by display name: ChartStyle interpolates the
@@ -58,7 +63,7 @@ export function MemberSplit({
                       {nameByKey.get(String(name)) ?? String(name)}
                     </span>
                     <span className="font-medium tabular-nums text-foreground">
-                      {formatMoney(Number(value))}
+                      {formatMoney(Number(value), household)}
                     </span>
                   </div>
                 )}
@@ -81,8 +86,8 @@ export function MemberSplit({
                 const cy = Number(viewBox.cy);
                 return (
                   <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                    <tspan x={cx} y={cy - 6} className="fill-foreground text-lg font-semibold">
-                      {formatMoney(total)}
+                    <tspan x={cx} y={cy - 6} className={cn('fill-foreground font-semibold', label.length > 12 ? 'text-sm' : 'text-lg')}>
+                      {label}
                     </tspan>
                     <tspan x={cx} y={cy + 14} className="fill-muted-foreground text-xs">
                       spent

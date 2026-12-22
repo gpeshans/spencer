@@ -1,6 +1,7 @@
 import { isValid, parse, parseISO, startOfYear } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { BucketGoals } from '@/components/bucket-goals';
 import { CategoryBreakdown } from '@/components/category-breakdown';
@@ -33,6 +34,8 @@ export default async function YearPage({
     getBucketTargets(),
     getGroupContext(),
   ]);
+  if (!ctx) redirect('/login');
+  const { household, members } = ctx;
 
   const yearNum = year.getFullYear();
   const currentYear = Number(todayISO().slice(0, 4));
@@ -68,11 +71,11 @@ export default async function YearPage({
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
-        <Stat label="Income" value={formatMoney(data.incomeTotal)} />
-        <Stat label="Spent" value={formatMoney(data.spentTotal)} />
+        <Stat label="Income" value={formatMoney(data.incomeTotal, household)} />
+        <Stat label="Spent" value={formatMoney(data.spentTotal, household)} />
         <Stat
           label="Saved"
-          value={formatMoney(saved)}
+          value={formatMoney(saved, household)}
           tone={saved >= 0 ? 'positive' : 'negative'}
         />
       </div>
@@ -100,7 +103,7 @@ export default async function YearPage({
             <MemberYearBars
               byMonth={data.byMonth}
               data={data.byMember}
-              members={ctx?.members ?? []}
+              members={members}
             />
           </div>
         </>
