@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import type { PlanSection, RunStage, RunState } from 'report-engine';
 import { buildReport, reportFileName } from 'report-engine/report';
 
+import { Logo } from '@/components/logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -88,23 +89,26 @@ function Progress({ run }: { run: RunState }) {
   const at = STAGES.findIndex((entry) => entry.stage === current);
   const visible = run.status === 'executing' ? STAGES : STAGES.slice(0, 3);
   return (
-    <ol className="flex flex-col gap-2" aria-live="polite">
-      {visible.map((entry, index) => (
-        <li
-          key={entry.stage}
-          className={index > at ? 'flex items-center gap-2 text-sm text-muted-foreground' : 'flex items-center gap-2 text-sm'}
-        >
-          {index < at ? (
-            <CircleCheck className="size-4 text-primary" />
-          ) : index === at ? (
-            <LoaderCircle className="size-4 animate-spin" />
-          ) : (
-            <span className="size-4 rounded-full border" />
-          )}
-          {entry.label}
-        </li>
-      ))}
-    </ol>
+    <div className="flex items-center gap-5">
+      <ol className="flex flex-1 flex-col gap-2" aria-live="polite">
+        {visible.map((entry, index) => (
+          <li
+            key={entry.stage}
+            className={index > at ? 'flex items-center gap-2 text-sm text-muted-foreground' : 'flex items-center gap-2 text-sm'}
+          >
+            {index < at ? (
+              <CircleCheck className="size-4 text-primary" />
+            ) : index === at ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <span className="size-4 rounded-full border" />
+            )}
+            {entry.label}
+          </li>
+        ))}
+      </ol>
+      <Logo blinking className="size-20" />
+    </div>
   );
 }
 

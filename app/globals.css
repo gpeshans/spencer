@@ -52,8 +52,8 @@
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  /* Brand green — a "dollar green" tuned darker here so it stays legible on white. */
-  --brand: oklch(0.58 0.15 160);
+  /* Brand plum: the tile behind the coin family (lib/brand.ts). */
+  --brand: #4b2a7b;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -89,8 +89,8 @@
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
-  /* Brand green — the brighter Supabase-like mint reads best on the dark canvas. */
-  --brand: oklch(0.8 0.17 162);
+  /* The plum is too dark to read here, so the wordmark turns lilac. */
+  --brand: #cdb8ff;
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -153,4 +153,17 @@
   textarea {
     font-size: 16px;
   }
+}
+
+/* The logo's coins blink one after another while a report is being written. */
+@media (prefers-reduced-motion: no-preference) {
+  .coin-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: coin-blink 3s infinite;
+  }
+}
+@keyframes coin-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
 }

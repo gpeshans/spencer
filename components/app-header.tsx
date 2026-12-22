@@ -1,11 +1,12 @@
 import Link from 'next/link';
 
+import { Logo } from '@/components/logo';
 import { UserMenu } from '@/components/user-menu';
 import { Wordmark } from '@/components/wordmark';
 import type { GroupMember } from '@/types/models';
 
 /**
- * Slim sticky top bar: the "Spencer" wordmark on the left, the profile menu on
+ * Slim sticky top bar: the logo and wordmark on the left, the profile menu on
  * the right. Owns the top safe-area inset (the notch) for every (app) screen, so
  * pages below it only manage their own vertical rhythm.
  */
@@ -26,8 +27,9 @@ export function AppHeader({
         <Link
           href="/"
           aria-label="Spencer home"
-          className="rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex items-center gap-2 rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
+          <Logo className="size-7" />
           <Wordmark />
         </Link>
         <UserMenu me={me} groupName={groupName} members={members} isAdmin={isAdmin} />
