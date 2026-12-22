@@ -6,6 +6,8 @@ import { getAuthed, getProfile } from '@/lib/session';
 import LoginPage from './page';
 
 vi.mock('@/lib/session', () => ({ getAuthed: vi.fn(), getProfile: vi.fn() }));
+const request = vi.hoisted(() => ({ userAgent: '' }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'user-agent': request.userAgent }) }));
 vi.mock('next/navigation', () => ({
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`);
@@ -18,6 +20,7 @@ const page = async (error?: string) =>
 
 describe('the login page', () => {
   beforeEach(() => {
+    request.userAgent = 'Mozilla/5.0 (Android 14; Mobile; rv:132.0) Gecko/132.0 Firefox/132.0';
     vi.mocked(getAuthed).mockResolvedValue(null);
     vi.mocked(getProfile).mockResolvedValue(null);
   });
@@ -39,6 +42,15 @@ describe('the login page', () => {
   it('shows a plain sign-in page when signed out', async () => {
     const html = await page();
     expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain('Open in browser');
+    expect(html).toContain('Continue with Google');
+  });
+
+  it('offers a way out of an in-app browser, and keeps the Google button', async () => {
+    request.userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [LinkedInApp]/9.30';
+    const html = await page();
+    expect(html).toContain('work inside LinkedIn');
+    expect(html).toContain('Open in browser');
     expect(html).toContain('Continue with Google');
   });
 
