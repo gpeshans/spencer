@@ -7,6 +7,7 @@ This page is for anyone who wants to understand or change Spencer. To set it up,
 - [Income](#income)
 - [Categories and budget buckets](#categories-and-budget-buckets)
 - [Month and Year](#month-and-year)
+- [Finding spendings](#finding-spendings)
 - [Reports](#reports)
 - [Security](#security)
 - [Project map](#project-map)
@@ -48,6 +49,12 @@ You choose each category's bucket and the targets on the same screen; the target
 
 Each person keeps the same colour everywhere, assigned in the order people joined (`lib/members.ts`), so the colours don't shift from month to month.
 
+## Finding spendings
+
+**Spendings** searches the notes and filters by date, category, person and amount. It sorts by date or amount, shows 50 at a time, and adds up everything that matches, not only the 50 on the page.
+
+The search, filters, order and page are all in the page's address (`lib/spendings-view.ts`), so a view can be bookmarked, and other pages can link to one. The database does the searching and the adding up, in two functions that run with the rights of the person asking (`0014_find_spendings`), so row-level security applies to them as it does to everything else.
+
 ## Reports
 
 Reports answer a question in plain language with a report: a headline, short insights, charts, tables and a PDF. The engine lives in `packages/report-engine`, to be published as `querybrief`, and [the report engine spec](report-engine-spec.md) describes it in full. In short:
@@ -71,7 +78,7 @@ Reports answer a question in plain language with a report: a headline, short ins
 
 ## Phones, tablets and computers
 
-Below 600 px, Spencer has a header, one column and a bar at the bottom. From 600 px, which takes in tablets and phones held sideways, a narrow sidebar with icons replaces both. From 1024 px the sidebar is wide enough for names, and Month and Year use two columns. The widths are in `app/globals.css` (`--breakpoint-tablet`), and lists and charts follow the width of their own column rather than the screen's.
+Below 600 px, Spencer has a header, one column and a bar at the bottom. From 600 px, which takes in tablets and phones held sideways, a narrow sidebar with icons replaces both. From 1024 px the sidebar is wide enough for names, and Month and Year use two columns. The widths are in `app/globals.css` (`--breakpoint-tablet`), and lists and charts follow the width of their own column rather than the screen's. On Spendings, the list becomes a table once its column has room for one.
 
 A phone opens on Add, to record something quickly. Everything else opens on Month (`proxy.ts`, `lib/start-page.ts`).
 
@@ -84,6 +91,7 @@ app/
     add/                 Add spending
     overview/            Month
     year/                Year
+    spendings/           Spendings: search, filter, sort and add up
     income/              Monthly income
     settings/            Categories & budget
     household/           Members, invites and the household's settings
@@ -99,7 +107,7 @@ lib/                     Supabase clients, session, categories, formatting, serv
 packages/report-engine/  the report engine, published separately as querybrief
 proxy.ts                 session refresh, the sign-in redirect and the start page (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
-supabase/migrations/     schema, row-level security and triggers (0001 → 0013)
+supabase/migrations/     schema, row-level security and triggers (0001 → 0014)
 supabase/reporting/      the semantic model the report planner reads
 evals/reports/           the report evaluation: questions, made-up data, grading
 scripts/                 report model, smoke-test and evaluation commands

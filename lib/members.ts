@@ -21,7 +21,7 @@ export const MEMBER_COLORS = ['#ae3ec9', '#e8590c', '#0ca678', '#c2255c'] as con
 const FORMER_MEMBER_COLOR = '#868e96';
 
 /** Display name for a member: "Ada Lovelace", else "ada" from the email. */
-export function memberName(m: GroupMember): string {
+export function memberName(m: Pick<GroupMember, 'display_name' | 'email'>): string {
   return m.display_name?.trim() || m.email?.split('@')[0] || 'Member';
 }
 

@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useOptimistic, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { useExpenseCategories } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
+import { SPENDINGS } from '@/components/nav-pages';
 import { PageTitle } from '@/components/page-title';
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingFields } from '@/components/spending-fields';
@@ -109,7 +111,12 @@ export function AddSpendingForm({
 
       {optimisticRecent.length > 0 && (
         <div className="min-w-0">
-          <h2 className="mb-1 text-sm font-medium text-muted-foreground">Recent</h2>
+          <div className="mb-1 flex items-center justify-between text-sm font-medium">
+            <h2 className="text-muted-foreground">Recent</h2>
+            <Link href={SPENDINGS.href} className="-my-2 rounded-md py-3 underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+              All spendings
+            </Link>
+          </div>
           <div className="divide-y">
             {optimisticRecent.map((s) => {
               // An optimistic row's id is synthetic, so editing or deleting it

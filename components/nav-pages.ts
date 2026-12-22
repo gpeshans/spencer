@@ -2,6 +2,7 @@ import {
   BarChart3,
   FileChartColumn,
   House,
+  List,
   type LucideIcon,
   PieChart,
   SlidersHorizontal,
@@ -20,6 +21,7 @@ export interface NavPage {
 
 export const MONTH: NavPage = { href: '/overview', label: 'Month', icon: PieChart };
 export const YEAR: NavPage = { href: '/year', label: 'Year', icon: BarChart3 };
+export const SPENDINGS: NavPage = { href: '/spendings', label: 'Spendings', icon: List };
 export const REPORTS: NavPage = { href: '/reports', label: 'Reports', icon: FileChartColumn };
 
 /** The pages a household is set up on. Some are only for its owner or for an admin. */

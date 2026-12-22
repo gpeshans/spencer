@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 
-import { REPORTS, setupPages } from '@/components/nav-pages';
+import { REPORTS, setupPages, SPENDINGS } from '@/components/nav-pages';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { initialsFrom } from '@/lib/format';
 import { memberName } from '@/lib/members';
@@ -41,7 +41,7 @@ export function UserMenu({
   inSidebar?: boolean;
 }) {
   const router = useRouter();
-  const pages = inSidebar ? [] : [REPORTS, ...setupPages({ isOwner, isAdmin })];
+  const pages = inSidebar ? [] : [SPENDINGS, REPORTS, ...setupPages({ isOwner, isAdmin })];
   const { theme, setTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const install = useInstallPrompt();

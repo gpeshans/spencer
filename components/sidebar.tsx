@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { AddSpendingDialog } from '@/components/add-spending-dialog';
 import { Logo } from '@/components/logo';
-import { isCurrentPage, MONTH, type NavPage, REPORTS, setupPages, YEAR } from '@/components/nav-pages';
+import { isCurrentPage, MONTH, type NavPage, REPORTS, setupPages, SPENDINGS, YEAR } from '@/components/nav-pages';
 import { UserMenu } from '@/components/user-menu';
 import { Wordmark } from '@/components/wordmark';
 import { cn } from '@/lib/utils';
@@ -73,7 +73,7 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Pages" className="flex flex-col gap-3 px-2 lg:px-3">
-        <NavList pages={[MONTH, YEAR, REPORTS]} />
+        <NavList pages={[MONTH, YEAR, SPENDINGS, REPORTS]} />
         <hr className="border-sidebar-border" />
         <NavList pages={setupPages({ isOwner, isAdmin })} />
       </nav>

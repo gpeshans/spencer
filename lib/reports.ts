@@ -4,6 +4,8 @@ import { addMonths, startOfMonth, startOfYear } from 'date-fns';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { isoDate, monthRange, todayISO, yearRange } from '@/lib/format';
+import { memberName } from '@/lib/members';
+import { filterArgs, SPENDINGS_PER_PAGE, type SpendingsSort, type SpendingsView } from '@/lib/spendings-view';
 import { createClient } from '@/lib/supabase/server';
 import { totalsByCategory, totalsByUser } from '@/lib/totals';
 import type { Database, Income, Spending } from '@/types/database';
@@ -15,9 +17,7 @@ type DB = SupabaseClient<Database>;
 
 async function authorNames(supabase: DB): Promise<Map<string, string>> {
   const { data } = await supabase.from('profiles').select('id, display_name, email');
-  const map = new Map<string, string>();
-  (data ?? []).forEach((p) => map.set(p.id, p.display_name ?? p.email ?? 'Member'));
-  return map;
+  return new Map((data ?? []).map((profile) => [profile.id, memberName(profile)]));
 }
 
 function attachAuthors(
@@ -63,6 +63,52 @@ export async function getRecentSpendings(limit = 8): Promise<AuthoredSpending[]>
     authorNames(supabase),
   ]);
   return attachAuthors(data, authors);
+}
+
+const ORDER: Record<SpendingsSort, { column: 'spent_on' | 'amount'; ascending: boolean }> = {
+  newest: { column: 'spent_on', ascending: false },
+  oldest: { column: 'spent_on', ascending: true },
+  highest: { column: 'amount', ascending: false },
+  lowest: { column: 'amount', ascending: true },
+};
+
+export interface FoundSpendings {
+  /** One page of them. */
+  spendings: AuthoredSpending[];
+  /** How many there are on all pages, and what they add up to. */
+  count: number;
+  total: number;
+}
+
+/** The spendings of a view (migration 0014). */
+export async function findSpendings(view: SpendingsView): Promise<FoundSpendings> {
+  const supabase = await createClient();
+  const filters = filterArgs(view);
+  const { column, ascending } = ORDER[view.sort];
+  const start = (view.page - 1) * SPENDINGS_PER_PAGE;
+  const [rows, sums, authors] = await Promise.all([
+    supabase
+      .rpc('find_spendings', filters)
+      .order(column, { ascending })
+      // Among equals the latest first, and always the same way, or a row could be on two pages.
+      .order('spent_on', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(start, start + SPENDINGS_PER_PAGE - 1),
+    supabase.rpc('sum_spendings', filters).single(),
+    authorNames(supabase),
+  ]);
+  const error = rows.error ?? sums.error;
+  // Better an error page than a total that isn't true.
+  if (error) throw new Error(`Finding spendings failed: ${error.code} ${error.message}`);
+  return { spendings: attachAuthors(rows.data, authors), count: sums.data!.count, total: sums.data!.total };
+}
+
+/** Whether anyone who has left the household recorded something. */
+export async function hasFormerMembers(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('find_spendings', { former_members: true }).select('id').limit(1);
+  return (data ?? []).length > 0;
 }
 
 export type MonthData = {
