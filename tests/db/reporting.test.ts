@@ -77,7 +77,7 @@ describe.skipIf(!dockerAvailable())('the migrations on a local Postgres 17.6', (
     expect(applied).toContain('0007_tighten_table_grants.sql');
     expect(applied).toContain('0008_reporting.sql');
     expect(applied).toContain('0009_reporting_hardening.sql');
-    expect(applied.at(-1)).toBe('0012_self_service_households.sql');
+    expect(applied.at(-1)).toBe('0013_invites_and_members.sql');
   });
 
   describe('the reporting login', () => {
@@ -115,6 +115,21 @@ describe.skipIf(!dockerAvailable())('the migrations on a local Postgres 17.6', (
       const other = await asReader(scopeFor(OTHER), (tx) => tx`
         select member_name, category_label from reporting.spendings`);
       expect(other.map((r) => [r.member_name, r.category_label])).toEqual([['Bob', 'Groceries']]);
+    });
+
+    it('calls someone who left a former member, and keeps their spendings', async () => {
+      const admin = db.admin;
+      await admin`delete from public.allowed_emails where email = 'bob@example.test'`;
+      try {
+        const left = await asReader(scopeFor(OTHER), async (tx) => ({
+          spendings: await tx`select member_name, amount::float8 as amount from reporting.spendings`,
+          members: await tx`select member_name from reporting.members`,
+        }));
+        expect([...left.spendings]).toEqual([{ member_name: 'Former member', amount: 7.25 }]);
+        expect([...left.members]).toEqual([]);
+      } finally {
+        await admin`insert into public.allowed_emails (email, group_id) values ('bob@example.test', ${OTHER})`;
+      }
     });
 
     it('scopes every other view to the signed household too', async () => {

@@ -77,7 +77,7 @@ export interface Database {
       profiles: {
         Row: {
           id: string;
-          group_id: string;
+          group_id: string | null;
           email: string | null;
           display_name: string | null;
           avatar_url: string | null;
@@ -427,6 +427,14 @@ export interface Database {
       finish_sign_in: { Args: Record<never, never>; Returns: SignInStatus };
       create_household: { Args: HouseholdSettingsArgs; Returns: string };
       owner_save_household: { Args: HouseholdSettingsArgs; Returns: undefined };
+      create_invite: { Args: Record<never, never>; Returns: string };
+      open_invites: { Args: Record<never, never>; Returns: { id: string; expires_at: string }[] };
+      cancel_invite: { Args: { invite: string }; Returns: undefined };
+      invite_household: { Args: { token: string }; Returns: { id: string; name: string }[] };
+      accept_invite: { Args: { token: string }; Returns: undefined };
+      remove_member: { Args: { member: string }; Returns: undefined };
+      hand_over_household: { Args: { member: string }; Returns: undefined };
+      leave_household: { Args: Record<never, never>; Returns: undefined };
       admin_set_signup_open: { Args: { is_open: boolean }; Returns: undefined };
       admin_households: {
         Args: Record<never, never>;

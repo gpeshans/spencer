@@ -1,7 +1,7 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import { Download, FileChartColumn, House, LogOut, Monitor, Moon, Settings2, SlidersHorizontal, Sun, Users, Wallet } from 'lucide-react';
+import { Download, FileChartColumn, House, LogOut, Monitor, Moon, SlidersHorizontal, Sun, Users, Wallet } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -159,12 +159,10 @@ export function UserMenu({
               Categories &amp; budget
             </Menu.Item>
 
-            {isOwner && (
-              <Menu.Item className={itemClass} onClick={() => router.push('/household')}>
-                <Settings2 className="size-4 text-muted-foreground" />
-                Household settings
-              </Menu.Item>
-            )}
+            <Menu.Item className={itemClass} onClick={() => router.push('/household')}>
+              <Users className="size-4 text-muted-foreground" />
+              Members{isOwner && ' & household'}
+            </Menu.Item>
 
             {isAdmin && (
               <Menu.Item className={itemClass} onClick={() => router.push('/admin')}>

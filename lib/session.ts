@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/server';
 import type { Database, Profile, SignInStatus } from '@/types/database';
 import type { GroupMember, HouseholdSettings } from '@/types/models';
 
+/** Whoever can read their own profile is in a household. */
+type Member = Profile & { group_id: string };
 type Authed = { supabase: SupabaseClient<Database>; user: User };
 
 /**
@@ -35,7 +37,7 @@ export async function getAuthed(): Promise<Authed | null> {
  * never carry across users.
  */
 export const getProfile = cache(async function getProfile(): Promise<
-  (Authed & { profile: Profile }) | null
+  (Authed & { profile: Member }) | null
 > {
   const authed = await getAuthed();
   if (!authed) return null;
@@ -44,8 +46,8 @@ export const getProfile = cache(async function getProfile(): Promise<
     .select('*')
     .eq('id', authed.user.id)
     .single();
-  if (!profile) return null;
-  return { ...authed, profile };
+  if (!profile?.group_id) return null;
+  return { ...authed, profile: { ...profile, group_id: profile.group_id } };
 });
 
 /**
@@ -57,8 +59,8 @@ export const getProfile = cache(async function getProfile(): Promise<
  */
 export const getGroupContext = cache(async function getGroupContext(): Promise<
   | (Authed & {
-      profile: Profile;
-      group: { id: string; name: string };
+      profile: Member;
+      group: { id: string; name: string; ownerId: string | null };
       household: HouseholdSettings;
       members: GroupMember[];
       isOwner: boolean;
@@ -81,7 +83,7 @@ export const getGroupContext = cache(async function getGroupContext(): Promise<
   if (!group) return null;
   return {
     ...authed,
-    group: { id: group.id, name: group.name },
+    group: { id: group.id, name: group.name, ownerId: group.owner_id },
     household: { currency: group.currency, locale: group.locale, timeZone: group.time_zone },
     members: members ?? [],
     isOwner: group.owner_id === profile.id,
@@ -110,4 +112,21 @@ export async function isSignupOpen(): Promise<boolean> {
   const supabase = await createClient();
   const { data } = await supabase.rpc('signup_open');
   return data === true;
+}
+
+/** The household an invite link leads to, or null if the link doesn't work (migration 0013). */
+export async function getInvite(token: string): Promise<{ id: string; name: string } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('invite_household', { token });
+  // Not "no longer works": that would be a guess.
+  if (error) throw new Error(`invite_household failed: ${error.code} ${error.message}`);
+  return data[0] ?? null;
+}
+
+/** The owner's invite links that nobody has used yet. */
+export async function getOpenInvites(): Promise<{ id: string; expires_at: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('open_invites');
+  if (error) console.error('open_invites failed:', error.code, error.message);
+  return data ?? [];
 }
