@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="115" fill="#16a34a" />
-  <text x="256" y="360" text-anchor="middle"
-        font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-        font-size="300" font-weight="700" fill="#ffffff">€</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100"><style>@media (max-width: 24px) { .eyes { display: none } }</style><rect width="100" height="100" rx="23" fill="#07382B"/><g transform="translate(2.48 0.08) scale(0.96)"><circle cx="35" cy="42" r="29" fill="#FFB81F"/><g class="eyes" fill="#07382B"><circle cx="30.4" cy="36" r="3.6"/><circle cx="45.6" cy="36" r="3.6"/></g><circle cx="71" cy="55" r="22" fill="#7CF2C0"/><g class="eyes" fill="#07382B"><circle cx="67.7" cy="49" r="3"/><circle cx="80.3" cy="49" r="3"/></g><circle cx="48" cy="76" r="15" fill="#FF6B4A"/><g class="eyes" fill="#07382B"><circle cx="44.5" cy="74" r="2.4"/><circle cx="54.5" cy="74" r="2.4"/></g></g></svg>

@@ -82,6 +82,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Fonts in the README images
+## Fonts in the images
 
-The banner images and the screenshots show text set in [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) and [Geist](https://vercel.com/font), both under the SIL Open Font License 1.1. The images contain no font files.
+The banner, the screenshots and the splash screens show text set in [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and [Geist](https://vercel.com/font), both under the SIL Open Font License 1.1. The images contain no font files.

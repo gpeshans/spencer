@@ -1,23 +1,29 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import { headers } from 'next/headers';
 
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
+import { STARTUP_IMAGES } from '@/lib/splash';
 import './globals.css';
 
 // Variable names must match the tokens referenced in globals.css @theme.
 const geistSans = Geist({ variable: '--font-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-// Modern geometric display face used only for the "Spencer" wordmark.
-const brandFont = Space_Grotesk({ variable: '--font-brand', subsets: ['latin'] });
+// Display face used only for the "Spencer" wordmark.
+const brandFont = Bricolage_Grotesque({ variable: '--font-brand', subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Spencer',
   description: 'Simple mobile-first family spending tracker.',
   applicationName: 'Spencer',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Spencer' },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Spencer',
+    startupImage: STARTUP_IMAGES,
+  },
   formatDetection: { telephone: false },
 };
 
