@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetActions, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { updateSpending } from '@/lib/actions/spendings';
 import { formatAmountInput, formatShortDate, todayISO } from '@/lib/format';
+import { send } from '@/lib/send';
 import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 import type { AuthoredSpending } from '@/types/models';
 
@@ -62,7 +63,7 @@ function EditSpendingForm({
     }
 
     startTransition(async () => {
-      const res = await updateSpending({ id: spending.id, ...edited });
+      const res = await send(updateSpending({ id: spending.id, ...edited }));
       // Leave the sheet open on failure so the edits aren't thrown away.
       if (res.error) {
         toast.error(res.error);

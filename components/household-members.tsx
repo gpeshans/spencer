@@ -10,6 +10,7 @@ import { handOverHousehold, leaveHousehold, removeMember } from '@/lib/actions/m
 import type { Result } from '@/lib/actions/result';
 import { initialsFrom } from '@/lib/format';
 import { memberName } from '@/lib/members';
+import { send } from '@/lib/send';
 import type { GroupMember } from '@/types/models';
 
 /** Who is in the household. The owner can remove someone or hand it over; anyone else can leave. */
@@ -155,7 +156,7 @@ function Confirm({
 
   function confirm() {
     start(async () => {
-      const res = await action();
+      const res = await send(action());
       if (res.error) {
         toast.error(res.error);
         return;

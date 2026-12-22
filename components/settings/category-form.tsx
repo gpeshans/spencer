@@ -14,6 +14,7 @@ import {
   type CategoryDTO,
   type CategoryKind,
 } from '@/lib/categories';
+import { send } from '@/lib/send';
 import { cn } from '@/lib/utils';
 
 // The app's category palette (Open Color family) offered as quick swatches.
@@ -40,9 +41,9 @@ export function CategoryForm({
   function submit() {
     start(async () => {
       const payload = { kind, label, iconName, color, bucket: kind === 'expense' ? bucket : null };
-      const res = initial?.id
-        ? await updateCategory({ id: initial.id, ...payload })
-        : await createCategory(payload);
+      const res = await send(
+        initial?.id ? updateCategory({ id: initial.id, ...payload }) : createCategory(payload),
+      );
       if (res.error) {
         toast.error(res.error);
         return;

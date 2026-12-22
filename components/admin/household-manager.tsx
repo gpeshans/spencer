@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { addPerson, removePerson, saveHousehold } from '@/lib/actions/households';
 import { DEFAULT_SETTINGS, type AdminHousehold, type HouseholdPerson } from '@/lib/households';
+import { send } from '@/lib/send';
 
 export function HouseholdManager({
   households,
@@ -89,7 +90,7 @@ function Person({ person, isMe }: { person: HouseholdPerson; isMe: boolean }) {
 
   function remove() {
     start(async () => {
-      const res = await removePerson(person.email);
+      const res = await send(removePerson(person.email));
       if (res.error) toast.error(res.error);
       else toast.success(`${person.email} can no longer sign in`);
     });
@@ -140,7 +141,7 @@ function AddPerson({ household }: { household: AdminHousehold }) {
   function add(event: React.FormEvent) {
     event.preventDefault();
     start(async () => {
-      const res = await addPerson(household.id, email);
+      const res = await send(addPerson(household.id, email));
       if (res.error) {
         toast.error(res.error);
         return;

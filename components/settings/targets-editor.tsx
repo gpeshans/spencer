@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { saveBucketTargets } from '@/lib/actions/categories';
 import { BUCKETS, type BucketKey } from '@/lib/categories';
+import { send } from '@/lib/send';
 import { cn } from '@/lib/utils';
 
 export function TargetsEditor({ initial }: { initial: Record<BucketKey, number> }) {
@@ -22,7 +23,7 @@ export function TargetsEditor({ initial }: { initial: Record<BucketKey, number> 
       BUCKETS.map((b) => [b.key, Number(values[b.key]) || 0]),
     ) as Record<BucketKey, number>;
     start(async () => {
-      const res = await saveBucketTargets(targets);
+      const res = await send(saveBucketTargets(targets));
       if (res.error) toast.error(res.error);
       else toast.success('Targets saved');
     });

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cancelInvite, createInvite } from '@/lib/actions/members';
 import { invitePath } from '@/lib/after-sign-in';
+import { send } from '@/lib/send';
 
 /** Makes invite links for the owner, and lists the ones still open. */
 export function InviteLinks({ open }: { open: { id: string; expires: string }[] }) {
@@ -16,7 +17,7 @@ export function InviteLinks({ open }: { open: { id: string; expires: string }[] 
 
   function create() {
     start(async () => {
-      const res = await createInvite();
+      const res = await send(createInvite());
       if (res.error || !res.token) toast.error(res.error ?? 'Something went wrong. Please try again.');
       else setLink(`${window.location.origin}${invitePath(res.token)}`);
     });
@@ -24,7 +25,7 @@ export function InviteLinks({ open }: { open: { id: string; expires: string }[] 
 
   function cancel(id: string) {
     start(async () => {
-      const res = await cancelInvite(id);
+      const res = await send(cancelInvite(id));
       if (res.error) {
         toast.error(res.error);
         return;

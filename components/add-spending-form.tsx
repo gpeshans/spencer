@@ -11,6 +11,7 @@ import { SpendingFields } from '@/components/spending-fields';
 import { SpendingRow } from '@/components/spending-row';
 import { Button } from '@/components/ui/button';
 import { addSpending } from '@/lib/actions/spendings';
+import { send } from '@/lib/send';
 import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 import type { AuthoredSpending } from '@/types/models';
 
@@ -64,9 +65,14 @@ export function AddSpendingForm({
 
     startTransition(async () => {
       addOptimistic(optimistic);
-      const res = await addSpending(spending);
-      if (res.error) toast.error(res.error);
-      else toast.success('Spending added');
+      const res = await send(addSpending(spending));
+      if (!res.error) {
+        toast.success('Spending added');
+        return;
+      }
+      toast.error(res.error);
+      // Give the entry back, unless they are already typing the next one.
+      setTyped((now) => (now.amount || now.description ? now : typed));
     });
 
     // Reset for rapid entry; keep category + date, and keep the amount focused.

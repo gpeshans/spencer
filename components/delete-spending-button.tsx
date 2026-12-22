@@ -5,6 +5,7 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { deleteSpending } from '@/lib/actions/spendings';
+import { send } from '@/lib/send';
 
 export function DeleteSpendingButton({ id }: { id: string }) {
   const [pending, startTransition] = useTransition();
@@ -16,7 +17,7 @@ export function DeleteSpendingButton({ id }: { id: string }) {
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          const res = await deleteSpending(id);
+          const res = await send(deleteSpending(id));
           if (res.error) toast.error(res.error);
           else toast.success('Deleted');
         })
