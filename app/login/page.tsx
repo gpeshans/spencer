@@ -1,8 +1,11 @@
 import { Wallet } from 'lucide-react';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { GoogleSignInButton } from '@/components/google-sign-in-button';
+import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Wordmark } from '@/components/wordmark';
+import { inAppBrowser } from '@/lib/in-app-browser';
 import { getAuthed, getProfile } from '@/lib/session';
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -20,6 +23,7 @@ export default async function LoginPage({
   // its profile is no longer readable, so the app would send it straight back.
   if (await getProfile()) redirect('/');
 
+  const inApp = inAppBrowser((await headers()).get('user-agent') ?? '');
   const { error } = await searchParams;
   const removed = !error && (await getAuthed()) !== null;
   const message = error
@@ -48,6 +52,8 @@ export default async function LoginPage({
           {message}
         </p>
       )}
+
+      {inApp && <InAppBrowserNotice {...inApp} />}
 
       <div className="w-full">
         <GoogleSignInButton />

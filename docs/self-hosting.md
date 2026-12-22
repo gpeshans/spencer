@@ -269,6 +269,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `/login?error=not_allowed` after Google | The address isn't on the allow-list. [Add it](#adding-someone). |
 | `/login?error=auth` for an existing account | The sign-in exchange failed. Usually the callback URL is missing from the Supabase Redirect URLs. |
 | Google shows `redirect_uri_mismatch` | The Google client is missing `https://<project-ref>.supabase.co/auth/v1/callback`. |
+| Google shows `disallowed_useragent` | The site is open inside another app, such as LinkedIn or Messenger, where Google doesn't allow sign-in. Open it in the phone's browser. |
 | Google shows "access blocked" or "not a test user" | The consent screen is still in _Testing_ and the account isn't a test user. |
 | Sign-in on a preview lands on production | `NEXT_PUBLIC_SITE_URL` is set to the production domain in the Preview environment. |
 | Signed in, but there are no categories to pick | The migrations weren't all applied. Run `npx supabase db push`. |
