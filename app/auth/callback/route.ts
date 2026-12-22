@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getProfile } from '@/lib/session';
+import { finishSignIn, getProfile } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 
 export async function GET(request: Request) {
@@ -28,14 +28,18 @@ export async function GET(request: Request) {
     if (!error) {
       if (await getProfile()) return redirectTo(next);
 
-      // Signed in with Google but no longer on the allow-list: end the session.
+      const status = await finishSignIn({ supabase });
+      if (status === 'member') return redirectTo(next);
+      if (status === 'setup') return redirectTo('/welcome');
+
+      // Signed in with Google, but not (or no longer) allowed in: end the session.
       await supabase.auth.signOut();
-      return redirectTo('/login?error=not_allowed');
+      return redirectTo(`/login?error=${status === 'refused' ? 'not_allowed' : 'auth'}`);
     }
   }
 
-  // The database refuses to create an account for an address that isn't on the
-  // allow-list (handle_new_user), which Supabase Auth reports this way.
+  // While sign-up is closed, the database refuses to create an account for an
+  // address that isn't on the allow-list (handle_new_user), which Supabase Auth reports this way.
   const refused = searchParams.get('error_description')?.startsWith('Database error saving new user');
   return redirectTo(`/login?error=${refused ? 'not_allowed' : 'auth'}`);
 }

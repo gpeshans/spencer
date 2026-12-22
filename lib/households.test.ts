@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CURRENCIES, householdProblem, LOCALES } from './households';
+import { CURRENCIES, householdProblem, LOCALES, suggestedSettings } from './households';
 
 const VALID = { name: 'Family', currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' };
 
@@ -35,5 +35,24 @@ describe('householdProblem', () => {
       const date = new Intl.DateTimeFormat(value, { day: 'numeric', month: 'long' }).format(new Date(2026, 11, 22));
       expect(label).toBe(`${amount} · ${date}`);
     }
+  });
+});
+
+describe('suggestedSettings', () => {
+  it.each([
+    ['Europe/Berlin', ['de-DE', 'en'], 'EUR', 'de-DE'],
+    ['Europe/London', ['en-GB'], 'GBP', 'en-GB'],
+    ['Europe/Skopje', ['mk-MK', 'en'], 'MKD', 'en-AT'],
+    ['Europe/Skopje', ['en-US'], 'MKD', 'en-AT'],
+    ['Europe/Dublin', ['en-IE'], 'EUR', 'en-GB'],
+    ['Europe/Paris', ['fr-FR'], 'EUR', 'en-AT'],
+  ])('guesses for %s with %o', (timeZone, languages, currency, locale) => {
+    const settings = suggestedSettings(timeZone, languages);
+    expect(settings).toEqual({ currency, locale, timeZone });
+    expect(householdProblem({ name: 'Family', ...settings })).toBeNull();
+  });
+
+  it('falls back when the browser says nothing useful', () => {
+    expect(suggestedSettings('', [])).toEqual({ currency: 'EUR', locale: 'en-AT', timeZone: 'Europe/Berlin' });
   });
 });

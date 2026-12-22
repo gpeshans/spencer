@@ -1,4 +1,4 @@
-/** What the admin screen offers for a household, and the shape it works with. */
+/** What the household screens offer, and the shapes they work with. */
 
 export interface HouseholdPerson {
   email: string;
@@ -36,6 +36,19 @@ export const LOCALES = [
   { value: 'en-AT', label: '1.234,50 · 22 December' },
   { value: 'en-GB', label: '1,234.50 · 22 December' },
 ] as const;
+
+export const DEFAULT_SETTINGS = { currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' };
+
+const UK_TIME_ZONES = new Set(['Europe/London', 'Europe/Belfast', 'GB']);
+
+/** A first guess for a new household, from its browser's time zone and languages. */
+export function suggestedSettings(timeZone: string, languages: readonly string[]): typeof DEFAULT_SETTINGS {
+  const currency = timeZone === 'Europe/Skopje' ? 'MKD' : UK_TIME_ZONES.has(timeZone) ? 'GBP' : 'EUR';
+  const language = languages[0]?.toLowerCase().split('-')[0];
+  // English is a common browser language everywhere, so it says little in Skopje.
+  const locale = language === 'de' ? 'de-DE' : language === 'en' && currency !== 'MKD' ? 'en-GB' : 'en-AT';
+  return { currency, locale, timeZone: isTimeZone(timeZone) ? timeZone : DEFAULT_SETTINGS.timeZone };
+}
 
 /** What is wrong with the settings, or null. The database checks them again. */
 export function householdProblem(input: HouseholdInput): string | null {

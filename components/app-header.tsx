@@ -13,11 +13,13 @@ export function AppHeader({
   me,
   groupName,
   members,
+  isOwner,
   isAdmin,
 }: {
   me: GroupMember;
   groupName: string;
   members: GroupMember[];
+  isOwner: boolean;
   isAdmin: boolean;
 }) {
   return (
@@ -30,7 +32,7 @@ export function AppHeader({
         >
           <Wordmark />
         </Link>
-        <UserMenu me={me} groupName={groupName} members={members} isAdmin={isAdmin} />
+        <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} />
       </div>
     </header>
   );
