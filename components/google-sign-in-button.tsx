@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { rememberAfterSignIn } from '@/lib/after-sign-in';
 import { createClient } from '@/lib/supabase/client';
 
 function GoogleIcon() {
@@ -29,11 +30,13 @@ function GoogleIcon() {
   );
 }
 
-export function GoogleSignInButton() {
+/** `next` is an invite page to come back to. */
+export function GoogleSignInButton({ next }: { next?: string }) {
   const [loading, setLoading] = useState(false);
 
   async function signIn() {
     setLoading(true);
+    rememberAfterSignIn(next);
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',

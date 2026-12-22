@@ -24,7 +24,7 @@ function attachAuthors(
   rows: Spending[] | null,
   authors: Map<string, string>,
 ): AuthoredSpending[] {
-  return (rows ?? []).map((r) => ({ ...r, authorName: authors.get(r.user_id) ?? 'Member' }));
+  return (rows ?? []).map((r) => ({ ...r, authorName: authors.get(r.user_id) ?? 'Former member' }));
 }
 
 function totalsByBucket(rows: { bucket: string; amount: number }[]): BucketTotal[] {

@@ -1,5 +1,7 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
+import { AFTER_SIGN_IN_COOKIE, isInvitePath } from '@/lib/after-sign-in';
 import { finishSignIn, getProfile } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 
@@ -9,7 +11,14 @@ export async function GET(request: Request) {
 
   // Guard against open-redirects: only allow same-site relative paths.
   const nextParam = searchParams.get('next') ?? '/';
-  const next = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
+  const page = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
+
+  // Someone who opened an invite link goes back to it, with or without a household.
+  const cookieStore = await cookies();
+  const remembered = cookieStore.get(AFTER_SIGN_IN_COOKIE)?.value;
+  const invite = isInvitePath(remembered) ? remembered : null;
+  if (remembered) cookieStore.delete(AFTER_SIGN_IN_COOKIE);
+  const next = invite ?? page;
 
   // On Vercel the request host is behind a proxy — prefer x-forwarded-host.
   const forwardedHost = request.headers.get('x-forwarded-host');
@@ -30,6 +39,8 @@ export async function GET(request: Request) {
 
       const status = await finishSignIn({ supabase });
       if (status === 'member') return redirectTo(next);
+      // An invite is what lets in someone who may not start a household.
+      if (status && invite) return redirectTo(invite);
       if (status === 'setup') return redirectTo('/welcome');
 
       // Signed in with Google, but not (or no longer) allowed in: end the session.

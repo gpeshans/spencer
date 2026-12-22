@@ -96,6 +96,7 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
     const migration = readFileSync(new URL('../../supabase/migrations/0011_households_admin.sql', import.meta.url), 'utf8');
     await rolledBack(async (tx) => {
       // As before 0011, with an invited person who has never signed in.
+      await tx`drop trigger allowed_emails_owner on public.allowed_emails`;
       await tx`alter table public.allowed_emails drop column group_id, drop column is_admin`;
       await tx`alter table public.groups drop column locale, drop column time_zone`;
       await tx`insert into public.allowed_emails (email) values ('Invited@example.test')`;
@@ -174,14 +175,19 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
     });
   });
 
-  it('removes a person at once, and lets them back only where their data is', async () => {
+  it('removes a person at once, and lets them back to their data, or into another household', async () => {
     await rolledBack(async (tx) => {
       const spendings = 'select count(*)::int as n from public.spendings';
       await as(tx, ALICE, REMOVE, ['BOB@example.test']);
       expect(await as(tx, BOB, spendings)).toEqual([{ n: 0 }]);
-      expect(await refused(tx, ALICE, ADD, [FAMILY, 'bob@example.test'])).toBe('23505: They already belong to Other household');
       await as(tx, ALICE, ADD, [OTHER, 'bob@example.test']);
       expect(await as(tx, BOB, spendings)).toEqual([{ n: 1 }]);
+      expect(await refused(tx, ALICE, ADD, [FAMILY, 'bob@example.test'])).toBe('23505: They already belong to Other household');
+      // Since 0013 a removed person isn't tied to the household they were in.
+      await as(tx, ALICE, REMOVE, ['bob@example.test']);
+      await as(tx, ALICE, ADD, [FAMILY, 'bob@example.test']);
+      expect(await as(tx, BOB, 'select id from public.groups')).toEqual([{ id: FAMILY }]);
+      expect(await as(tx, BOB, `select id from public.spendings where description = 'Bread'`)).toEqual([]);
       expect(await refused(tx, ALICE, REMOVE, ['alice@example.test'])).toBe("22023: You can't remove yourself");
     });
   });

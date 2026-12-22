@@ -1,25 +1,8 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
+import { resultOf, type Result } from '@/lib/actions/result';
 import { householdProblem, type HouseholdInput } from '@/lib/households';
 import { getAuthed, getGroupContext } from '@/lib/session';
-
-type Result = { error: string | null };
-
-/** The functions of migrations 0011 and 0012 raise these with a message meant to be read. */
-const READABLE = new Set(['22023', '23505', '42501', 'P0002']);
-
-function resultOf(error: { code: string; message: string } | null): Result {
-  if (error) {
-    if (READABLE.has(error.code)) return { error: error.message };
-    console.error('household action failed:', error.code, error.message);
-    return { error: 'Something went wrong. Please try again.' };
-  }
-  // The settings reach every screen through the layout.
-  revalidatePath('/', 'layout');
-  return { error: null };
-}
 
 /** The same settings, as the arguments of the database functions. */
 const settingsArgs = (input: HouseholdInput) => ({
