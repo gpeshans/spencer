@@ -18,7 +18,7 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/month-dark.png">
-    <img src="docs/assets/screenshots/month-light.png" width="23%" alt="The Month screen for December 2026: income €4,200, spent €3,264.82, €935.18 left, each budget bucket's spending against its goal, and a donut chart by category.">
+    <img src="docs/assets/screenshots/month-light.png" width="23%" alt="The Month screen for December 2026: income €4,200, spent €3,528.06, €671.94 left, each budget bucket's spending against its goal, and a donut chart by category.">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/year-dark.png">
@@ -34,7 +34,8 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
 ## What it does
 
 - **Quick to add.** Type the amount, tap a category, done. A note is optional, and the date defaults to today.
-- **Shared by the family.** Everyone signs in with Google and sees the same spendings, income and budget. Only the people you list can sign in.
+- **Shared by the family.** Everyone signs in with Google and sees the same spendings, income and budget. Sign-up is closed until you open it, so only the people you list can sign in.
+- **Room for more than one household.** Host Spencer for relatives or friends too. Each household has its own people, data, currency (euro, pound or denar), number format and time zone, and can't see the others.
 - **The month at a glance.** Income, spent and what's left; a chart by category; who spent what; and every spending, day by day.
 - **A budget that keeps you honest.** Every category belongs to one of four buckets: needs, wants, savings & investments, and emergency. Each bucket has a target share of your income, and Month and Year show how you're doing against it.
 - **The year in one screen.** Spending month by month, by category and by person.
@@ -78,7 +79,7 @@ You need Node.js 22 or newer, a Supabase account and a Google Cloud account. To 
    cp .env.local.example .env.local
    ```
 
-   In `.env.local`, fill in your Supabase URL and publishable key and the same addresses as in step 3. Then start Spencer:
+   In `.env.local`, fill in your Supabase URL and publishable key. Then start Spencer:
 
    ```bash
    npm run dev

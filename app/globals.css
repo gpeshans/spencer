@@ -52,8 +52,8 @@
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  /* Brand plum: the tile behind the coin family (lib/brand.ts). */
-  --brand: #4b2a7b;
+  /* Forest green: the tile behind the coin family (lib/brand.ts). */
+  --brand: #07382b;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -89,8 +89,8 @@
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
-  /* The plum is too dark to read here, so the wordmark turns lilac. */
-  --brand: #cdb8ff;
+  /* The forest green is too dark to read here, so the wordmark takes the middle coin's mint. */
+  --brand: #7cf2c0;
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);

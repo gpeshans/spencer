@@ -17,6 +17,6 @@ describe('splash screens', () => {
 
     const { data } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const corner = `#${data.subarray(0, 3).toString('hex')}`;
-    expect(corner.toUpperCase()).toBe(BRAND_COLORS.plum);
+    expect(corner.toUpperCase()).toBe(BRAND_COLORS.forest);
   });
 });

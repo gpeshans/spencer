@@ -4,7 +4,7 @@
  * and splash screens from it. Run `npm run brand:assets` after a change here.
  */
 export const BRAND_COLORS = {
-  plum: '#4B2A7B',
+  forest: '#07382B',
   sun: '#FFB81F',
   mint: '#7CF2C0',
   coral: '#FF6B4A',

@@ -18,7 +18,7 @@ const root = path.join(import.meta.dirname, '..');
 const family = COINS.map(
   ({ x, y, r, fill, eyes }) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>` +
-    `<g class="eyes" fill="${BRAND_COLORS.plum}">` +
+    `<g class="eyes" fill="${BRAND_COLORS.forest}">` +
     `<circle cx="${eyes.x - eyes.dx}" cy="${eyes.y}" r="${eyes.r}"/>` +
     `<circle cx="${eyes.x + eyes.dx}" cy="${eyes.y}" r="${eyes.r}"/></g>`,
 ).join('');
@@ -26,7 +26,7 @@ const family = COINS.map(
 function tile({ scale, radius, style = '' }: { scale: number; radius: number; style?: string }): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">${style}` +
-    `<rect width="100" height="100" rx="${radius}" fill="${BRAND_COLORS.plum}"/>` +
+    `<rect width="100" height="100" rx="${radius}" fill="${BRAND_COLORS.forest}"/>` +
     `<g transform="${centred(scale)}">${family}</g></svg>\n`
   );
 }
@@ -37,7 +37,7 @@ function splash(width: number, height: number): string {
   const coins = width / 80;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
-    `<rect width="${width}" height="${height}" fill="${BRAND_COLORS.plum}"/>` +
+    `<rect width="${width}" height="${height}" fill="${BRAND_COLORS.forest}"/>` +
     `<path fill="#fff" transform="translate(${width * 0.18} ${height * 0.24}) scale(${name})" d="${WORDMARK.path}"/>` +
     `<g transform="translate(${width * -0.2} ${height - coins * 99}) scale(${coins})">${family}</g></svg>`
   );
