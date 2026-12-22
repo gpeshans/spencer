@@ -49,6 +49,18 @@ type HouseholdSettingsArgs = {
   new_time_zone: string;
 };
 
+/** What public.find_spendings() and public.sum_spendings() filter by (migration 0014). One left out matches all. */
+export type SpendingFilterArgs = {
+  search?: string;
+  first_day?: string;
+  last_day?: string;
+  category_keys?: string[];
+  member?: string;
+  former_members?: boolean;
+  min_amount?: number;
+  max_amount?: number;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -435,6 +447,8 @@ export interface Database {
       remove_member: { Args: { member: string }; Returns: undefined };
       hand_over_household: { Args: { member: string }; Returns: undefined };
       leave_household: { Args: Record<never, never>; Returns: undefined };
+      find_spendings: { Args: SpendingFilterArgs; Returns: Spending[] };
+      sum_spendings: { Args: SpendingFilterArgs; Returns: { count: number; total: number }[] };
       admin_set_signup_open: { Args: { is_open: boolean }; Returns: undefined };
       admin_households: {
         Args: Record<never, never>;
