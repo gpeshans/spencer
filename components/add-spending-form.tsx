@@ -4,6 +4,7 @@ import { useOptimistic, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { useExpenseCategories } from '@/components/categories-provider';
+import { useHousehold } from '@/components/household-provider';
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingFields, type SpendingFieldValues } from '@/components/spending-fields';
 import { SpendingRow } from '@/components/spending-row';
@@ -27,6 +28,7 @@ export function AddSpendingForm({
   });
   const [isPending, startTransition] = useTransition();
   const categories = useExpenseCategories();
+  const { locale } = useHousehold();
   const amountRef = useRef<HTMLInputElement>(null);
   const [optimisticRecent, addOptimistic] = useOptimistic<AuthoredSpending[], AuthoredSpending>(
     recent,
@@ -37,7 +39,7 @@ export function AddSpendingForm({
 
   function handleSubmit() {
     const { amount, category, description, date } = values;
-    const amt = parseAmount(amount);
+    const amt = parseAmount(amount, locale);
     if (!amt || amt <= 0) {
       toast.error('Enter an amount');
       return;

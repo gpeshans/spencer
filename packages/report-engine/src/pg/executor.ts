@@ -135,6 +135,8 @@ export type RunOutcome =
 export interface RunInput {
   scope: ReportScope;
   queries: readonly ReportQuery[];
+  /** Session time zone of this run, instead of the executor's. */
+  timeZone?: string;
   /**
    * Called after each query, e.g. to record progress. Keep it quick: the
    * report's transaction stays open meanwhile, and Postgres ends a session
@@ -173,7 +175,6 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
     throw new Error(`pg executor: role "${options.role}" must be a lowercase identifier`);
   }
   const limits: ExecutorLimits = { ...DEFAULT_EXECUTOR_LIMITS, ...options.limits };
-  const timeZone = options.timeZone ?? 'UTC';
   const ssl = trustedSsl(options.url, options.ca);
   const sql = postgres(options.url, {
     max: options.maxConnections ?? 3,
@@ -190,7 +191,7 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
   }
   let serverVersion: number | undefined;
 
-  async function settle(tx: Tx): Promise<void> {
+  async function settle(tx: Tx, timeZone: string): Promise<void> {
     await tx`select
       set_config('statement_timeout', ${`${limits.statementTimeoutMs}ms`}, true),
       set_config('lock_timeout', ${`${limits.lockTimeoutMs}ms`}, true),
@@ -217,7 +218,13 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
     return state ?? {};
   }
 
-  async function runQuery(tx: Tx, query: ReportQuery, expected: SessionState, setting: string): Promise<QueryOutcome> {
+  async function runQuery(
+    tx: Tx,
+    query: ReportQuery,
+    expected: SessionState,
+    setting: string,
+    timeZone: string,
+  ): Promise<QueryOutcome> {
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
     const params = [...(query.params ?? [])];
@@ -235,7 +242,7 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
     let offset = 0;
     try {
       return await tx.savepoint(async (sp) => {
-        await settle(sp);
+        await settle(sp, timeZone);
 
         offset = EXPLAIN.length;
         const [plan] = await sp.unsafe(EXPLAIN + check.sql, params, EXTENDED);
@@ -329,7 +336,7 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
     }
   }
 
-  async function run({ scope, queries, onQuery }: RunInput): Promise<RunOutcome> {
+  async function run({ scope, queries, timeZone = options.timeZone ?? 'UTC', onQuery }: RunInput): Promise<RunOutcome> {
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
     if (!CUSTOM_SETTING.test(scope.setting)) {
@@ -340,7 +347,7 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
     try {
       await sql.begin('isolation level repeatable read read only', async (tx) => {
         await tx.unsafe(`set local role ${options.role}`, [], EXTENDED);
-        await settle(tx);
+        await settle(tx, timeZone);
         serverVersion ??= Number((await tx`select current_setting('server_version_num') as v`)[0]?.v);
         if (serverVersion >= 170_000) {
           await tx`select set_config('transaction_timeout', ${`${limits.transactionTimeoutMs}ms`}, true)`;
@@ -354,7 +361,7 @@ export function createPgExecutor(options: ExecutorOptions): ReportExecutor {
 
         const expected = await sessionState(tx, scope.setting);
         for (const query of queries) {
-          const outcome = await runQuery(tx, query, expected, scope.setting);
+          const outcome = await runQuery(tx, query, expected, scope.setting, timeZone);
           outcomes.push(outcome);
           await onQuery?.(outcome);
         }

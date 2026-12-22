@@ -17,8 +17,7 @@ import {
 } from 'report-engine';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { buildFixture, CATEGORIES, FAMILY, incomeIn, inMonth, largest, prepareEvalDatabase, spend, totalsBy, type EvalDatabase } from '../../evals/reports/fixture';
-import { APP_TIMEZONE } from '../../lib/format';
+import { buildFixture, CATEGORIES, FAMILY, incomeIn, inMonth, largest, prepareEvalDatabase, spend, TIME_ZONE, totalsBy, type EvalDatabase } from '../../evals/reports/fixture';
 import { reportsConfig } from '../../reports.config';
 import { dockerAvailable } from './harness';
 
@@ -33,14 +32,14 @@ const vocabulary = buildVocabulary(model);
 const guard = createSqlGuard({ relations: model.relations.map((relation) => relation.name) });
 
 describe.skipIf(!dockerAvailable())('compiled SQL on the eval fixture', () => {
-  const fixture = buildFixture(todayIn(APP_TIMEZONE, new Date()));
+  const fixture = buildFixture(todayIn(TIME_ZONE, new Date()));
   const last = { from: fixture.monthStart(-1), to: fixture.monthStart(0) };
   let prepared: EvalDatabase;
   let executor: ReturnType<typeof createPgExecutor>;
 
   beforeAll(async () => {
     prepared = await prepareEvalDatabase(fixture);
-    executor = createPgExecutor({ url: prepared.readerUrl, role: reportsConfig.model.role, guard, timeZone: APP_TIMEZONE });
+    executor = createPgExecutor({ url: prepared.readerUrl, role: reportsConfig.model.role, guard, timeZone: TIME_ZONE });
   }, 240_000);
 
   afterAll(async () => {

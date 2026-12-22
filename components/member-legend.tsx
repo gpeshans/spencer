@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { CategoryBreakdown } from '@/components/category-breakdown';
+import { useHousehold } from '@/components/household-provider';
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingRow } from '@/components/spending-row';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,6 +35,7 @@ export function MemberLegend({
   series: MemberSeries[];
   spendings?: AuthoredSpending[];
 }) {
+  const household = useHousehold();
   const [open, setOpen] = useState<string | null>(null);
 
   const rowsByMember = useMemo(() => {
@@ -80,8 +82,8 @@ export function MemberLegend({
             <span className="text-sm tabular-nums text-muted-foreground">
               {Math.round(m.pct)}%
             </span>
-            <span className="w-24 text-right text-sm font-medium tabular-nums">
-              {formatMoney(m.total)}
+            <span className="min-w-24 shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums">
+              {formatMoney(m.total, household)}
             </span>
           </>
         );

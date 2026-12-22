@@ -35,7 +35,7 @@ export default async function ReportsPage() {
               <li key={run.id}>
                 <Link href={`/reports/${run.id}`} className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/50">
                   <span className="min-w-0 flex-1 truncate text-sm">{run.request}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{formatShortDate(run.createdAt)}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{formatShortDate(run.createdAt, presentation.household)}</span>
                   <StatusBadge status={run.status} />
                 </Link>
               </li>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { useHousehold } from '@/components/household-provider';
 import { SpendingFields, type SpendingFieldValues } from '@/components/spending-fields';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -40,8 +41,9 @@ function EditSpendingForm({
   spending: AuthoredSpending;
   onDone: () => void;
 }) {
+  const household = useHousehold();
   const [values, setValues] = useState<SpendingFieldValues>({
-    amount: formatAmountInput(spending.amount),
+    amount: formatAmountInput(spending.amount, household.locale),
     category: spending.category,
     description: spending.description,
     date: spending.spent_on,
@@ -49,7 +51,7 @@ function EditSpendingForm({
   const [isPending, startTransition] = useTransition();
 
   function handleSave() {
-    const amt = parseAmount(values.amount);
+    const amt = parseAmount(values.amount, household.locale);
     if (!amt || amt <= 0) {
       toast.error('Enter an amount');
       return;
@@ -83,14 +85,14 @@ function EditSpendingForm({
       <div>
         <SheetTitle>Edit spending</SheetTitle>
         <p className="text-xs text-muted-foreground">
-          Added by {spending.authorName} · {formatShortDate(spending.created_at)}
+          Added by {spending.authorName} · {formatShortDate(spending.created_at, household)}
         </p>
       </div>
 
       <SpendingFields
         value={values}
         onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
-        today={todayISO()}
+        today={todayISO(household.timeZone)}
         compact
         onAmountEnter={handleSave}
       />

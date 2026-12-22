@@ -1,10 +1,16 @@
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingRow } from '@/components/spending-row';
 import { formatDayHeading, formatMoney } from '@/lib/format';
-import type { AuthoredSpending } from '@/types/models';
+import type { AuthoredSpending, HouseholdSettings } from '@/types/models';
 
 // Groups spendings by day (input is already sorted spent_on desc, created_at desc).
-export function SpendingDayList({ spendings }: { spendings: AuthoredSpending[] }) {
+export function SpendingDayList({
+  spendings,
+  household,
+}: {
+  spendings: AuthoredSpending[];
+  household: HouseholdSettings;
+}) {
   const groups = new Map<string, AuthoredSpending[]>();
   for (const s of spendings) {
     const arr = groups.get(s.spent_on);
@@ -20,10 +26,10 @@ export function SpendingDayList({ spendings }: { spendings: AuthoredSpending[] }
           <div key={day}>
             <div className="mb-0.5 flex items-baseline justify-between">
               <h3 className="text-sm font-medium text-muted-foreground">
-                {formatDayHeading(day)}
+                {formatDayHeading(day, household.locale)}
               </h3>
               <span className="text-sm tabular-nums text-muted-foreground">
-                {formatMoney(dayTotal)}
+                {formatMoney(dayTotal, household)}
               </span>
             </div>
             <div className="divide-y">

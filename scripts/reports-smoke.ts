@@ -58,7 +58,7 @@ async function main(): Promise<void> {
   const calls: LlmCallRecord[] = [];
   const llm = createAnthropicProvider({ guard: budget, onCall: (call) => void calls.push(call) });
   const runId = randomUUID();
-  const timeZone = process.env.NEXT_PUBLIC_TIMEZONE || 'Europe/Berlin';
+  const timeZone = 'Europe/Berlin';
   const query = (queries: Parameters<typeof executor.run>[0]['queries']) =>
     executor.run({
       scope: {

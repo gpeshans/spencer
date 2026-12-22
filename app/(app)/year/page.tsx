@@ -10,14 +10,14 @@ import { YearBars } from '@/components/year-bars';
 import { getBucketTargets } from '@/lib/categories-data';
 import { formatMoney, todayISO } from '@/lib/format';
 import { getYearData } from '@/lib/reports';
-import { getGroupContext } from '@/lib/session';
+import { requireGroupContext } from '@/lib/session';
 
-function parseYear(y?: string): Date {
+function parseYear(y: string | undefined, timeZone: string): Date {
   if (y && /^\d{4}$/.test(y)) {
     const d = parse(y, 'yyyy', new Date());
     if (isValid(d)) return startOfYear(d);
   }
-  return startOfYear(parseISO(todayISO()));
+  return startOfYear(parseISO(todayISO(timeZone)));
 }
 
 export default async function YearPage({
@@ -26,16 +26,13 @@ export default async function YearPage({
   searchParams: Promise<{ y?: string }>;
 }) {
   const { y } = await searchParams;
-  const year = parseYear(y);
-  // getGroupContext() is React-cached, so this reuses the layout's auth round trip.
-  const [data, targets, ctx] = await Promise.all([
-    getYearData(year),
-    getBucketTargets(),
-    getGroupContext(),
-  ]);
+  // React-cached, so this reuses the layout's round trip.
+  const { household, members } = await requireGroupContext();
+  const year = parseYear(y, household.timeZone);
+  const [data, targets] = await Promise.all([getYearData(year, household.timeZone), getBucketTargets()]);
 
   const yearNum = year.getFullYear();
-  const currentYear = Number(todayISO().slice(0, 4));
+  const currentYear = Number(todayISO(household.timeZone).slice(0, 4));
   const canGoNext = yearNum < currentYear;
   const saved = data.incomeTotal - data.spentTotal;
 
@@ -68,11 +65,11 @@ export default async function YearPage({
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
-        <Stat label="Income" value={formatMoney(data.incomeTotal)} />
-        <Stat label="Spent" value={formatMoney(data.spentTotal)} />
+        <Stat label="Income" value={formatMoney(data.incomeTotal, household)} />
+        <Stat label="Spent" value={formatMoney(data.spentTotal, household)} />
         <Stat
           label="Saved"
-          value={formatMoney(saved)}
+          value={formatMoney(saved, household)}
           tone={saved >= 0 ? 'positive' : 'negative'}
         />
       </div>
@@ -100,7 +97,7 @@ export default async function YearPage({
             <MemberYearBars
               byMonth={data.byMonth}
               data={data.byMember}
-              members={ctx?.members ?? []}
+              members={members}
             />
           </div>
         </>

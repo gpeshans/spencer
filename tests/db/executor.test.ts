@@ -91,6 +91,15 @@ describe.skipIf(!dockerAvailable())('the report executor on a local Postgres 17.
     expect(outcome.ok && String(outcome.rows[0]?.created_at)).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}.*\+00$/);
   });
 
+  it("uses the run's own time zone when it has one", async () => {
+    const run = await executor.run({
+      scope: scopeFor(FAMILY),
+      queries: [{ id: 'q', sql: `select date_trunc('day', timestamptz '2026-12-31 23:30:00+00')::date as today`, params: [] }],
+      timeZone: 'Europe/Skopje',
+    });
+    expect(run.ok && run.queries[0]).toMatchObject({ ok: true, rows: [{ today: '2027-01-01' }] });
+  });
+
   it('refuses SQL the guard rejects, without running it', async () => {
     const outcome = await one('select pg_sleep(5)');
     expect(outcome.ok).toBe(false);

@@ -17,7 +17,7 @@ vi.mock('@/lib/session', () => ({ getProfile: async () => session.profile }));
 vi.mock('@/lib/reports/store', () => store);
 vi.mock('@/lib/reports/presentation', () => {
   const { relations, metrics, dimensions } = buildVocabulary(modelFile as unknown as SemanticModel);
-  return { reportPresentation: async () => ({ vocabulary: { relations, metrics, dimensions }, styles: { category: { Groceries: { color: '#2f9e44' } } } }) };
+  return { reportPresentation: async () => ({ vocabulary: { relations, metrics, dimensions }, styles: { category: { Groceries: { color: '#2f9e44' } } }, household: { currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' } }) };
 });
 
 const { GET } = await import('@/app/api/reports/runs/[runId]/pdf/route');
@@ -100,7 +100,7 @@ describe('GET /api/reports/runs/[runId]/pdf', () => {
       const response = await get();
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toBe('application/pdf');
-      expect(response.headers.get('content-disposition')).toBe(`attachment; filename="october-spending-${todayISO()}.pdf"`);
+      expect(response.headers.get('content-disposition')).toBe(`attachment; filename="october-spending-${todayISO('Europe/Berlin')}.pdf"`);
       expect(response.headers.get('cache-control')).toBe('private, no-store');
       const pdf = Buffer.from(await response.arrayBuffer());
       expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');

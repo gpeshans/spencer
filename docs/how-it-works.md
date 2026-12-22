@@ -13,7 +13,7 @@ This page is for anyone who wants to understand or change Spencer. To set it up,
 
 ## The household
 
-Each person belongs to a household: a row in `groups`. The migrations create one household, Family, and the sign-up trigger puts every new account in it. Row-level security scopes every table to the household of the person asking, so people in one household never see another's data.
+Each person belongs to a household: a row in `groups`. The migrations create one household, Family, and an admin can add more. The allow-list names the household each address joins, and the sign-up trigger puts the new account there. Row-level security scopes every table to the household of the person asking, so people in one household never see another's data. Each household has its own currency, number format and time zone, which decides what "today" and "this month" mean.
 
 ## Spendings
 
@@ -59,7 +59,7 @@ Reports answer a question in plain language with a report: a headline, short ins
 
 ## Security
 
-- **Only people on the allow-list get in, and the database enforces it.** Sign-in is Google only. The sign-up trigger refuses any address missing from `allowed_emails`. The household lookup behind every row-level security policy checks the list too (`0010_allow_list_gates_access`), so removing an address cuts that account off at once, even mid-session. The app reads `ALLOWED_EMAILS` only to send other accounts away with a clear message.
+- **Only people on the allow-list get in, and the database enforces it.** Sign-in is Google only. The sign-up trigger refuses any address missing from `allowed_emails`. The household lookup behind every row-level security policy checks the list too (`0010_allow_list_gates_access`), so removing an address cuts that account off at once, even mid-session. Admins manage the list and the households from the app, through functions that check in the database who is asking (`0011_households_admin`); they get no access to other households' spendings or income.
 - **Every table is scoped and locked down.** Row-level security scopes each table to the household. Tables have only the grants they need (`0007_tighten_table_grants`). The allow-list itself is hidden from the API (`0002_lock_allowed_emails`). Direct API writes can't change a spending's author or store malformed values (`0009_reporting_hardening`).
 - **Sign-in redirects are pinned.** In production, sign-in returns to `NEXT_PUBLIC_SITE_URL` rather than to a host named in the request's headers, so a spoofed header can't send someone elsewhere once they're signed in. The session cookies are `Secure` there too.
 - **Reports are read-only.** Their SQL runs as a separate login, read-only, over views only. It's scoped to one household by a value signed with a key kept in Supabase Vault, so even wrong SQL can't reach another household's rows. Each report and each day have a spending cap (`reports.config.ts`).
@@ -78,6 +78,7 @@ app/
     year/                Year
     income/              Monthly income
     settings/            Categories & budget
+    admin/               Households and their people (admins only)
     reports/             Reports: ask a question, read a report
   api/reports/           report runs: start, follow, answer, approve, reject, PDF
   login/                 Google sign-in
@@ -87,7 +88,7 @@ lib/                     Supabase clients, session, categories, formatting, serv
 packages/report-engine/  the report engine, published separately as querybrief
 proxy.ts                 session refresh and the sign-in redirect (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
-supabase/migrations/     schema, row-level security and triggers (0001 → 0010)
+supabase/migrations/     schema, row-level security and triggers (0001 → 0011)
 supabase/reporting/      the semantic model the report planner reads
 evals/reports/           the report evaluation: questions, made-up data, grading
 scripts/                 report model, smoke-test and evaluation commands

@@ -11,14 +11,14 @@ import { Stat } from '@/components/stat';
 import { getBucketTargets } from '@/lib/categories-data';
 import { currentMonthStartISO, formatMoney, formatMonthTitle } from '@/lib/format';
 import { getMonthData } from '@/lib/reports';
-import { getGroupContext } from '@/lib/session';
+import { requireGroupContext } from '@/lib/session';
 
-function parseMonth(m?: string): Date {
+function parseMonth(m: string | undefined, timeZone: string): Date {
   if (m) {
     const d = parse(m, 'yyyy-MM', new Date());
     if (isValid(d)) return startOfMonth(d);
   }
-  return startOfMonth(parseISO(currentMonthStartISO()));
+  return startOfMonth(parseISO(currentMonthStartISO(timeZone)));
 }
 
 export default async function OverviewPage({
@@ -27,16 +27,13 @@ export default async function OverviewPage({
   searchParams: Promise<{ m?: string }>;
 }) {
   const { m } = await searchParams;
-  const month = parseMonth(m);
-  // getGroupContext() is React-cached, so this reuses the layout's auth round trip.
-  const [data, targets, ctx] = await Promise.all([
-    getMonthData(month),
-    getBucketTargets(),
-    getGroupContext(),
-  ]);
+  // React-cached, so this reuses the layout's round trip.
+  const { household, members } = await requireGroupContext();
+  const month = parseMonth(m, household.timeZone);
+  const [data, targets] = await Promise.all([getMonthData(month), getBucketTargets()]);
 
   const monthKey = format(month, 'yyyy-MM');
-  const currentKey = currentMonthStartISO().slice(0, 7);
+  const currentKey = currentMonthStartISO(household.timeZone).slice(0, 7);
   const prevKey = format(subMonths(month, 1), 'yyyy-MM');
   const nextKey = format(addMonths(month, 1), 'yyyy-MM');
   const canGoNext = monthKey < currentKey;
@@ -54,7 +51,7 @@ export default async function OverviewPage({
         >
           <ChevronLeft className="size-5" />
         </Link>
-        <h1 className="text-lg font-semibold tracking-tight">{formatMonthTitle(month)}</h1>
+        <h1 className="text-lg font-semibold tracking-tight">{formatMonthTitle(month, household.locale)}</h1>
         {canGoNext ? (
           <Link
             href={`/overview?m=${nextKey}`}
@@ -72,11 +69,11 @@ export default async function OverviewPage({
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
-        <Stat label="Income" value={formatMoney(data.incomeTotal)} />
-        <Stat label="Spent" value={formatMoney(data.spentTotal)} />
+        <Stat label="Income" value={formatMoney(data.incomeTotal, household)} />
+        <Stat label="Spent" value={formatMoney(data.spentTotal, household)} />
         <Stat
           label="Left"
-          value={formatMoney(remaining)}
+          value={formatMoney(remaining, household)}
           tone={remaining >= 0 ? 'positive' : 'negative'}
         />
       </div>
@@ -102,14 +99,14 @@ export default async function OverviewPage({
             <h2 className="mb-3 text-sm font-medium text-muted-foreground">Split by member</h2>
             <MemberSplit
               data={data.byMember}
-              members={ctx?.members ?? []}
+              members={members}
               total={data.spentTotal}
               spendings={data.spendings}
             />
           </section>
           <div>
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">All spendings</h2>
-            <SpendingDayList spendings={data.spendings} />
+            <SpendingDayList spendings={data.spendings} household={household} />
           </div>
         </>
       )}
