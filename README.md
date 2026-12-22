@@ -61,6 +61,9 @@ You need Node.js 22 or newer, a Supabase account and a Google Cloud account. To 
    insert into public.allowed_emails (email) values
      ('you@example.com'),
      ('partner@example.com');
+
+   -- You manage households and people from the app.
+   update public.allowed_emails set is_admin = true where email = 'you@example.com';
    ```
 
 4. **Turn on Google sign-in.**
