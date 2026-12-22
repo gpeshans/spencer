@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useIncomeCategories } from '@/components/categories-provider';
 import { Button } from '@/components/ui/button';
 import { saveIncome } from '@/lib/actions/income';
-import { formatMoney, parseAmount } from '@/lib/format';
+import { formatAmountInput, formatMoney, parseAmount } from '@/lib/format';
 
 const toNumber = (s: string | undefined) => parseAmount(s ?? '') || 0;
 
@@ -14,7 +14,7 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
   const categories = useIncomeCategories();
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
-      categories.map((c) => [c.key, current[c.key] ? String(current[c.key]) : '']),
+      categories.map((c) => [c.key, current[c.key] ? formatAmountInput(current[c.key]) : '']),
     ),
   );
   const [isPending, startTransition] = useTransition();
