@@ -199,10 +199,12 @@ Set `BRAINTRUST_API_KEY` to send a trace of each report to the `spencer-reports`
 
 ### Adding someone
 
-1. As an admin, open the profile menu, then _Households_, and add their Google address to a household.
+1. As the household's owner, open the profile menu, then _Members & household_, and create an invite link. Send it to them. They sign in with any Google account and choose to join. A link works once, for 7 days, also while sign-up is closed.
 2. While your Google app is in _Testing_, also add them as a test user.
 
-They join that household the first time they sign in, and stay in it: what they record belongs to the household, so nobody can be moved to another one.
+An admin can also add a Google address to any household, in _Households_. That person joins the first time they sign in.
+
+Everyone is in one household at a time. To move to another, they leave the first one, and what they recorded stays there.
 
 No _Households_ in the menu? You aren't an admin yet. Set `is_admin` as in [step 3](#3-choose-who-can-sign-in).
 
@@ -221,17 +223,19 @@ Before you open it, publish the Google app, because in _Testing_ only its test u
 
 ### The household's owner
 
-Each household has one owner, who can change its name, currency, number format and time zone under _Household settings_ in the profile menu. It's whoever set the household up. In one that an admin made, it's the first person to join. If the owner is removed, an admin in the household takes over, or else whoever joined first.
+Each household has one owner, who can invite and remove people and change its name, currency, number format and time zone, under _Members & household_ in the profile menu. They can also make someone else the owner. It's whoever set the household up. In one that an admin made, it's the first person to join. If the owner is removed, an admin in the household takes over, or else whoever joined first.
 
 ### Removing someone
 
-In _Households_, remove their address. That ends their access to all household data at once, through the app or the Supabase API, even in a session they already have. Adding the address back to the same household restores it. You can't remove yourself.
+The owner removes them in _Members & household_, or an admin removes their address in _Households_. That ends their access to all household data at once, through the app or the Supabase API, even in a session they already have, and voids the household's open invite links. Anyone but the owner or an admin can also leave by themselves.
 
-Don't delete their Supabase user. The spendings and income they recorded point at their profile, so the deletion fails. Keeping the profile also keeps the household's history attributed to them.
+What they recorded stays, under "Former member". If they come back to the same household, their name does too. While sign-up is open, they can start a household of their own, like anyone else.
+
+Don't delete their Supabase user. The spendings and income they recorded point at their profile, so the deletion fails. The app has no way to delete an account yet.
 
 ### Changing the currency, number format or time zone
 
-Each household has its own. Its owner changes them in _Household settings_, and an admin in _Households_. Changing the currency changes how amounts are shown; it doesn't convert the ones already recorded.
+Each household has its own. Its owner changes them in _Members & household_, and an admin in _Households_. Changing the currency changes how amounts are shown; it doesn't convert the ones already recorded.
 
 The screen offers a few currencies and formats. For another, set it in _SQL Editor_, with an ISO 4217 currency code and a language tag such as `en-US`:
 
@@ -308,6 +312,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0010_allow_list_gates_access` | The allow-list gates **all** data access, not only sign-up: removing an address cuts that account off at once. Limits on profile names and avatar URLs. |
 | `0011_households_admin` | Several households: each allow-list entry names the household it joins, and each household has a locale and time zone. Admins, and the functions behind the _Households_ screen. |
 | `0012_self_service_households` | Lets an admin open sign-up, so that anyone can start a household of their own. It starts closed. Each household gets an owner, who can change its settings. |
+| `0013_invites_and_members` | Invite links, removing someone, leaving, and handing a household over. Coming off the allow-list now takes the person out of the household, so they can join another. |
 
 ### Environment variables
 

@@ -138,10 +138,12 @@ describe.skipIf(!dockerAvailable())('migration 0012: self-service households', (
       expect(await refused(tx, null, CREATE, SETTINGS)).toMatch(/^42501: permission denied/);
       expect(await refused(tx, ALICE, CREATE, SETTINGS)).toBe('23505: You already have a household');
 
-      // Someone who was removed can't let themselves back in.
+      // Someone who was removed can start their own, but not get back into the old one (0013).
       await tx`delete from public.allowed_emails where email = 'bob@example.test'`;
-      expect(await status(tx, BOB)).toBe('refused');
-      expect(await refused(tx, BOB, CREATE, SETTINGS)).toBe('42501: Not authorized');
+      expect(await status(tx, BOB)).toBe('setup');
+      const [own] = await as(tx, BOB, CREATE, SETTINGS);
+      expect(await as(tx, BOB, 'select id from public.groups')).toEqual([{ id: own!.id }]);
+      expect(await as(tx, BOB, 'select id from public.spendings')).toEqual([]);
 
       // Nor can an account left over from before sign-up closed again.
       const nina = await signUp(tx, 'nina@example.test');
