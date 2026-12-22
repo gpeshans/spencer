@@ -48,10 +48,10 @@ export function SpendingFields({
 
   return (
     <>
-      {/* Amount — the primary input */}
-      <div
+      {/* Amount — the primary input. A label, so that a tap anywhere in the box starts typing. */}
+      <label
         className={cn(
-          'flex items-end justify-center gap-1 rounded-2xl bg-muted/50 px-4',
+          'flex cursor-text items-end justify-center gap-1 rounded-2xl bg-muted/50 px-4',
           compact ? 'py-5' : 'py-8',
         )}
       >
@@ -82,7 +82,7 @@ export function SpendingFields({
             value.amount.length > 7 && (compact ? 'text-3xl' : 'text-4xl'),
           )}
         />
-      </div>
+      </label>
 
       {/* Category chips: as many in a row as the form has room for. */}
       <div className="@container">
