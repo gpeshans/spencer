@@ -45,7 +45,11 @@ You choose each category's bucket and the targets on the same screen; the target
 
 **Month** shows the income, what's been spent and what's left; each bucket against its goal, with its categories and spendings a tap away; a donut by category; the split by person; and the month's spendings day by day.
 
-**Year** shows the same for the whole year: income, spent and saved; spending month by month; the buckets against their goals; the categories; and twelve stacked bars split by person.
+**Year** shows the same for the whole year: income, spent and saved; each month's spending with its income marked over it; the buckets against their goals; the categories by month; and twelve stacked bars split by person.
+
+In the table of categories by month, a shade marks an amount more than a tenth above the category's average month. The average counts the months that are over, from the household's first one. Where the amounts are long, the table counts in thousands or millions (`lib/year-view.ts`).
+
+Both compare what was spent with the period before: all of it or, while the month or year isn't over, the same days of it. There is no comparison if the household only began recording on the way (`lib/comparison.ts`).
 
 Each person keeps the same colour everywhere, assigned in the order people joined (`lib/members.ts`), so the colours don't shift from month to month.
 

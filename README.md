@@ -104,7 +104,7 @@ On a phone, the main pages are in the bar at the bottom, and the rest are in the
 
 - **Add** is where Spencer opens on a phone. Type the amount, tap a category and save. Your most recent spendings are listed below, ready to edit. On a tablet or a computer, Spencer opens on the month instead, and **Add spending** is in the sidebar of every page.
 - **Month** shows the income, what's spent and what's left, and each bucket against its goal. Tap a bucket to see its categories and spendings. Below that are the split by category and by person, and the month's spendings. The arrows go back to earlier months.
-- **Year** shows the same for the whole year.
+- **Year** sets each month's spending against its income, and lists every category by month. The months in which one cost more than usual stand out, and each amount opens its spendings. On a phone, tap **Compare the months** to see the table.
 - **Spendings** lists everything your household has recorded. Search the notes, filter by date, category, person or amount, sort it, and read the total at the top. On a phone, it's in the menu under your avatar.
 - **The menu** under your avatar has your family, the theme, _Install app_ and _Sign out_.
 

@@ -1,17 +1,17 @@
 import 'server-only';
 
-import { addMonths, startOfMonth, startOfYear } from 'date-fns';
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 
-import { monthBefore } from '@/lib/comparison';
+import { compare, type Comparison, monthBefore, yearBefore } from '@/lib/comparison';
 import { findWithoutFunctions, isWithoutFunctions } from '@/lib/find-spendings-without-functions';
-import { isoDate, monthRange, todayISO, yearRange } from '@/lib/format';
+import { monthRange, todayISO, yearRange } from '@/lib/format';
 import { memberName } from '@/lib/members';
 import { filterArgs, SPENDINGS_PER_PAGE, type SpendingsSort, type SpendingsView } from '@/lib/spendings-view';
 import { createClient } from '@/lib/supabase/server';
-import { sum, totalsByBucket, totalsByCategory, totalsByUser } from '@/lib/totals';
+import { sum, totalsByBucket, totalsByUser } from '@/lib/totals';
+import { categoryYears, type CategoryYear, monthOf } from '@/lib/year-view';
 import type { Database, Income, Spending } from '@/types/database';
-import type { AuthoredSpending, BucketTotal, CategoryTotal, HouseholdSettings, MemberTotal } from '@/types/models';
+import type { AuthoredSpending, BucketTotal, HouseholdSettings, MemberTotal } from '@/types/models';
 
 type DB = SupabaseClient<Database>;
 
@@ -42,7 +42,7 @@ async function everyRow<T>(
   const rows: T[] = [];
   for (;;) {
     const { data, error } = await ask(rows.length, rows.length + ROWS_PER_ANSWER - 1);
-    // An error page, not a month that looks as if nothing was spent.
+    // An error page, not a period that looks as if nothing was spent.
     if (error) throw new Error(`Loading failed: ${error.code} ${error.message}`);
     rows.push(...(data ?? []));
     if ((data ?? []).length < ROWS_PER_ANSWER) return rows;
@@ -126,6 +126,19 @@ export async function findSpendings(view: SpendingsView): Promise<FoundSpendings
   return { spendings: attachAuthors(rows.data, authors), count: sums.data!.count, total: sums.data!.total };
 }
 
+/** The days and amounts of a period, or nothing for none. */
+async function amountsOf(supabase: DB, period: { start: string; end: string } | null) {
+  if (!period) return [];
+  return everyRow((from, to) =>
+    supabase.from('spendings').select('spent_on, amount').gte('spent_on', period.start).lte('spent_on', period.end).order('id').range(from, to),
+  );
+}
+
+/** Every income that counts by a day. */
+async function incomeUntil(supabase: DB, day: string) {
+  return everyRow((from, to) => supabase.from('income').select('*').lte('effective_from', day).order('id').range(from, to));
+}
+
 /** Whether anyone who has left the household recorded something. */
 export async function hasFormerMembers(): Promise<boolean> {
   const supabase = await createClient();
@@ -138,8 +151,8 @@ export type MonthData = {
   spendings: AuthoredSpending[];
   spentTotal: number;
   incomeTotal: number;
-  /** What was spent up to today, next to what was spent by then in the month before. */
-  comparison: { spent: number; before: number; than: string } | null;
+  /** Next to the month before. */
+  comparison: Comparison | null;
 };
 
 export async function getMonthData(month: Date, household: HouseholdSettings): Promise<MonthData> {
@@ -159,12 +172,8 @@ export async function getMonthData(month: Date, household: HouseholdSettings): P
         .order('id')
         .range(from, to),
     ),
-    everyRow((from, to) => supabase.from('income').select('*').lte('effective_from', start).order('id').range(from, to)),
-    before === null
-      ? []
-      : everyRow((from, to) =>
-          supabase.from('spendings').select('amount').gte('spent_on', before.start).lte('spent_on', before.end).order('id').range(from, to),
-        ),
+    incomeUntil(supabase, start),
+    amountsOf(supabase, before),
     authorNames(supabase),
   ]);
 
@@ -173,71 +182,65 @@ export async function getMonthData(month: Date, household: HouseholdSettings): P
     spendings,
     spentTotal: sum(spendings),
     incomeTotal: incomeTotalForMonth(income, start),
-    comparison: before && {
-      spent: sum(spendings.filter(({ spent_on }) => spent_on <= today)),
-      before: sum(rowsBefore),
-      than: before.than,
-    },
+    comparison: compare(spendings, rowsBefore, before, today),
   };
 }
 
 export type YearData = {
-  /** `byMember` maps a member id to their spend in that month. */
+  /**
+   * January first. `income` is 0 for the months to come, so that a year that isn't
+   * over compares what came in so far with what went out. `byMember` maps a
+   * member's id to what they spent in the month.
+   */
   byMonth: { month: number; spent: number; income: number; byMember: Record<string, number> }[];
-  byCategory: CategoryTotal[];
+  /** The biggest first. */
+  categories: CategoryYear[];
   byBucket: BucketTotal[];
   byMember: MemberTotal[];
   spentTotal: number;
   incomeTotal: number;
+  /** Next to the year before. */
+  comparison: Comparison | null;
 };
 
-export async function getYearData(year: Date, timeZone: string): Promise<YearData> {
+export async function getYearData(year: Date, household: HouseholdSettings): Promise<YearData> {
   const supabase = await createClient();
   const { start, end } = yearRange(year);
-  const [{ data: rows }, { data: incomeRows }] = await Promise.all([
-    supabase
-      .from('spendings')
-      .select('user_id, category, amount, spent_on, bucket')
-      .gte('spent_on', start)
-      .lte('spent_on', end),
-    supabase.from('income').select('*').lte('effective_from', end),
+  const today = todayISO(household.timeZone);
+  const before = yearBefore(year, today, household.locale);
+  const [spendings, income, rowsBefore] = await Promise.all([
+    everyRow((from, to) =>
+      supabase
+        .from('spendings')
+        .select('user_id, category, amount, spent_on, bucket')
+        .gte('spent_on', start)
+        .lte('spent_on', end)
+        .order('id')
+        .range(from, to),
+    ),
+    incomeUntil(supabase, end),
+    amountsOf(supabase, before),
   ]);
 
-  const spendings = (rows ?? []) as {
-    user_id: string;
-    category: string;
-    amount: number;
-    spent_on: string;
-    bucket: string;
-  }[];
-  const income = incomeRows ?? [];
-
-  const todayStr = todayISO(timeZone);
-  const nowYear = Number(todayStr.slice(0, 4));
-  const nowMonth = Number(todayStr.slice(5, 7)) - 1;
-  const yearNum = year.getFullYear();
-
-  const byMonth = Array.from({ length: 12 }, (_, m) => {
-    const monthStartISO = isoDate(startOfMonth(addMonths(startOfYear(year), m)));
-    const rowsThisMonth = spendings.filter((s) => Number(s.spent_on.slice(5, 7)) === m + 1);
-    const spent = sum(rowsThisMonth);
-    // Only count income for months that have already occurred, so a partial
-    // (current) year compares income-to-date against spend-to-date.
-    const hasOccurred = yearNum < nowYear || (yearNum === nowYear && m <= nowMonth);
-    const monthIncome = hasOccurred ? incomeTotalForMonth(income, monthStartISO) : 0;
-    const byMember = Object.fromEntries(
-      totalsByUser(rowsThisMonth).map((t) => [t.userId, t.total]),
-    );
-    return { month: m, spent, income: monthIncome, byMember };
+  const byMonth = Array.from({ length: 12 }, (_, month) => {
+    const rows = spendings.filter(({ spent_on }) => monthOf(spent_on) === month);
+    const firstDay = `${start.slice(0, 5)}${String(month + 1).padStart(2, '0')}-01`;
+    return {
+      month,
+      spent: sum(rows),
+      income: firstDay <= today ? incomeTotalForMonth(income, firstDay) : 0,
+      byMember: Object.fromEntries(totalsByUser(rows).map(({ userId, total }) => [userId, total])),
+    };
   });
 
   return {
     byMonth,
-    byCategory: totalsByCategory(spendings),
+    categories: categoryYears(spendings),
     byBucket: totalsByBucket(spendings),
     byMember: totalsByUser(spendings),
     spentTotal: sum(spendings),
-    incomeTotal: byMonth.reduce((s, m) => s + m.income, 0),
+    incomeTotal: byMonth.reduce((total, { income }) => total + income, 0),
+    comparison: compare(spendings, rowsBefore, before, today),
   };
 }
 

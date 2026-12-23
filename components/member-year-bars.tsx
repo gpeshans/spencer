@@ -10,18 +10,15 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { formatMoney } from '@/lib/format';
+import { useIsWide } from '@/components/use-is-wide';
+import { AmountAxis } from '@/components/year-bars';
+import { formatMoney, monthNames } from '@/lib/format';
 import { buildMemberSeries } from '@/lib/members';
 import type { GroupMember, MemberTotal } from '@/types/models';
 
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
 /**
- * Year view: the same twelve monthly totals as "Spending by month", split by
- * who spent them. One Bar per member sharing a stackId; the segments are keyed
+ * Year view: what was spent in each of the twelve months, split by who recorded
+ * it, with the names and totals beside it where there is room. One Bar per member sharing a stackId; the segments are keyed
  * by slot (`m0`, `m1`, …) because ChartStyle interpolates the key straight into
  * a `--color-<key>` custom property and member UUIDs aren't valid there.
  */
@@ -36,9 +33,11 @@ export function MemberYearBars({
 }) {
   const household = useHousehold();
   const series = buildMemberSeries(members, data);
+  const names = monthNames(household.locale, 'long');
+  const short = monthNames(household.locale, useIsWide() ? 'short' : 'narrow');
 
   const chartData = byMonth.map((m) => ({
-    month: MONTH_NAMES[m.month],
+    month: names[m.month],
     ...Object.fromEntries(series.map((s) => [s.key, m.byMember[s.userId] ?? 0])),
   }));
 
@@ -47,7 +46,7 @@ export function MemberYearBars({
   );
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 wide:grid wide:grid-cols-[3fr_2fr] wide:gap-x-12">
       <ChartContainer config={config} className="aspect-[4/3] w-full tablet:aspect-auto tablet:h-72">
         <BarChart data={chartData} margin={{ left: 0, right: 0, top: 8, bottom: 0 }}>
           <CartesianGrid vertical={false} />
@@ -56,8 +55,9 @@ export function MemberYearBars({
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            tickFormatter={(v) => String(v).slice(0, 1)}
+            tickFormatter={(_, index) => short[index]}
           />
+          <AmountAxis />
           <ChartTooltip
             content={<ChartTooltipContent formatter={(value) => formatMoney(Number(value), household)} />}
           />
