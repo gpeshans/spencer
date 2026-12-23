@@ -36,10 +36,10 @@ describe('GET /auth/callback', () => {
     expect(auth.signOut).not.toHaveBeenCalled();
   });
 
-  it('signs out someone who was taken off the allow-list', async () => {
+  it('takes someone who was taken off the allow-list to the login page, where they can delete their account', async () => {
     session.getProfile.mockResolvedValue(null);
-    expect(await landing('code=c')).toBe('/login?error=not_allowed');
-    expect(auth.signOut).toHaveBeenCalledOnce();
+    expect(await landing('code=c&next=/year')).toBe('/login?error=not_allowed');
+    expect(auth.signOut).not.toHaveBeenCalled();
   });
 
   it('takes someone new to set up their household, and keeps them signed in', async () => {
@@ -103,7 +103,6 @@ describe('GET /auth/callback', () => {
       jar.value = value;
       session.getProfile.mockResolvedValue(null);
       expect(await landing('code=c')).toBe('/login?error=not_allowed');
-      expect(auth.signOut).toHaveBeenCalledOnce();
     });
 
     it("still reports a sign-in the database couldn't answer", async () => {

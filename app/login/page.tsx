@@ -3,9 +3,11 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { Coin } from '@/components/coin';
+import { DeleteAccountButton } from '@/components/delete-account-button';
 import { GoogleSignInButton } from '@/components/google-sign-in-button';
 import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Scene } from '@/components/scene';
+import { SignOutButton } from '@/components/sign-out-button';
 import { BRAND_COLORS, COINS } from '@/lib/brand';
 import { inAppBrowser } from '@/lib/in-app-browser';
 import { finishSignIn, getAuthed, getProfile, isSignupOpen } from '@/lib/session';
@@ -30,7 +32,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; deleted?: string }>;
 }) {
   // Signed in and still a member -> skip the login screen. Someone who signed
   // up but has no household yet goes on to set one up. A session whose access
@@ -44,7 +46,7 @@ export default async function LoginPage({
 
   const inApp = inAppBrowser((await headers()).get('user-agent') ?? '');
   const signupOpen = await isSignupOpen();
-  const { error } = await searchParams;
+  const { error, deleted } = await searchParams;
   // Still signed in here means refused, or that the database couldn't say.
   const problem = error ?? (authed ? (status === 'refused' ? 'not_allowed' : 'auth') : null);
   const message = problem && (ERROR_MESSAGES[problem] ?? 'Something went wrong.');
@@ -66,6 +68,11 @@ export default async function LoginPage({
           {message}
         </p>
       )}
+      {deleted !== undefined && !authed && (
+        <p role="status" className="rounded-lg bg-[#C4F7E1] px-4 py-3 text-sm font-medium text-sidebar">
+          Your account has been deleted.
+        </p>
+      )}
       {inApp && <InAppBrowserNotice {...inApp} />}
       <div>
         <GoogleSignInButton isChoosingAccount={problem === 'not_allowed'} />
@@ -73,6 +80,15 @@ export default async function LoginPage({
           {signupOpen ? 'New here? Sign in to set up your household.' : 'Only people who have been invited can sign in.'}
         </p>
       </div>
+      {authed && status === 'refused' && (
+        <div className="flex flex-col items-center text-center">
+          <p className="text-xs break-all text-muted-foreground">Signed in as {authed.user.email}</p>
+          <div className="flex flex-wrap justify-center">
+            <SignOutButton>Sign out</SignOutButton>
+            <DeleteAccountButton variant="link">Delete this account</DeleteAccountButton>
+          </div>
+        </div>
+      )}
     </Scene>
   );
 }

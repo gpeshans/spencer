@@ -447,6 +447,8 @@ export interface Database {
       remove_member: { Args: { member: string }; Returns: undefined };
       hand_over_household: { Args: { member: string }; Returns: undefined };
       leave_household: { Args: Record<never, never>; Returns: undefined };
+      delete_household: { Args: Record<never, never>; Returns: undefined };
+      delete_account: { Args: Record<never, never>; Returns: undefined };
       find_spendings: { Args: SpendingFilterArgs; Returns: Spending[] };
       sum_spendings: { Args: SpendingFilterArgs; Returns: { count: number; total: number }[] };
       admin_set_signup_open: { Args: { is_open: boolean }; Returns: undefined };

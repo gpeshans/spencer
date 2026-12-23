@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { DeleteHouseholdButton } from '@/components/delete-household-button';
 import { HouseholdForm } from '@/components/household-form';
 import { HouseholdMembers } from '@/components/household-members';
 import { InviteLinks } from '@/components/invite-links';
@@ -39,6 +40,19 @@ export default async function HouseholdPage() {
           </section>
         )}
       </div>
+      {isOwner && members.length === 1 && !isAdmin && (
+        <section aria-labelledby="delete-title" className="flex flex-col items-start gap-3 border-t pt-8">
+          <div className="flex flex-col gap-1">
+            <h2 id="delete-title" className="font-medium">
+              Delete household
+            </h2>
+            <p className="text-sm text-pretty text-muted-foreground">
+              Everything in it goes too. You keep your account, so you can still join another household.
+            </p>
+          </div>
+          <DeleteHouseholdButton household={group.name} />
+        </section>
+      )}
     </div>
   );
 }

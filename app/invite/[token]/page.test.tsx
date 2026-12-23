@@ -54,11 +54,24 @@ describe('the invite page', () => {
     expect(html).toContain('nina@example.test');
   });
 
-  it('explains that a member of another household must leave it first', async () => {
-    vi.mocked(getGroupContext).mockResolvedValue({ group: { id: 'g2', name: 'The Smiths' } } as never);
+  it.each([
+    ['leave', 2],
+    ['delete', 1],
+  ])('explains that a member of another household must %s it first (%i in it)', async (what, count) => {
+    vi.mocked(getGroupContext).mockResolvedValue({
+      group: { id: 'g2', name: 'The Smiths' },
+      members: Array.from({ length: count }),
+      isAdmin: false,
+    } as never);
     const html = await page();
     expect(html).toContain('already belong to The Smiths');
+    expect(html).toContain(`To join The Novaks, ${what} The Smiths first.`);
     expect(html).not.toContain('Join household');
+  });
+
+  it("doesn't tell an admin to do what they can't", async () => {
+    vi.mocked(getGroupContext).mockResolvedValue({ group: { id: 'g2', name: 'The Smiths' }, members: [{}], isAdmin: true } as never);
+    expect(await page()).not.toContain('To join The Novaks');
   });
 
   it('sends someone who is already in it to the app', async () => {
