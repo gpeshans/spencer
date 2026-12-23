@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { todayISO } from '@/lib/format';
 import { isWorking } from '@/lib/reports/client';
+import { reportFormat } from '@/lib/reports/format';
 import type { ReportPresentation } from '@/lib/reports/presentation';
 
 import { DownloadPdf } from './download-pdf';
@@ -234,7 +235,7 @@ function Results({ run, presentation }: { run: RunState; presentation: ReportPre
   return (
     <ReportView
       report={report}
-      format={{ locale: household.locale, currency: report.currency }}
+      format={reportFormat(household)}
       actions={<DownloadPdf runId={run.id} fileName={reportFileName(report.title, todayISO(household.timeZone))} />}
     />
   );

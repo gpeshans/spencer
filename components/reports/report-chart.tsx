@@ -115,7 +115,7 @@ export function ReportChart({ chart, format }: { chart: ChartSpec; format: Forma
     <>
       <CartesianGrid vertical={false} />
       <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} />
-      <YAxis width={92} tickLine={false} axisLine={false} tickFormatter={tick} />
+      <YAxis width="auto" tickMargin={4} tickLine={false} axisLine={false} tickFormatter={tick} />
     </>
   );
 

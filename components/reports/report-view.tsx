@@ -1,10 +1,20 @@
 'use client';
 
 import { CircleAlert } from 'lucide-react';
-import { formatNarrative, formatPeriod, formatValue, type FormatOptions, type ReportDocument, type ReportSection } from 'report-engine/report';
+import {
+  formatNarrative,
+  formatPeriod,
+  formatValue,
+  type Figure,
+  type FormatOptions,
+  type ReportDocument,
+  type ReportSection,
+} from 'report-engine/report';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { withBreak } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 import { ReportChart } from './report-chart';
 import { ReportTable, Truncated } from './report-table';
@@ -66,6 +76,24 @@ export function ReportView({ report, format, actions }: { report: ReportDocument
   );
 }
 
+/** The longest number of which two fit side by side on a phone, and three on a tablet. */
+const LONGEST_NUMBER = 10;
+
+function Figures({ figures, format }: { figures: Figure[]; format: FormatOptions }) {
+  const items = figures.map((figure) => ({ label: figure.label, value: withBreak(formatValue(figure.value, figure.format, format)) }));
+  const isLong = items.some(({ value }) => value.split(' ').some((part) => part.length > LONGEST_NUMBER));
+  return (
+    <div className={cn('grid gap-3', isLong ? 'tablet:grid-cols-2 wide:grid-cols-3' : 'grid-cols-2 tablet:grid-cols-3')}>
+      {items.map(({ label, value }, index) => (
+        <div key={index} className="min-w-0 rounded-lg bg-muted/60 px-3 py-2">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums">{value}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function SectionCard({ section, format }: { section: ReportSection; format: FormatOptions }) {
   const { block } = section;
   return (
@@ -82,19 +110,7 @@ function SectionCard({ section, format }: { section: ReportSection; format: Form
         )}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {block.kind === 'figures' && (
-          <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3">
-            {block.figures.map((figure, index) => (
-              <div key={index} className="min-w-0 rounded-lg bg-muted/60 px-3 py-2">
-                <p className="text-xs text-muted-foreground">{figure.label}</p>
-                {/* A long amount may wrap before its currency, as in Stat. */}
-                <p className="mt-0.5 text-lg font-semibold leading-tight tabular-nums">
-                  {formatValue(figure.value, figure.format, format).replace(/\u00a0/g, ' ')}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
+        {block.kind === 'figures' && <Figures figures={block.figures} format={format} />}
         {block.kind === 'chart' && (
           <>
             <ReportChart chart={block.chart} format={format} />

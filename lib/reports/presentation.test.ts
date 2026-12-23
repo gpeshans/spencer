@@ -1,7 +1,4 @@
-import { formatValue } from 'report-engine/report';
 import { describe, expect, it, vi } from 'vitest';
-
-import { formatMoney } from '@/lib/format';
 
 vi.mock('@/lib/categories-data', () => ({
   getCategories: async () => ({
@@ -52,15 +49,6 @@ describe('reportVocabulary', () => {
 });
 
 describe('money in reports', () => {
-  it('reads exactly as on the rest of the app', () => {
-    for (const currency of ['EUR', 'GBP', 'MKD']) {
-      const format = { locale: 'de-DE', currency };
-      for (const amount of [0, 12.5, 1234.56, -80, 1e6]) {
-        expect(formatValue(amount, { kind: 'money' }, format)).toBe(formatMoney(amount, format));
-      }
-    }
-  });
-
   it("is in the household's own currency", async () => {
     expect((await reportPresentation()).household.currency).toBe('MKD');
   });

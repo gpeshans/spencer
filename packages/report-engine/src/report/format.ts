@@ -13,6 +13,8 @@ export interface FormatOptions {
   currency: string;
   /** Shorter forms, for chart axes and labels: no cents, short month names. */
   compact?: boolean;
+  /** Writes an amount the way the rest of the app does. Without it, the way Intl does. */
+  formatMoney?: (amount: number, options: { compact: boolean }) => string;
 }
 
 /** Shown for a missing value. */
@@ -101,7 +103,7 @@ export function formatValue(value: unknown, format: ValueFormat, options: Format
       const number = toNumber(value);
       if (number === null) return String(value);
       if (format.kind === 'money') {
-        // The same options as the app's formatMoney, so a report's amounts match its other screens.
+        if (options.formatMoney) return options.formatMoney(number, { compact });
         return numberFormat(
           locale,
           compact

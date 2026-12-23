@@ -2,7 +2,8 @@ import { Circle, Document, Line, Page, Path, Polyline, Rect, StyleSheet, Svg, Te
 import type { ReactNode } from 'react';
 
 import type { ChartPoint, ChartSpec, Figure, ReportBlock, ReportDocument, ReportSection, ReportTable } from '../report/document';
-import { formatNarrative, formatPeriod, formatValue, isNumeric, type FormatOptions } from '../report/format';
+import { isNumeric, type FormatOptions } from '../report/format';
+import { formatNarrative, formatPeriod, formatValue } from './format';
 import { extent, labelEvery, niceTicks, pieSlices } from './geometry';
 
 /**
@@ -11,9 +12,7 @@ import { extent, labelEvery, niceTicks, pieSlices } from './geometry';
  * react-pdf's own React lives.
  */
 
-export interface PdfLook {
-  /** BCP 47, e.g. de-DE. */
-  locale: string;
+export interface PdfLook extends Pick<FormatOptions, 'locale' | 'formatMoney'> {
   /** The registered font family. */
   family: string;
   /** "Data as of …", already formatted. */
@@ -81,7 +80,7 @@ const styles = StyleSheet.create({
 });
 
 export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfLook }) {
-  const format: FormatOptions = { locale: look.locale, currency: report.currency };
+  const format: FormatOptions = { locale: look.locale, currency: report.currency, formatMoney: look.formatMoney };
   const footer = [look.brand, report.title].filter(Boolean).join(' · ');
   return (
     <Document title={report.title} subject={report.summary} creator={look.brand ?? undefined} producer={look.brand ?? undefined} language={look.locale}>
@@ -219,8 +218,12 @@ function Figures({ figures, format }: { figures: Figure[]; format: FormatOptions
 }
 
 function TableView({ table, format }: { table: ReportTable; format: FormatOptions }) {
-  // Names get more room than numbers and dates.
-  const widths = table.columns.map((column) => (column.format.kind === 'text' ? 2 : 1));
+  const rows = table.rows.map((row) => table.columns.map((column) => formatValue(row[column.key], column.format, format)));
+  // Room by the longest text, so that amounts stay on one line; a long name can take two.
+  const widths = table.columns.map((column, index) => {
+    const longest = Math.max(roughLength(column.label), rows.reduce((most, row) => Math.max(most, roughLength(row[index]!)), 0));
+    return CELL_PADDING + (column.format.kind === 'text' ? Math.min(longest, LONGEST_NAME) : longest);
+  });
   const cell = (index: number) => [styles.cell, { flex: widths[index] }, ...(isNumeric(table.columns[index]!.format) ? [styles.numeric] : [])];
   return (
     <View style={styles.table}>
@@ -232,11 +235,11 @@ function TableView({ table, format }: { table: ReportTable; format: FormatOption
           </Text>
         ))}
       </View>
-      {table.rows.map((row, rowIndex) => (
+      {rows.map((row, rowIndex) => (
         <View key={rowIndex} style={styles.row} wrap={false}>
-          {table.columns.map((column, index) => (
+          {row.map((text, index) => (
             <Text key={index} style={cell(index)}>
-              {formatValue(row[column.key], column.format, format)}
+              {text}
             </Text>
           ))}
         </View>
@@ -245,6 +248,13 @@ function TableView({ table, format }: { table: ReportTable; format: FormatOption
     </View>
   );
 }
+
+// In characters.
+const CELL_PADDING = 2;
+const LONGEST_NAME = 30;
+
+/** About how many characters wide a text is: spaces and separators take half of one. */
+const roughLength = (text: string) => text.length - text.replace(/[^\s.,’'-]/g, '').length / 2;
 
 const xLabel = (chart: ChartSpec, point: ChartPoint, format: FormatOptions) =>
   point.label ?? formatValue(point.x, chart.x.format, { ...format, compact: true });
@@ -327,7 +337,7 @@ function HorizontalBars({ chart, format }: { chart: ChartSpec; format: FormatOpt
                 />
               ))}
             </View>
-            <Text style={[styles.small, { width: 70, paddingLeft: 6, color: INK }]}>
+            <Text style={[styles.small, { width: 84, paddingLeft: 6, color: INK }]}>
               {total === null || total === undefined ? '' : formatValue(total, chart.value, format)}
             </Text>
           </View>
@@ -462,7 +472,7 @@ function PieChart({ chart, format }: { chart: ChartSpec; format: FormatOptions }
           <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <View style={[styles.swatch, { backgroundColor: point.color ?? series.color }]} />
             <Text style={{ flex: 1, fontSize: 8.5, maxLines: 1, textOverflow: 'ellipsis' }}>{xLabel(chart, point, format)}</Text>
-            <Text style={{ width: 80, fontSize: 8.5, textAlign: 'right' }}>{formatValue(values[index], chart.value, format)}</Text>
+            <Text style={{ width: 96, fontSize: 8.5, textAlign: 'right' }}>{formatValue(values[index], chart.value, format)}</Text>
             <Text style={[styles.small, { width: 40, textAlign: 'right' }]}>
               {total > 0 && values[index]! > 0 ? formatValue((values[index]! / total) * 100, { kind: 'percent' }, format) : ''}
             </Text>

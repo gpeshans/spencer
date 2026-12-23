@@ -173,7 +173,9 @@ export function narrativeRequest(cachePrefix: string, input: NarrativeInput, ref
 const REFERENCE = /\{(v\d+)\}/g;
 const YEAR = /\b(?:19|20)\d{2}\b/g;
 const LINK = /https?:\/\/|www\./i;
-const UNIT_NEXT_TO_REFERENCE = /\{v\d+\}\s*(?:[%€$£¥]|ден)|[€$£¥]\s*\{v\d+\}/;
+/** Currency signs, some behind letters (R$) and some nothing but letters. */
+const SIGN = String.raw`(?:\p{L}{0,3}\p{Sc}|(?<!\p{L})(?:zł|Kč|kr|Ft|lei|Rs|Rp|RM|KM|F ?CFA|ден|дин|руб|грн)(?!\p{L}))`;
+const UNIT_NEXT_TO_REFERENCE = new RegExp(String.raw`\{v\d+\}\s*(?:%|${SIGN})|${SIGN}\.?\s*\{v\d+\}`, 'u');
 /** Three capitals next to a reference: a currency code such as MKD, or just a word such as ATM. */
 const CODE_NEXT_TO_REFERENCE = /\{v\d+\}\s*([A-Z]{3})\b|\b([A-Z]{3})\s*\{v\d+\}/g;
 const CURRENCY_CODES: ReadonlySet<string> = new Set(Intl.supportedValuesOf('currency'));
