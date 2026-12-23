@@ -82,7 +82,7 @@ export function MemberLegend({
             <span className="text-sm tabular-nums text-muted-foreground">
               {Math.round(m.pct)}%
             </span>
-            <span className="min-w-24 shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums">
+            <span className="min-w-20 shrink-0 whitespace-nowrap text-right text-sm font-medium tabular-nums">
               {formatMoney(m.total, household)}
             </span>
           </>

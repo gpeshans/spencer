@@ -1,11 +1,10 @@
 {
   "name": "Spencer",
   "short_name": "Spencer",
-  "description": "Simple mobile-first family spending tracker.",
+  "description": "A simple spending tracker for your family.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#07382B",
   "theme_color": "#07382B",
   "icons": [

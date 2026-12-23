@@ -1,9 +1,13 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { HouseholdManager } from '@/components/admin/household-manager';
 import { SignupSwitch } from '@/components/admin/signup-switch';
+import { PageTitle } from '@/components/page-title';
 import type { HouseholdPerson } from '@/lib/households';
 import { isSignupOpen, requireGroupContext } from '@/lib/session';
+
+export const metadata: Metadata = { title: 'Households' };
 
 /** Households and who may sign in to them. For admins; the database checks too. */
 export default async function AdminPage() {
@@ -21,7 +25,7 @@ export default async function AdminPage() {
   return (
     <div className="flex flex-col gap-6 px-4 pb-6 pt-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Households</h1>
+        <PageTitle>Households</PageTitle>
         <p className="text-sm text-muted-foreground">
           Each household sees only its own spendings and income. You see names, emails and settings here, nothing else.
         </p>

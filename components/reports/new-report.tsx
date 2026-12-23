@@ -87,7 +87,7 @@ export function NewReport({
         rows={3}
         maxLength={2000}
         placeholder="Ask about your spending, e.g. How much did we spend per category last month?"
-        className="w-full resize-none rounded-lg border border-input bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
+        className="w-full resize-none rounded-lg border border-input bg-transparent px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:pointer-fine:text-sm dark:bg-input/30"
       />
       <Button type="submit" size="lg" className="h-12" disabled={!text.trim() || busy}>
         {busy ? 'Starting…' : 'Ask'}

@@ -36,7 +36,7 @@ export default async function LoginPage({
   const message = problem && (ERROR_MESSAGES[problem] ?? 'Something went wrong.');
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-10 px-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-10 px-6 py-8">
       <div className="flex flex-col items-center gap-4 text-center">
         <Logo className="size-24" />
         <div className="space-y-1">

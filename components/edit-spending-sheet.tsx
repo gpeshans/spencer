@@ -1,18 +1,19 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { type FormEvent, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { useHousehold } from '@/components/household-provider';
-import { SpendingFields, type SpendingFieldValues } from '@/components/spending-fields';
+import { SpendingFields } from '@/components/spending-fields';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetActions, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { updateSpending } from '@/lib/actions/spendings';
-import { formatAmountInput, formatShortDate, parseAmount, todayISO } from '@/lib/format';
+import { formatAmountInput, formatShortDate, todayISO } from '@/lib/format';
+import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 import type { AuthoredSpending } from '@/types/models';
 
 /**
- * Bottom sheet for editing one spending. The form lives in a child component so
+ * Sheet for editing one spending. The form lives in a child component so
  * that closing the sheet (which unmounts the portal) discards its state — the
  * next open re-seeds from the row as it now stands, after revalidation.
  */
@@ -50,26 +51,18 @@ function EditSpendingForm({
   });
   const [isPending, startTransition] = useTransition();
 
-  function handleSave() {
-    const amt = parseAmount(values.amount, household.locale);
-    if (!amt || amt <= 0) {
-      toast.error('Enter an amount');
-      return;
-    }
-    const category = values.category;
-    if (!category) {
-      toast.error('Pick a category');
+  function save(event: FormEvent) {
+    event.preventDefault();
+    // Enter keeps working while the button is disabled.
+    if (isPending) return;
+    const { spending: edited, error } = readSpending(values, household.locale);
+    if (error !== null) {
+      toast.error(error);
       return;
     }
 
     startTransition(async () => {
-      const res = await updateSpending({
-        id: spending.id,
-        amount: amt,
-        category,
-        description: values.description,
-        spentOn: values.date,
-      });
+      const res = await updateSpending({ id: spending.id, ...edited });
       // Leave the sheet open on failure so the edits aren't thrown away.
       if (res.error) {
         toast.error(res.error);
@@ -81,7 +74,7 @@ function EditSpendingForm({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <form onSubmit={save} className="flex flex-col gap-5">
       <div>
         <SheetTitle>Edit spending</SheetTitle>
         <p className="text-xs text-muted-foreground">
@@ -94,17 +87,16 @@ function EditSpendingForm({
         onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
         today={todayISO(household.timeZone)}
         compact
-        onAmountEnter={handleSave}
       />
 
-      <div className="grid grid-cols-[1fr_2fr] gap-2">
-        <Button variant="outline" size="lg" className="h-12" onClick={onDone} disabled={isPending}>
+      <SheetActions className="grid-cols-[1fr_2fr]">
+        <Button type="button" variant="outline" size="lg" className="h-12" onClick={onDone} disabled={isPending}>
           Cancel
         </Button>
-        <Button size="lg" className="h-12" onClick={handleSave} disabled={isPending}>
+        <Button type="submit" size="lg" className="h-12" disabled={isPending}>
           {isPending ? 'Saving…' : 'Save'}
         </Button>
-      </div>
-    </div>
+      </SheetActions>
+    </form>
   );
 }

@@ -121,7 +121,7 @@ export function ReportChart({ chart, format }: { chart: ChartSpec; format: Forma
 
   if (chart.type === 'line') {
     return (
-      <ChartContainer config={config} className="aspect-[4/3] w-full">
+      <ChartContainer config={config} className="aspect-[4/3] w-full tablet:aspect-auto tablet:h-80">
         <LineChart data={data} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
           {axes}
           {tooltip}
@@ -143,7 +143,7 @@ export function ReportChart({ chart, format }: { chart: ChartSpec; format: Forma
   }
 
   return (
-    <ChartContainer config={config} className="aspect-[4/3] w-full">
+    <ChartContainer config={config} className="aspect-[4/3] w-full tablet:aspect-auto tablet:h-80">
       <BarChart data={data} margin={{ left: 0, right: 0, top: 8, bottom: 0 }}>
         {axes}
         {tooltip}

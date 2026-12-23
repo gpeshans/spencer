@@ -25,7 +25,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <p className="text-muted-foreground">
           It was used, cancelled or has expired. Ask the person who sent it for a new one.
         </p>
-        <Link href="/" className="font-medium underline underline-offset-4">
+        <Link href="/" className="-my-2 w-fit py-2 font-medium underline underline-offset-4">
           Go to Spencer
         </Link>
       </Screen>
@@ -41,7 +41,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           You already belong to {member.group.name}, and you can be in one household at a time. To join {invite.name}, leave{' '}
           {member.group.name} first.
         </p>
-        <Link href="/household" className="font-medium underline underline-offset-4">
+        <Link href="/household" className="-my-2 w-fit py-2 font-medium underline underline-offset-4">
           Go to your household
         </Link>
       </Screen>

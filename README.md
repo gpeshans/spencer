@@ -7,7 +7,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-Spencer is a simple, mobile-first spending tracker for a family. Everyone adds what they spend from their own phone, in a couple of taps. The whole household then sees where the money goes: this month, this year, and against the budget you set together.
+Spencer is a simple spending tracker for a family. Everyone adds what they spend from their own phone, in a couple of taps. The whole household then sees where the money goes, on a phone, a tablet or a computer: this month, this year, and against the budget you set together.
 
 You run your own copy. Spencer is open source, and free accounts at Supabase, Google Cloud and Vercel are enough to host it. Your family's data lives in your own Supabase project.
 
@@ -41,7 +41,7 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
 - **The year in one screen.** Spending month by month, by category and by person.
 - **Your own categories.** Add, rename or archive them, and give them icons and colours.
 - **Reports in plain language** (optional). Ask "What did we spend on groceries each month this year?" and get a report with charts, tables and a PDF. Claude writes it from read-only queries on your data.
-- **Installs like an app.** Add it to your phone's home screen. It comes in light and dark.
+- **At home on every screen.** Made for the phone in your hand, with room to look around on a tablet or a computer. Add it to your home screen to use it like an app. It comes in light and dark.
 
 ## Set it up
 
@@ -97,12 +97,14 @@ Reports are optional, and they need an Anthropic API key: see [step 7 of the gui
 
 ## Using Spencer
 
-Start by setting your income: open the menu under your avatar (top right) and choose _Monthly income_. The budget goals are shares of it.
+Start by setting your income, under _Monthly income_. The budget goals are shares of it.
 
-- **Add** is the home screen. Type the amount, tap a category and save. Your most recent spendings are listed below, ready to edit.
+On a phone, the main pages are in the bar at the bottom, and the rest are in the menu under your avatar, top right. On a tablet or a computer, they are all in the sidebar.
+
+- **Add** is where Spencer opens on a phone. Type the amount, tap a category and save. Your most recent spendings are listed below, ready to edit. On a tablet or a computer, Spencer opens on the month instead, and **Add spending** is in the sidebar of every page.
 - **Month** shows the income, what's spent and what's left, and each bucket against its goal. Tap a bucket to see its categories and spendings. Below that are the split by category and by person, and the month's spendings. The arrows go back to earlier months.
 - **Year** shows the same for the whole year.
-- **The menu** under your avatar has _Monthly income_, _Reports_, _Categories & budget_, the theme, your family, _Install app_ and _Sign out_.
+- **The menu** under your avatar has your family, the theme, _Install app_ and _Sign out_.
 
 ## Documentation
 

@@ -37,7 +37,7 @@ export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: num
   );
 
   return (
-    <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-[260px]">
+    <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-[260px] shrink-0 @lg:max-w-[220px]">
       <PieChart>
         <ChartTooltip
           content={
@@ -61,8 +61,8 @@ export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: num
           data={chartData}
           dataKey="value"
           nameKey="category"
-          innerRadius={70}
-          outerRadius={110}
+          innerRadius="56%"
+          outerRadius="88%"
           paddingAngle={2}
           strokeWidth={2}
         >

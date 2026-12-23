@@ -32,13 +32,14 @@ export function SpendingRow({
       >
         <Icon className="size-5" />
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{description || cat.label}</p>
+      {/* The text keeps some room: beside a long amount, the buttons wrap under it instead. */}
+      <div className="min-w-[min(6rem,25%)] flex-1">
+        <p className="line-clamp-2 font-medium wrap-anywhere">{description || cat.label}</p>
         <p className="truncate text-xs text-muted-foreground">
           {cat.label} · {authorName}
         </p>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-end gap-x-1">
         <span className="whitespace-nowrap font-medium tabular-nums">{formatMoney(amount, household)}</span>
         {trailing}
       </div>

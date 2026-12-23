@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -7,6 +8,8 @@ import { reportPresentation } from '@/lib/reports/presentation';
 import { loadRun } from '@/lib/reports/store';
 import { getProfile } from '@/lib/session';
 import { reportsConfig } from '@/reports.config';
+
+export const metadata: Metadata = { title: 'Report' };
 
 export default async function ReportRunPage({ params }: { params: Promise<{ runId: string }> }) {
   const { runId } = await params;
@@ -20,8 +23,8 @@ export default async function ReportRunPage({ params }: { params: Promise<{ runI
   const presentation = await reportPresentation();
 
   return (
-    <div className="flex flex-col gap-4 px-4 pb-6 pt-4">
-      <Link href="/reports" className="text-sm text-muted-foreground hover:text-foreground">
+    <div className="flex max-w-3xl flex-col gap-4 px-4 pb-6 pt-4">
+      <Link href="/reports" className="-my-2 w-fit py-2 text-sm text-muted-foreground hover:text-foreground">
         ← Reports
       </Link>
       <RunScreen initial={stored.state} pollMs={reportsConfig.pollMs} presentation={presentation} />

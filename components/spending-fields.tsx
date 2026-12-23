@@ -7,23 +7,13 @@ import { useHousehold } from '@/components/household-provider';
 import { Input } from '@/components/ui/input';
 import { textOn } from '@/lib/categories';
 import { currencySymbol } from '@/lib/format';
+import type { SpendingFieldValues } from '@/lib/spending-input';
 import { cn } from '@/lib/utils';
 
-export type SpendingFieldValues = {
-  /** Raw text, parsed with parseAmount() on submit so the locale round-trips. */
-  amount: string;
-  category: string | null;
-  description: string;
-  /** 'yyyy-MM-dd'. */
-  date: string;
-};
-
 /**
- * The four inputs every spending is made of, shared by the add screen and the
- * edit sheet. Only the fields live here — each caller keeps its own chrome
- * (the add screen is a full page with a fixed action bar and rapid-entry reset;
- * the sheet is a scrollable overlay with Cancel/Save), which is the part that
- * genuinely differs between them.
+ * The four inputs every spending is made of, shared by the add page and the add
+ * and edit dialogs. Only the fields live here: each caller keeps its own buttons
+ * and decides what happens after saving, which is where they differ.
  */
 export function SpendingFields({
   value,
@@ -37,7 +27,7 @@ export function SpendingFields({
   value: SpendingFieldValues;
   onChange: (patch: Partial<SpendingFieldValues>) => void;
   today: string;
-  /** Shrinks the amount block for the sheet, where vertical space is scarce. */
+  /** Shrinks the amount block for the dialogs, where vertical space is scarce. */
   compact?: boolean;
   amountRef?: Ref<HTMLInputElement>;
   autoFocusAmount?: boolean;
@@ -94,10 +84,10 @@ export function SpendingFields({
         />
       </div>
 
-      {/* Category chips */}
-      <div>
+      {/* Category chips: as many in a row as the form has room for. */}
+      <div className="@container">
         <p className="mb-2 text-sm font-medium text-muted-foreground">Category</p>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2 @xs:grid-cols-4 @md:grid-cols-5 @2xl:grid-cols-6">
           {categories.map((c) => {
             const Icon = c.icon;
             const active = value.category === c.key;

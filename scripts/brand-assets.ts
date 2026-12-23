@@ -1,5 +1,5 @@
 /**
- * Draws the app icons and the iPhone splash screens from `lib/brand.ts`.
+ * Draws the app icons and the iPhone and iPad splash screens from `lib/brand.ts`.
  * The files it writes are committed: run it again only when the logo or the
  * list of screens in `lib/splash.ts` changes.
  *
@@ -11,7 +11,7 @@ import sharp from 'sharp';
 
 import { BRAND_COLORS, COINS, TILE, centred } from '../lib/brand';
 import { WORDMARK } from '../lib/brand-wordmark';
-import { SPLASH_SCREENS, splashFile } from '../lib/splash';
+import { SPLASH_SCREENS, splashFile, splashSize } from '../lib/splash';
 
 const root = path.join(import.meta.dirname, '..');
 
@@ -31,15 +31,21 @@ function tile({ scale, radius, style = '' }: { scale: number; radius: number; st
   );
 }
 
-/** The name near the top, and the family looking up from the bottom left. */
+/** How far the family reaches from the left edge of the screen, in its own units. */
+const FAMILY_WIDTH = Math.max(...COINS.map(({ x, r }) => x + r)) - 16;
+
+/** The family looks up from the bottom left, at the name above it or, on a wide screen, beside it. */
 function splash(width: number, height: number): string {
-  const name = (width * 0.64) / WORDMARK.width;
-  const coins = width / 80;
+  const wide = width > height;
+  const coins = wide ? height / 104 : Math.min(width / 80, height / 142);
+  const beside = wide ? FAMILY_WIDTH * coins : 0;
+  const nameWidth = (width - beside) * (wide ? 0.7 : 0.64);
+  const name = { x: beside + (width - beside - nameWidth) / 2, y: height * (wide ? 0.4 : 0.24), scale: nameWidth / WORDMARK.width };
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
     `<rect width="${width}" height="${height}" fill="${BRAND_COLORS.forest}"/>` +
-    `<path fill="#fff" transform="translate(${width * 0.18} ${height * 0.24}) scale(${name})" d="${WORDMARK.path}"/>` +
-    `<g transform="translate(${width * -0.2} ${height - coins * 99}) scale(${coins})">${family}</g></svg>`
+    `<path fill="#fff" transform="translate(${name.x} ${name.y}) scale(${name.scale})" d="${WORDMARK.path}"/>` +
+    `<g transform="translate(${coins * -16} ${height - coins * 99}) scale(${coins})">${family}</g></svg>`
   );
 }
 
@@ -68,7 +74,7 @@ async function main(): Promise<void> {
   await rm(path.join(root, 'public/splash'), { recursive: true, force: true });
   await mkdir(path.join(root, 'public/splash'), { recursive: true });
   for (const screen of SPLASH_SCREENS) {
-    const size = { width: screen.width * screen.ratio, height: screen.height * screen.ratio };
+    const size = splashSize(screen);
     await png(splash(size.width, size.height), size, `public${splashFile(screen)}`);
   }
 }

@@ -35,14 +35,14 @@ export function TargetsEditor({ initial }: { initial: Record<BucketKey, number> 
           <label htmlFor={`target-${b.key}`} className="flex-1 text-sm font-medium">
             {b.label}
           </label>
-          <div className="flex items-center gap-1 rounded-lg border px-3 py-1.5">
+          <div className="flex items-center gap-1 rounded-lg border px-3 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
             <input
               id={`target-${b.key}`}
               value={values[b.key]}
               onChange={(e) => setValues((v) => ({ ...v, [b.key]: e.target.value }))}
               inputMode="numeric"
               placeholder="0"
-              className="w-12 bg-transparent text-right font-medium tabular-nums outline-none"
+              className="w-12 bg-transparent py-2 text-right font-medium tabular-nums outline-none"
             />
             <span className="text-muted-foreground">%</span>
           </div>

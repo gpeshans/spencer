@@ -19,7 +19,7 @@ Each person belongs to a household: a row in `groups`. The migrations create one
 
 A spending has an amount, a category, a date, an optional note and the person who entered it. The database fills in the household and the person from the session, so a client can't choose them.
 
-Tap the pencil on any spending, in the month's list or inside a bucket, to edit it in a bottom sheet; the bin icon deletes it. Anyone in the household can edit or delete any spending (`0006_edit_spendings`), but the author never changes. When a spending moves to another category, a trigger moves it to that category's bucket too.
+Tap the pencil on any spending, in the month's list or inside a bucket, to edit it; the bin icon deletes it. Anyone in the household can edit or delete any spending (`0006_edit_spendings`), but the author never changes. When a spending moves to another category, a trigger moves it to that category's bucket too.
 
 ## Income
 
@@ -69,12 +69,19 @@ Reports answer a question in plain language with a report: a headline, short ins
   - Anthropic sees report questions, their query results, and your category, bucket and person names, and only when someone runs a report.
   - Braintrust, if you set it up, sees report metadata only: models, stages, tokens, cost and timing.
 
+## Phones, tablets and computers
+
+Below 600 px, Spencer has a header, one column and a bar at the bottom. From 600 px, which takes in tablets and phones held sideways, a narrow sidebar with icons replaces both. From 1024 px the sidebar is wide enough for names, and Month and Year use two columns. The widths are in `app/globals.css` (`--breakpoint-tablet`), and lists and charts follow the width of their own column rather than the screen's.
+
+A phone opens on Add, to record something quickly. Everything else opens on Month (`proxy.ts`, `lib/start-page.ts`).
+
 ## Project map
 
 ```
 app/
-  (app)/                 signed-in screens, with the header and the bottom bar
-    page.tsx             Add spending (home)
+  (app)/                 signed-in screens, with the header and bottom bar, or the sidebar
+    page.tsx             where phones start: Add spending
+    add/                 Add spending
     overview/            Month
     year/                Year
     income/              Monthly income
@@ -90,7 +97,7 @@ app/
 components/              the screens' parts; ui/ is shadcn/ui
 lib/                     Supabase clients, session, categories, formatting, server actions, reports
 packages/report-engine/  the report engine, published separately as querybrief
-proxy.ts                 session refresh and the sign-in redirect (Next.js 16 Proxy)
+proxy.ts                 session refresh, the sign-in redirect and the start page (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
 supabase/migrations/     schema, row-level security and triggers (0001 → 0013)
 supabase/reporting/      the semantic model the report planner reads
@@ -101,4 +108,4 @@ types/                   hand-written database types and view models
 docs/                    these guides, the report engine spec and the README images
 ```
 
-The app is a PWA: you can install it on a phone's home screen, but it has no offline mode.
+The app is a PWA: you can install it on a phone, a tablet or a computer, but it has no offline mode.

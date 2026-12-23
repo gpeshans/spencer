@@ -84,7 +84,7 @@ export function CategoryForm({
               aria-label={c}
               onClick={() => setColor(c)}
               className={cn(
-                'size-6 rounded-full transition active:scale-90',
+                'size-6 rounded-full transition active:scale-90 pointer-coarse:size-9',
                 color.toLowerCase() === c
                   ? 'ring-2 ring-foreground ring-offset-2 ring-offset-background'
                   : 'ring-1 ring-black/10',
@@ -93,7 +93,7 @@ export function CategoryForm({
             />
           ))}
           <label
-            className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-dashed text-muted-foreground"
+            className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full pointer-coarse:size-9 border border-dashed text-muted-foreground"
             aria-label="Custom color"
           >
             <input
@@ -127,7 +127,7 @@ export function CategoryForm({
                   aria-pressed={active}
                   onClick={() => setBucket(b.key)}
                   className={cn(
-                    'rounded-lg border px-2.5 py-2 text-xs font-medium transition active:scale-95',
+                    'min-h-10 rounded-lg border px-2.5 py-2 text-xs font-medium transition active:scale-95',
                     active
                       ? 'border-primary bg-primary/10 text-foreground'
                       : 'border-border text-muted-foreground hover:bg-muted',

@@ -110,10 +110,10 @@ npm run dev
 
 Open <http://localhost:3000> and sign in with an allow-listed Google account. Then:
 
-1. Set your household's name, currency, number format and time zone: open the profile menu (your avatar, top right), then _Households_.
-2. Set your monthly income: in the same menu, _Monthly income_. The budget goals measure spending against it.
-3. Add a spending from the home screen. It shows up under **Month** and **Year**.
-4. Optionally, adjust the categories and budget targets in _Categories & budget_ in the same menu.
+1. Set your household's name, currency, number format and time zone: open _Households_, in the sidebar or, on a phone, in the menu under your avatar (top right).
+2. Set your monthly income, under _Monthly income_ in the same place. The budget goals measure spending against it.
+3. Add a spending. It shows up under **Month** and **Year**.
+4. Optionally, adjust the categories and budget targets under _Categories & budget_.
 
 ## 6. Deploy to Vercel
 
@@ -187,7 +187,7 @@ The design is in [the report engine spec](report-engine-spec.md).
    postgres://reports_login.<project-ref>:<the password>@<pooler-host>.pooler.supabase.com:6543/postgres?sslmode=require
    ```
 
-3. **Try it.** Restart `npm run dev`, or redeploy. Then open _Reports_ from the profile menu and ask a question. If something is missing, Spencer says "Reports aren't set up" and names what's missing.
+3. **Try it.** Restart `npm run dev`, or redeploy. Then open _Reports_ and ask a question. If something is missing, Spencer says "Reports aren't set up" and names what's missing.
 
 On Vercel, keep **Fluid compute** turned on. It's the default for new projects, and a report request can run for up to five minutes.
 
@@ -199,14 +199,14 @@ Set `BRAINTRUST_API_KEY` to send a trace of each report to the `spencer-reports`
 
 ### Adding someone
 
-1. As the household's owner, open the profile menu, then _Members & household_, and create an invite link. Send it to them. They sign in with any Google account and choose to join. A link works once, for 7 days, also while sign-up is closed.
+1. As the household's owner, open _Members & household_ and create an invite link. Send it to them. They sign in with any Google account and choose to join. A link works once, for 7 days, also while sign-up is closed.
 2. While your Google app is in _Testing_, also add them as a test user.
 
 An admin can also add a Google address to any household, in _Households_. That person joins the first time they sign in.
 
 Everyone is in one household at a time. To move to another, they leave the first one, and what they recorded stays there.
 
-No _Households_ in the menu? You aren't an admin yet. Set `is_admin` as in [step 3](#3-choose-who-can-sign-in).
+No _Households_ in the sidebar or the menu? You aren't an admin yet. Set `is_admin` as in [step 3](#3-choose-who-can-sign-in).
 
 ### Adding another family
 
@@ -223,7 +223,7 @@ Before you open it, publish the Google app, because in _Testing_ only its test u
 
 ### The household's owner
 
-Each household has one owner, who can invite and remove people and change its name, currency, number format and time zone, under _Members & household_ in the profile menu. They can also make someone else the owner. It's whoever set the household up. In one that an admin made, it's the first person to join. If the owner is removed, an admin in the household takes over, or else whoever joined first.
+Each household has one owner, who can invite and remove people and change its name, currency, number format and time zone, under _Members & household_. They can also make someone else the owner. It's whoever set the household up. In one that an admin made, it's the first person to join. If the owner is removed, an admin in the household takes over, or else whoever joined first.
 
 ### Removing someone
 
