@@ -17,12 +17,14 @@ export function AppHeader({
   members,
   isOwner,
   isAdmin,
+  hasTerms,
 }: {
   me: GroupMember;
   groupName: string;
   members: GroupMember[];
   isOwner: boolean;
   isAdmin: boolean;
+  hasTerms: boolean;
 }) {
   return (
     <header className="sticky top-0 z-40 bg-sidebar pt-[env(safe-area-inset-top)] tablet:hidden">
@@ -35,7 +37,7 @@ export function AppHeader({
           <Logo className="size-7" />
           <Wordmark className="text-white" />
         </Link>
-        <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} />
+        <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} hasTerms={hasTerms} />
       </div>
     </header>
   );

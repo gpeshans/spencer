@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => route.pathname, useRouter
 const me = { id: 'u1', display_name: 'Ada', email: 'ada@example.test', avatar_url: null, color: null };
 const sidebar = (role: { isOwner?: boolean; isAdmin?: boolean } = {}) =>
   renderToStaticMarkup(
-    <Sidebar me={me as never} groupName="Home" members={[me as never]} isOwner={role.isOwner ?? false} isAdmin={role.isAdmin ?? false} />,
+    <Sidebar me={me as never} groupName="Home" members={[me as never]} hasTerms isOwner={role.isOwner ?? false} isAdmin={role.isAdmin ?? false} />,
   );
 
 /** Every link as [address, whether it is marked as the page that's open]. */
@@ -80,7 +80,7 @@ describe('the period switcher', () => {
 
 describe('the guide', () => {
   const phone =
-    renderToStaticMarkup(<AppHeader me={me as never} groupName="Home" members={[me as never]} isOwner={false} isAdmin={false} />) +
+    renderToStaticMarkup(<AppHeader me={me as never} groupName="Home" members={[me as never]} hasTerms isOwner={false} isAdmin={false} />) +
     renderToStaticMarkup(<BottomNav />);
 
   it.each([

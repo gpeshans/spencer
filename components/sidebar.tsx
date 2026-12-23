@@ -31,12 +31,14 @@ export function Sidebar({
   members,
   isOwner,
   isAdmin,
+  hasTerms,
 }: {
   me: GroupMember;
   groupName: string;
   members: GroupMember[];
   isOwner: boolean;
   isAdmin: boolean;
+  hasTerms: boolean;
 }) {
   return (
     <header
@@ -80,7 +82,7 @@ export function Sidebar({
       </nav>
 
       <div className="mt-auto px-2">
-        <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} inSidebar />
+        <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} hasTerms={hasTerms} inSidebar />
       </div>
     </header>
   );

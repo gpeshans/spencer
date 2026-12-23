@@ -8,6 +8,7 @@ import { HouseholdProvider } from '@/components/household-provider';
 import { Sidebar } from '@/components/sidebar';
 import { getCategories } from '@/lib/categories-data';
 import { GUIDE_SEEN } from '@/lib/guide';
+import { getOperator } from '@/lib/operator';
 import { getGroupContext } from '@/lib/session';
 
 // The real auth + allow-list boundary: every page under (app) renders
@@ -30,6 +31,7 @@ export default async function AppLayout({
     members: ctx.members,
     isOwner: ctx.isOwner,
     isAdmin: ctx.isAdmin,
+    hasTerms: getOperator() !== null,
   };
 
   return (
