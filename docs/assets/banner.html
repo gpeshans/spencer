@@ -36,31 +36,28 @@
 </script>
 <style>
   :root {
-    --bg: #ffffff;
-    --fg: #0a0a0a;
-    --muted-fg: #6f6f6f;
-    --muted: #f0f1f0;
-    --brand: #07382b;
     --forest: #07382b;
     --pale: #cdeede;
     --mint: #7cf2c0;
-    --card: #ffffff;
-    --card-border: #ececec;
-    --screen: #fafafa;
     --frame: #111113;
-    --tick: rgba(10, 10, 10, 0.7);
+    /* The phone's screen has the app's own colours (app/globals.css). */
+    --screen: #ffffff;
+    --fg: #0b251d;
+    --muted-fg: #536960;
+    --muted: #edf7f2;
+    --card: #ffffff;
+    --card-border: #d8e6df;
+    --tick: rgba(11, 37, 29, 0.7);
   }
   .dark {
-    --bg: #0a0a0a;
-    --fg: #fafafa;
-    --muted-fg: #a1a1a1;
-    --muted: #262626;
-    --brand: #7cf2c0;
-    --card: #171717;
-    --card-border: #232323;
-    --screen: #0a0a0a;
     --frame: #2c2c30;
-    --tick: rgba(250, 250, 250, 0.7);
+    --screen: #081913;
+    --fg: #eff7f3;
+    --muted-fg: #9fb6ac;
+    --muted: #173229;
+    --card: #0e241d;
+    --card-border: rgba(206, 240, 224, 0.13);
+    --tick: rgba(239, 247, 243, 0.7);
   }
 
   * { box-sizing: border-box; }
@@ -149,18 +146,19 @@
     font-size: 12px;
     padding: 0 16px;
   }
+  .head { margin: 0 -16px; padding: 0 16px; background: var(--forest); color: #fff; }
   .status { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 4px 10px 0; font-size: 13px; font-weight: 600; }
   .status .island { position: absolute; left: 50%; top: 11px; width: 86px; height: 24px; margin-left: -43px; border-radius: 12px; background: #000; }
   .status .bars { display: flex; gap: 2px; align-items: flex-end; }
-  .status .bars i { width: 3px; background: var(--fg); border-radius: 1px; }
-  .status .battery { width: 22px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--muted-fg); padding: 2px; margin-left: 5px; }
-  .status .battery i { display: block; width: 70%; height: 100%; border-radius: 1px; background: var(--fg); }
+  .status .bars i { width: 3px; background: currentColor; border-radius: 1px; }
+  .status .battery { width: 22px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); padding: 2px; margin-left: 5px; }
+  .status .battery i { display: block; width: 70%; height: 100%; border-radius: 1px; background: currentColor; }
 
   .apphead { display: flex; justify-content: space-between; align-items: center; height: 40px; }
-  .apphead .wm { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.035em; color: var(--brand); display: flex; align-items: center; gap: 7px; }
+  .apphead .wm { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.035em; display: flex; align-items: center; gap: 7px; }
   .avatar { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; }
 
-  .monthnav { display: flex; justify-content: space-between; align-items: center; height: 36px; font-size: 14px; font-weight: 600; }
+  .monthnav { display: flex; justify-content: space-between; align-items: center; height: 38px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
   .monthnav svg { color: var(--muted-fg); font-size: 17px; }
 
   .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 12px 13px; margin-top: 9px; }
@@ -213,18 +211,20 @@
 
   <div class="phone">
     <div class="screen">
-      <div class="status">
-        <span>9:41</span>
-        <div class="island"></div>
-        <span style="display:flex;align-items:center">
-          <span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
-          <span class="battery"><i></i></span>
-        </span>
-      </div>
+      <div class="head">
+        <div class="status">
+          <span>9:41</span>
+          <div class="island"></div>
+          <span style="display:flex;align-items:center">
+            <span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
+            <span class="battery"><i></i></span>
+          </span>
+        </div>
 
-      <div class="apphead">
-        <span class="wm"><svg width="24" height="24" viewBox="0 0 100 100" fill="#07382b"><rect width="100" height="100" rx="23"/><g transform="translate(7.43 5.28) scale(0.86)"><circle cx="35" cy="42" r="29" fill="#ffb81f"/><circle cx="30.4" cy="36" r="3.6"/><circle cx="45.6" cy="36" r="3.6"/><circle cx="71" cy="55" r="22" fill="#7cf2c0"/><circle cx="67.7" cy="49" r="3"/><circle cx="80.3" cy="49" r="3"/><circle cx="48" cy="76" r="15" fill="#ff6b4a"/><circle cx="44.5" cy="74" r="2.4"/><circle cx="54.5" cy="74" r="2.4"/></g></svg>Spencer</span>
-        <span class="avatar" style="background:#ae3ec9">A</span>
+        <div class="apphead">
+          <span class="wm"><svg width="24" height="24" viewBox="0 0 100 100" fill="#07382b"><rect width="100" height="100" rx="23"/><g transform="translate(7.43 5.28) scale(0.86)"><circle cx="35" cy="42" r="29" fill="#ffb81f"/><circle cx="30.4" cy="36" r="3.6"/><circle cx="45.6" cy="36" r="3.6"/><circle cx="71" cy="55" r="22" fill="#7cf2c0"/><circle cx="67.7" cy="49" r="3"/><circle cx="80.3" cy="49" r="3"/><circle cx="48" cy="76" r="15" fill="#ff6b4a"/><circle cx="44.5" cy="74" r="2.4"/><circle cx="54.5" cy="74" r="2.4"/></g></svg>Spencer</span>
+          <span class="avatar" style="background:rgba(255,255,255,0.12)">A</span>
+        </div>
       </div>
 
       <div class="monthnav">
@@ -268,16 +268,16 @@
           <div class="bar"><div class="fill" style="width:78%;background:#1971c2"></div><div class="tick" style="left:80%"></div></div>
         </div>
         <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#f08c00"></i>Wants</span><em>5% · goal 10%</em></div>
-          <div class="bar"><div class="fill" style="width:40%;background:#f08c00"></div><div class="tick" style="left:80%"></div></div>
+          <div class="row"><span><i class="dot" style="background:#e09a00"></i>Wants</span><em>5% · goal 10%</em></div>
+          <div class="bar"><div class="fill" style="width:40%;background:#e09a00"></div><div class="tick" style="left:80%"></div></div>
         </div>
         <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#2f9e44"></i>Savings &amp; Investments</span><em>21% · goal 30%</em></div>
-          <div class="bar"><div class="fill" style="width:56%;background:#2f9e44"></div><div class="tick" style="left:80%"></div></div>
+          <div class="row"><span><i class="dot" style="background:#12a177"></i>Savings &amp; Investments</span><em>21% · goal 30%</em></div>
+          <div class="bar"><div class="fill" style="width:56%;background:#12a177"></div><div class="tick" style="left:80%"></div></div>
         </div>
         <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#7048e8"></i>Emergency</span><em>10% · goal 20%</em></div>
-          <div class="bar"><div class="fill" style="width:40%;background:#7048e8"></div><div class="tick" style="left:80%"></div></div>
+          <div class="row"><span><i class="dot" style="background:#e24a2b"></i>Emergency</span><em>10% · goal 20%</em></div>
+          <div class="bar"><div class="fill" style="width:40%;background:#e24a2b"></div><div class="tick" style="left:80%"></div></div>
         </div>
       </div>
 
@@ -292,7 +292,7 @@
         <div class="item">
           <span class="ic" style="background:#e8590c"><svg class="i" viewBox="0 0 24 24"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/></svg></span>
           <div class="what"><div>Pizza night</div><div class="label">Dining</div></div>
-          <span class="avatar" style="background:#e8590c;width:20px;height:20px;font-size:9px">S</span>
+          <span class="avatar" style="background:#1098ad;width:20px;height:20px;font-size:9px">S</span>
           <span class="amt">€32.50</span>
         </div>
         <div class="item">
