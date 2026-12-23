@@ -1,7 +1,7 @@
 {
   "name": "Spencer",
   "short_name": "Spencer",
-  "description": "A simple spending tracker for your family.",
+  "description": "One budget for the whole family. Add what you spend in seconds, see what’s left, and ask for reports with charts.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

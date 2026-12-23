@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 600 540">
+  <!-- The coin family at home. The bottom edge is the ground it stands on. -->
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .eyes { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite }
+      .late { animation-delay: 1.3s }
+      .later { animation-delay: 2.7s }
+      .latest { animation-delay: 3.9s }
+      @keyframes blink { 0%, 95%, 100% { transform: none } 97.5% { transform: scaleY(.1) } }
+    }
+  </style>
+  <!-- Night sky -->
+  <circle cx="62" cy="96" r="2.5" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="128" cy="52" r="3.5" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="196" cy="112" r="2.2" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="40" cy="214" r="2.5" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="88" cy="300" r="2" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="540" cy="180" r="2.5" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="470" cy="150" r="2" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="566" cy="272" r="3" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="24" cy="372" r="2" fill="#7CF2C0" opacity=".55"/>
+  <circle cx="578" cy="392" r="2" fill="#7CF2C0" opacity=".55"/>
+  <path d="M508 60a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#F1FBF6"/>
+  <!-- Trees -->
+  <g transform="translate(9 0)">
+    <circle cx="38" cy="470" r="40" fill="#14664F"/>
+    <circle cx="74" cy="498" r="28" fill="#14664F"/>
+    <path d="M42.5 560v-90a3.5 3.5 0 0 1 7 0v90z" fill="#052B21"/>
+    <path d="M46 508l16-14" fill="none" stroke="#052B21" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Attic -->
+  <rect x="396" y="96" width="34" height="90" fill="#F1FBF6" rx="3"/>
+  <rect x="390" y="88" width="46" height="14" fill="#FF6B4A" rx="4"/>
+  <path d="M92 236L300 90L508 236z" fill="#0C4B3A"/>
+  <g>
+    <circle cx="300" cy="150" r="19" fill="#F1FBF6"/>
+    <circle cx="300" cy="150" r="14" fill="#FFD98A"/>
+    <path d="M300 136v28M286 150h28" fill="none" stroke="#F1FBF6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g>
+      <rect x="212" y="186" width="62" height="44" fill="#FFB81F" rx="7"/>
+      <path d="M232 186v-7a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v7" fill="none" stroke="#FFB81F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="224" y="186" width="6" height="44" fill="#FF6B4A"/>
+      <rect x="256" y="186" width="6" height="44" fill="#FF6B4A"/>
+    </g>
+    <g transform="translate(0 -5) rotate(14 356 230)">
+      <path d="M322 206a34 34 0 0 1 68 0c-6-6-12-6-17 0c-5-6-12-6-17 0c-5-6-12-6-17 0c-5-6-11-6-17 0z" fill="#7CF2C0"/>
+      <path d="M356 172v-5M356 204v22a6 6 0 0 0 12 0" fill="none" stroke="#F1FBF6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <!-- Cat -->
+  <g>
+    <path d="M403 88c-5-13 0-22 9-29l14 2c4 9 4 19 2 27z" fill="#F1FBF6"/>
+    <circle cx="419.5" cy="54" r="9" fill="#F1FBF6"/>
+    <path d="M411 52l0-13 8 6zM420 45l8-6 0 13z" fill="#F1FBF6"/>
+    <path d="M405 84c-9 1-14 7-12 15" fill="none" stroke="#F1FBF6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="eyes">
+      <circle cx="417.5" cy="53.5" r="1.3" fill="#07382B"/>
+      <circle cx="424" cy="53.5" r="1.3" fill="#07382B"/>
+    </g>
+  </g>
+  <!-- Roof and walls -->
+  <path d="M78 236L300 80L522 236" fill="none" stroke="#FF6B4A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="100" y="230" width="400" height="330" fill="#F1FBF6" rx="4"/>
+  <!-- Bathroom -->
+  <g>
+    <rect x="110" y="240" width="140" height="150" fill="#D5F8E8"/>
+    <path d="M110 290h140M110 316h140M110 342h140M110 368h140M145 290v100M180 290v100M215 290v100" fill="none" stroke="#BDF0DA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M124 338v-68a11 11 0 0 1 22 0" fill="none" stroke="#14664F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M135 276l5-9h12l5 9z" fill="#14664F"/>
+    <g stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+      <path d="M139 283v6M139 296v6"/>
+      <path d="M146 283v6M146 296v6"/>
+      <path d="M153 283v6M153 296v6"/>
+    </g>
+    <g fill="#FFFFFF">
+      <circle cx="222" cy="262" r="7" fill="#FFFFFF"/>
+      <circle cx="206" cy="280" r="4" fill="#FFFFFF"/>
+      <circle cx="232" cy="286" r="5" fill="#FFFFFF"/>
+    </g>
+    <g>
+      <circle cx="184" cy="322" r="22" fill="#FF6B4A"/>
+      <g class="eyes late" fill="#07382B">
+        <circle cx="180.9" cy="318.5" r="2.8"/>
+        <circle cx="192.4" cy="318.5" r="2.8"/>
+      </g>
+    </g>
+    <circle cx="148" cy="340" r="11" fill="#FFFFFF"/>
+    <circle cx="164" cy="343" r="10" fill="#FFFFFF"/>
+    <circle cx="182" cy="344" r="12" fill="#FFFFFF"/>
+    <circle cx="201" cy="342" r="11" fill="#FFFFFF"/>
+    <circle cx="217" cy="340" r="10" fill="#FFFFFF"/>
+    <path d="M126 342h108v8c0 20-12 32-30 32h-48c-18 0-30-12-30-32z" fill="#FFFFFF"/>
+    <rect x="120" y="338" width="120" height="9" fill="#FFB81F" rx="4.5"/>
+    <path d="M148 382l-4 8M212 382l4 8" fill="none" stroke="#FFB81F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Bedroom -->
+  <g>
+    <rect x="260" y="240" width="230" height="150" fill="#FFD98A"/>
+    <path d="M275 249.7L297 254.1L286 271z" fill="#FF6B4A"/>
+    <path d="M311 256.4L333 259L322 276.8z" fill="#7CF2C0"/>
+    <path d="M347 260.1L369 261L358 279.7z" fill="#F1FBF6"/>
+    <path d="M383 260.9L405 260L394 279.6z" fill="#FF6B4A"/>
+    <path d="M419 258.8L441 256.1L430 276.6z" fill="#7CF2C0"/>
+    <path d="M455 253.7L477 249.2L466 270.6z" fill="#F1FBF6"/>
+    <path d="M260 246Q375 276 490 246" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="284" y="292" width="54" height="54" fill="#F1FBF6" rx="5"/>
+    <rect x="290" y="298" width="42" height="42" fill="#07382B" rx="2"/>
+    <path d="M314 306a12 12 0 1 0 11 17a10 10 0 1 1-11-17z" fill="#F1FBF6"/>
+    <circle cx="299" cy="309" r="1.8" fill="#7CF2C0"/>
+    <circle cx="303" cy="331" r="1.5" fill="#7CF2C0"/>
+    <rect x="352" y="374" width="15" height="16" fill="#FF6B4A" rx="3"/>
+    <g>
+      <rect x="380" y="322" width="9" height="68" fill="#14664F" rx="4"/>
+      <rect x="474" y="344" width="9" height="46" fill="#14664F" rx="4"/>
+      <rect x="384" y="362" width="94" height="14" fill="#14664F"/>
+      <rect x="389" y="346" width="85" height="18" fill="#F1FBF6" rx="6"/>
+      <rect x="392" y="336" width="28" height="15" fill="#FFFFFF" rx="7"/>
+      <path d="M416 344h52a8 8 0 0 1 8 8v18h-60z" fill="#FF6B4A"/>
+      <path d="M416 352h60M416 361h60" fill="none" stroke="#FF8D73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g>
+      <rect x="270" y="374" width="15" height="16" fill="#7CF2C0" rx="3"/>
+      <rect x="287" y="374" width="15" height="16" fill="#FFB81F" rx="3"/>
+      <rect x="287" y="357" width="15" height="16" fill="#FF6B4A" rx="3"/>
+      <rect x="304" y="374" width="15" height="16" fill="#14664F" rx="3"/>
+    </g>
+  </g>
+  <!-- Kitchen -->
+  <g>
+    <rect x="110" y="400" width="190" height="150" fill="#FFB8A6"/>
+    <path d="M244 400v16" fill="none" stroke="#07382B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M224 434a20 20 0 0 1 40 0z" fill="#FFB81F"/>
+    <rect x="122" y="434" width="72" height="6" fill="#F1FBF6" rx="3"/>
+    <rect x="129" y="415" width="14" height="19" fill="#FFB81F" rx="4"/>
+    <rect x="148" y="421" width="12" height="13" fill="#7CF2C0" rx="4"/>
+    <rect x="166" y="413" width="14" height="21" fill="#FF6B4A" rx="4"/>
+    <rect x="129" y="412" width="14" height="5" fill="#F1FBF6" rx="2"/>
+    <rect x="166" y="410" width="14" height="5" fill="#F1FBF6" rx="2"/>
+    <g>
+      <path d="M124 482l-5-19" fill="none" stroke="#14664F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M130 480l1-23" fill="none" stroke="#14664F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M141 480l9-24" fill="none" stroke="#FFB81F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M144.5 466l6 2M141.5 474l6 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M116 474l5-4 5 4 5-4 5 4 5-4 5 4 5-4v33h-35z" fill="#F1FBF6"/>
+      <path d="M129 490a4 4 0 0 1 4.5-3a4 4 0 0 1 4.5 3c0 4-4.5 7-4.5 7s-4.5-3-4.5-7z" fill="#FF6B4A"/>
+    </g>
+    <g>
+      <circle cx="182" cy="484" r="25" fill="#7CF2C0"/>
+      <g class="eyes later" fill="#07382B">
+        <circle cx="180.5" cy="482.8" r="3.1"/>
+        <circle cx="193.5" cy="482.8" r="3.1"/>
+      </g>
+    </g>
+    <rect x="110" y="508" width="190" height="42" fill="#14664F"/>
+    <rect x="110" y="503" width="190" height="8" fill="#F1FBF6"/>
+    <path d="M157 516v34M204 516v34M252 516v34" fill="none" stroke="#07382B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M146 526v8M193 526v8M241 526v8M263 526v8" fill="none" stroke="#FFB81F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g>
+      <path d="M222 478h44v18a7 7 0 0 1-7 7h-30a7 7 0 0 1-7-7z" fill="#07382B"/>
+      <rect x="217" y="474" width="54" height="7" fill="#14664F" rx="3.5"/>
+      <path d="M266 488h14" fill="none" stroke="#07382B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M236 466c-5-6 5-9 0-16M252 466c-5-6 5-9 0-16" fill="none" stroke="#F1FBF6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    </g>
+  </g>
+  <!-- Living room -->
+  <g>
+    <rect x="310" y="400" width="180" height="150" fill="#7CF2C0"/>
+    <rect x="420" y="416" width="54" height="54" fill="#F1FBF6" rx="5"/>
+    <g transform="translate(447 443) rotate(-90)">
+      <path d="M16 0A16 16 0 0 1 -4.9 15.2" fill="none" stroke="#FF6B4A" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>
+      <path d="M-8.9 13.3A16 16 0 0 1 -8.9 -13.3" fill="none" stroke="#FFB81F" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>
+      <path d="M-4.9 -15.2A16 16 0 0 1 15.4 -4.3" fill="none" stroke="#14664F" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>
+    </g>
+    <path d="M330 550v-92" fill="none" stroke="#07382B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M314 460l7-26h18l7 26z" fill="#FFD98A"/>
+    <g>
+      <rect x="346" y="480" width="78" height="58" fill="#FF6B4A" rx="16"/>
+      <g>
+        <circle cx="385" cy="494" r="30" fill="#FFB81F"/>
+        <g class="eyes latest" fill="#07382B">
+          <circle cx="384.4" cy="497" r="3.8"/>
+          <circle cx="400" cy="497" r="3.8"/>
+        </g>
+      </g>
+      <rect x="340" y="506" width="18" height="38" fill="#FF6B4A" rx="8"/>
+      <rect x="412" y="506" width="18" height="38" fill="#FF6B4A" rx="8"/>
+      <rect x="352" y="520" width="66" height="22" fill="#FF8D73" rx="7"/>
+      <path d="M350 542v8M420 542v8" fill="none" stroke="#07382B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g>
+      <rect x="440" y="520" width="42" height="6" fill="#07382B" rx="3"/>
+      <path d="M449 526v24M473 526v24" fill="none" stroke="#07382B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="452" y="492" width="18" height="29" fill="#07382B" rx="4"/>
+      <rect x="454.5" y="495" width="13" height="23" fill="#F1FBF6" rx="2"/>
+      <path d="M458 514v-5M461 514v-9M464 514v-13" fill="none" stroke="#FF6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <!-- Car -->
+  <g transform="translate(-6 -3)">
+    <path d="M516 534c2-14 8-22 20-22h20c10 0 16 6 22 16l12 4c6 2 8 6 8 12v8h-86v-8c0-4 1-8 4-10z" fill="#FFB81F"/>
+    <path d="M528 530c1-7 5-11 11-11h5v11zM550 519h6c5 0 9 4 13 11h-19z" fill="#07382B"/>
+    <circle cx="534" cy="554" r="9" fill="#052B21"/>
+    <circle cx="534" cy="554" r="3.5" fill="#F1FBF6"/>
+    <circle cx="578" cy="554" r="9" fill="#052B21"/>
+    <circle cx="578" cy="554" r="3.5" fill="#F1FBF6"/>
+  </g>
+</svg>

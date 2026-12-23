@@ -92,6 +92,8 @@ Below 600 px, Spencer has a header, one column and a bar at the bottom. From 600
 
 A phone opens on Add, to record something quickly. Everything else opens on Month (`proxy.ts`, `lib/start-page.ts`).
 
+The login and invite pages share one scene (`components/scene.tsx`): the family's house at night, with the text beside it or, on a phone, below it. The house is a single drawing, `components/house.svg`. Link previews show it too, as a picture made by `npm run brand:assets`, which also draws the icons and splash screens. Run it again after changing the drawing or the logo (`lib/brand.ts`).
+
 ## Project map
 
 ```

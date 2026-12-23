@@ -30,8 +30,11 @@ function GoogleIcon() {
   );
 }
 
-/** `next` is an invite page to come back to. */
-export function GoogleSignInButton({ next }: { next?: string }) {
+/**
+ * `next` is an invite page to come back to. `isChoosingAccount` has Google ask
+ * which account to use: with only one signed in, it would take that one again.
+ */
+export function GoogleSignInButton({ next, isChoosingAccount = false }: { next?: string; isChoosingAccount?: boolean }) {
   const [loading, setLoading] = useState(false);
 
   async function signIn() {
@@ -40,7 +43,10 @@ export function GoogleSignInButton({ next }: { next?: string }) {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: isChoosingAccount ? { prompt: 'select_account' } : undefined,
+      },
     });
     if (error) {
       setLoading(false);
@@ -54,8 +60,7 @@ export function GoogleSignInButton({ next }: { next?: string }) {
       onClick={signIn}
       disabled={loading}
       size="lg"
-      variant="outline"
-      className="h-14 w-full gap-3 text-base"
+      className="h-14 w-full gap-3 bg-white text-base text-[#1F1F1F] hover:bg-white/90"
     >
       <GoogleIcon />
       {loading ? 'Redirecting…' : 'Continue with Google'}

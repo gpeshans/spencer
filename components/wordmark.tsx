@@ -2,25 +2,18 @@ import { cn } from '@/lib/utils';
 
 /**
  * The name "Spencer" in the display face (Bricolage Grotesque) and the brand
- * colour. The coin family beside it is `Logo`. Shared by the app top bar and the login
- * hero so the mark stays identical everywhere. Size comes from `className`
- * (defaults to `text-xl`).
+ * colour, the same everywhere. The coin family beside it is `Logo`. Size comes
+ * from `className` (defaults to `text-xl`).
  */
-export function Wordmark({
-  as: Tag = 'span',
-  className,
-}: {
-  as?: 'span' | 'h1';
-  className?: string;
-}) {
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <Tag
+    <span
       className={cn(
-        'font-[family-name:var(--font-brand)] text-xl font-bold tracking-[-0.035em] text-brand',
+        'font-display text-xl font-bold tracking-[-0.035em] text-brand',
         className,
       )}
     >
       Spencer
-    </Tag>
+    </span>
   );
 }
