@@ -18,7 +18,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Next internals, static assets, the manifest and icons.
-    '/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon|apple-icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    // Everything except Next internals, the manifest, the icons and the pictures.
+    // They are named one by one: an address that only looks like a picture, such
+    // as /invite/x.png, is a page, and needs the security headers.
+    '/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon|apple-icon|opengraph-image|splash/).*)',
   ],
 };

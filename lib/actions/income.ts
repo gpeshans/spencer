@@ -2,12 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { failed, type Result } from '@/lib/actions/result';
 import { amountToStore } from '@/lib/amount-input';
 import { getCategories } from '@/lib/categories-data';
 import { currentMonthStartISO } from '@/lib/format';
 import { getGroupContext } from '@/lib/session';
-
-type Result = { error: string | null };
 
 export async function saveIncome(
   items: { category: string; amount: number }[],
@@ -35,7 +34,7 @@ export async function saveIncome(
   const { error } = await ctx.supabase
     .from('income')
     .upsert(rows, { onConflict: 'group_id,category,effective_from' });
-  if (error) return { error: error.message };
+  if (error) return failed(error);
 
   revalidatePath('/income');
   revalidatePath('/overview');
