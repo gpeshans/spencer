@@ -18,6 +18,8 @@ Each person belongs to a household: a row in `groups`. The migrations create one
 
 Whoever starts a household sets it up first (`app/welcome/`): its name and settings, what comes in each month and the monthly budget, and then a link to invite the others. So does the first person to join a household that an admin has made. Income and budget can be skipped, and everything can be changed later.
 
+The first time someone is in the app, a guide lights up the parts of the navigation one after another (`components/guide.tsx`, with its steps in `lib/guide.ts`). That they have seen it is kept with their account, in Supabase Auth's user metadata, so it doesn't come back on their next device.
+
 ## Spendings
 
 A spending has an amount, a category, a date, an optional note and the person who entered it. The database fills in the household and the person from the session, so a client can't choose them.

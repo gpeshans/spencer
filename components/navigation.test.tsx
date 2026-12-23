@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PHONE_STEPS, SIDEBAR_STEPS } from '@/lib/guide';
+
+import { AppHeader } from './app-header';
 import { BottomNav } from './bottom-nav';
 import { PeriodSwitcher } from './period-switcher';
 import { Sidebar } from './sidebar';
@@ -72,5 +75,23 @@ describe('the period switcher', () => {
     const html = renderToStaticMarkup(<PeriodSwitcher title="2026" unit="year" previous="/year?y=2025" next={null} />);
     expect(links(html).map(([href]) => href)).toEqual(['/year?y=2025']);
     expect(html).not.toContain('Next year');
+  });
+});
+
+describe('the guide', () => {
+  const phone =
+    renderToStaticMarkup(<AppHeader me={me as never} groupName="Home" members={[me as never]} isOwner={false} isAdmin={false} />) +
+    renderToStaticMarkup(<BottomNav />);
+
+  it.each([
+    ['on a phone', PHONE_STEPS, phone],
+    ['beside the sidebar', SIDEBAR_STEPS, sidebar()],
+  ])('has something to light up for every step %s', (_, steps, html) => {
+    for (const { target } of steps) expect(html).toContain(`data-guide="${target}"`);
+  });
+
+  it('leaves nothing in the sidebar out', () => {
+    const targets = [...sidebar({ isAdmin: true }).matchAll(/data-guide="([^"]*)"/g)].map(([, target]) => target);
+    expect(new Set(targets)).toEqual(new Set(SIDEBAR_STEPS.map(({ target }) => target)));
   });
 });

@@ -62,6 +62,7 @@ export function Sidebar({
           trigger={
             <button
               type="button"
+              data-guide="add"
               className={cn(ITEM, 'w-full bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 lg:justify-center lg:gap-2')}
             >
               <Plus className="size-5" />
@@ -90,12 +91,13 @@ function NavList({ pages }: { pages: NavPage[] }) {
   return (
     <ul className="flex flex-col gap-1">
       {pages.map((page) => {
-        const { href, label, short, icon: Icon } = page;
+        const { href, label, short, icon: Icon, guide } = page;
         const current = isCurrentPage(page, pathname);
         return (
           <li key={href}>
             <Link
               href={href}
+              data-guide={guide}
               aria-current={current ? 'page' : undefined}
               className={cn(ITEM, 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground', current && 'bg-sidebar-accent text-sidebar-accent-foreground')}
             >

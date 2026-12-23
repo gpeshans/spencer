@@ -3,9 +3,11 @@ import { redirect } from 'next/navigation';
 import { AppHeader } from '@/components/app-header';
 import { BottomNav } from '@/components/bottom-nav';
 import { CategoriesProvider } from '@/components/categories-provider';
+import { GuideProvider } from '@/components/guide';
 import { HouseholdProvider } from '@/components/household-provider';
 import { Sidebar } from '@/components/sidebar';
 import { getCategories } from '@/lib/categories-data';
+import { GUIDE_SEEN } from '@/lib/guide';
 import { getGroupContext } from '@/lib/session';
 
 // The real auth + allow-list boundary: every page under (app) renders
@@ -39,21 +41,23 @@ export default async function AppLayout({
         >
           Skip to content
         </a>
-        {/* One of two: the header and bottom bar on a phone, the sidebar on anything wider. */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col tablet:max-w-none tablet:flex-row">
-          <AppHeader {...profile} />
-          <Sidebar {...profile} />
-          <div className="min-w-0 flex-1 tablet:pr-[env(safe-area-inset-right)]">
-            <main
-              id="content"
-              tabIndex={-1}
-              className="mx-auto w-full max-w-6xl pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none tablet:px-2 tablet:pt-2 tablet:pb-8 lg:px-6 lg:pt-4"
-            >
-              {children}
-            </main>
+        <GuideProvider isNew={!ctx.user.user_metadata[GUIDE_SEEN]}>
+          {/* One of two: the header and bottom bar on a phone, the sidebar on anything wider. */}
+          <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col tablet:max-w-none tablet:flex-row">
+            <AppHeader {...profile} />
+            <Sidebar {...profile} />
+            <div className="min-w-0 flex-1 tablet:pr-[env(safe-area-inset-right)]">
+              <main
+                id="content"
+                tabIndex={-1}
+                className="mx-auto w-full max-w-6xl pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none tablet:px-2 tablet:pt-2 tablet:pb-8 lg:px-6 lg:pt-4"
+              >
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
-        <BottomNav />
+          <BottomNav />
+        </GuideProvider>
       </CategoriesProvider>
     </HouseholdProvider>
   );
