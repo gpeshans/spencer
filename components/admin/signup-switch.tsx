@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { setSignupOpen } from '@/lib/actions/households';
+import { send } from '@/lib/send';
 
 /** Opens Spencer to everyone, or keeps it to the people the admin adds. */
 export function SignupSwitch({ open }: { open: boolean }) {
@@ -12,7 +13,7 @@ export function SignupSwitch({ open }: { open: boolean }) {
 
   function change() {
     start(async () => {
-      const res = await setSignupOpen(!open);
+      const res = await send(setSignupOpen(!open));
       if (res.error) toast.error(res.error);
       else toast.success(open ? 'Sign-up is closed' : 'Sign-up is open');
     });

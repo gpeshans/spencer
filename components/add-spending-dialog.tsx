@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetActions, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { addSpending } from '@/lib/actions/spendings';
 import { todayISO } from '@/lib/format';
+import { send } from '@/lib/send';
 import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 
 /**
@@ -45,7 +46,7 @@ function Form({ onDone }: { onDone: () => void }) {
       return;
     }
     setSaving(true);
-    const res = await addSpending(spending).catch(() => ({ error: 'Couldn’t save it. Check your connection and try again.' }));
+    const res = await send(addSpending(spending));
     setSaving(false);
     // Stay open, so what they typed isn't lost.
     if (res.error) {

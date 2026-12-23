@@ -94,13 +94,19 @@ export function toDate(d: string | Date): Date {
   return typeof d === 'string' ? parseISO(d) : d;
 }
 
-/** e.g. "Mon, 14 July" — used as the day group heading in lists. */
-export function formatDayHeading(d: string | Date, locale: string): string {
+/** e.g. "Mon, 14 July", with the year if asked — used as the day group heading in lists. */
+export function formatDayHeading(d: string | Date, locale: string, { withYear = false } = {}): string {
   return new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'long',
+    year: withYear ? 'numeric' : undefined,
   }).format(toDate(d));
+}
+
+/** e.g. "14 Jul 2026" — where a list or a filter spans more than a month. */
+export function formatDay(d: string | Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(toDate(d));
 }
 
 /** e.g. "July 2026" — used as month titles. */

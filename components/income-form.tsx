@@ -8,6 +8,7 @@ import { useHousehold } from '@/components/household-provider';
 import { Button } from '@/components/ui/button';
 import { saveIncome } from '@/lib/actions/income';
 import { currencySymbol, formatAmountInput, formatMoney, parseAmount } from '@/lib/format';
+import { send } from '@/lib/send';
 
 export function IncomeForm({ current }: { current: Record<string, number> }) {
   const categories = useIncomeCategories();
@@ -25,7 +26,7 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
   function save() {
     const items = categories.map((c) => ({ category: c.key, amount: toNumber(values[c.key]) }));
     startTransition(async () => {
-      const res = await saveIncome(items);
+      const res = await send(saveIncome(items));
       if (res.error) toast.error(res.error);
       else toast.success('Income saved');
     });

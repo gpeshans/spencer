@@ -39,6 +39,7 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
 - **The month at a glance.** Income, spent and what's left; a chart by category; who spent what; and every spending, day by day.
 - **A budget that keeps you honest.** Every category belongs to one of four buckets: needs, wants, savings & investments, and emergency. Each bucket has a target share of your income, and Month and Year show how you're doing against it.
 - **The year in one screen.** Spending month by month, by category and by person.
+- **Find any spending.** Search the notes, narrow it down by date, category, person or amount, and see what it adds up to.
 - **Your own categories.** Add, rename or archive them, and give them icons and colours.
 - **Reports in plain language** (optional). Ask "What did we spend on groceries each month this year?" and get a report with charts, tables and a PDF. Claude writes it from read-only queries on your data.
 - **At home on every screen.** Made for the phone in your hand, with room to look around on a tablet or a computer. Add it to your home screen to use it like an app. It comes in light and dark.
@@ -104,6 +105,7 @@ On a phone, the main pages are in the bar at the bottom, and the rest are in the
 - **Add** is where Spencer opens on a phone. Type the amount, tap a category and save. Your most recent spendings are listed below, ready to edit. On a tablet or a computer, Spencer opens on the month instead, and **Add spending** is in the sidebar of every page.
 - **Month** shows the income, what's spent and what's left, and each bucket against its goal. Tap a bucket to see its categories and spendings. Below that are the split by category and by person, and the month's spendings. The arrows go back to earlier months.
 - **Year** shows the same for the whole year.
+- **Spendings** lists everything your household has recorded. Search the notes, filter by date, category, person or amount, sort it, and read the total at the top. On a phone, it's in the menu under your avatar.
 - **The menu** under your avatar has your family, the theme, _Install app_ and _Sign out_.
 
 ## Documentation

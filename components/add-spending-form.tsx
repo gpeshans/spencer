@@ -1,16 +1,19 @@
 'use client';
 
+import Link from 'next/link';
 import { useOptimistic, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { useExpenseCategories } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
+import { SPENDINGS } from '@/components/nav-pages';
 import { PageTitle } from '@/components/page-title';
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingFields } from '@/components/spending-fields';
 import { SpendingRow } from '@/components/spending-row';
 import { Button } from '@/components/ui/button';
 import { addSpending } from '@/lib/actions/spendings';
+import { send } from '@/lib/send';
 import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 import type { AuthoredSpending } from '@/types/models';
 
@@ -64,9 +67,14 @@ export function AddSpendingForm({
 
     startTransition(async () => {
       addOptimistic(optimistic);
-      const res = await addSpending(spending);
-      if (res.error) toast.error(res.error);
-      else toast.success('Spending added');
+      const res = await send(addSpending(spending));
+      if (!res.error) {
+        toast.success('Spending added');
+        return;
+      }
+      toast.error(res.error);
+      // Give the entry back, unless they are already typing the next one.
+      setTyped((now) => (now.amount || now.description ? now : typed));
     });
 
     // Reset for rapid entry; keep category + date, and keep the amount focused.
@@ -103,7 +111,12 @@ export function AddSpendingForm({
 
       {optimisticRecent.length > 0 && (
         <div className="min-w-0">
-          <h2 className="mb-1 text-sm font-medium text-muted-foreground">Recent</h2>
+          <div className="mb-1 flex items-center justify-between text-sm font-medium">
+            <h2 className="text-muted-foreground">Recent</h2>
+            <Link href={SPENDINGS.href} className="-my-2 rounded-md py-3 underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+              All spendings
+            </Link>
+          </div>
           <div className="divide-y">
             {optimisticRecent.map((s) => {
               // An optimistic row's id is synthetic, so editing or deleting it

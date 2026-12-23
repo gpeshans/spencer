@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { acceptInvite } from '@/lib/actions/members';
+import { isReachable } from '@/lib/reachable';
+import { send } from '@/lib/send';
 
 export function AcceptInvite({ token, household }: { token: string; household: string }) {
   const router = useRouter();
@@ -13,11 +15,11 @@ export function AcceptInvite({ token, household }: { token: string; household: s
 
   function join() {
     start(async () => {
-      const res = await acceptInvite(token);
+      const res = await send(acceptInvite(token));
       if (res.error) {
         toast.error(res.error);
         // The link may have been used or cancelled since the page loaded.
-        router.refresh();
+        if (await isReachable()) router.refresh();
         return;
       }
       toast.success(`You joined ${household}`);

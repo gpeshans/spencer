@@ -14,6 +14,7 @@ import {
   type CategoryKind,
   compareCategories,
 } from '@/lib/categories';
+import { send } from '@/lib/send';
 
 export function CategoryManager({
   kind,
@@ -33,7 +34,7 @@ export function CategoryManager({
   async function toggle(c: CategoryDTO) {
     if (!c.id) return;
     setBusyId(c.id);
-    const res = await setCategoryActive(c.id, !c.active);
+    const res = await send(setCategoryActive(c.id, !c.active));
     setBusyId(null);
     if (res.error) toast.error(res.error);
     else toast.success(c.active ? 'Category archived' : 'Category restored');

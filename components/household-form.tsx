@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CURRENCIES, LOCALES, type HouseholdInput } from '@/lib/households';
+import { send } from '@/lib/send';
 import { cn } from '@/lib/utils';
 
 /** A household's name, currency, number format and time zone. */
@@ -39,7 +40,7 @@ export function HouseholdForm({
   function save(event: React.FormEvent) {
     event.preventDefault();
     start(async () => {
-      const res = await onSave(values);
+      const res = await send(onSave(values));
       if (res.error) {
         toast.error(res.error);
         return;

@@ -25,7 +25,7 @@ describe('the sidebar', () => {
   });
 
   it('offers everyone the pages they can use', () => {
-    const everyone = ['/overview', '/overview', '/year', '/reports', '/income', '/settings', '/household'];
+    const everyone = ['/overview', '/overview', '/year', '/spendings', '/reports', '/income', '/settings', '/household'];
     expect(links(sidebar()).map(([href]) => href)).toEqual(everyone);
     expect(links(sidebar({ isAdmin: true })).map(([href]) => href)).toEqual([...everyone, '/admin']);
   });

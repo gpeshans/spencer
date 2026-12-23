@@ -313,6 +313,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0011_households_admin` | Several households: each allow-list entry names the household it joins, and each household has a locale and time zone. Admins, and the functions behind the _Households_ screen. |
 | `0012_self_service_households` | Lets an admin open sign-up, so that anyone can start a household of their own. It starts closed. Each household gets an owner, who can change its settings. |
 | `0013_invites_and_members` | Invite links, removing someone, leaving, and handing a household over. Coming off the allow-list now takes the person out of the household, so they can join another. |
+| `0014_find_spendings` | The functions behind the _Spendings_ screen, which find spendings and add them up. |
 
 ### Environment variables
 
