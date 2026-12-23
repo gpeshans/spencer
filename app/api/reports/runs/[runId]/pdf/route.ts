@@ -7,6 +7,7 @@ import { buildReport, reportFileName } from 'report-engine/report';
 import { todayISO } from '@/lib/format';
 import { reportPdfFormat } from '@/lib/reports/format';
 import { failure, isRunId, problem, signedIn } from '@/lib/reports/http';
+import { PDF_LOOK } from '@/lib/reports/pdf-look';
 import { reportPresentation } from '@/lib/reports/presentation';
 import { loadRun } from '@/lib/reports/store';
 
@@ -44,11 +45,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ run
     const report = buildReport(stored.state, vocabulary, { currency: household.currency, styles, palette });
     if (!report) return problem(409, 'not_finished', 'This report has no results to download yet.');
     const pdf = await renderReportPdf(report, {
+      ...PDF_LOOK,
       ...reportPdfFormat(household),
       timeZone: household.timeZone,
       // A finished run is last written when it ends.
       asOf: stored.updatedAt,
-      brand: 'Spencer',
       fonts: pdfFonts(),
     });
     return new Response(new Uint8Array(pdf), {

@@ -1,3 +1,5 @@
+import { inflateSync } from 'node:zlib';
+
 import { describe, expect, it } from 'vitest';
 
 import type { ReportDocument, ReportSection } from '../report/document';
@@ -172,6 +174,14 @@ const report = (rows: number): ReportDocument => ({
   ]),
 });
 
+/** The colours that pages are drawn in, as hex. */
+function colorsIn(pdf: Buffer): Set<string> {
+  const packed = pdf.toString('latin1').matchAll(/\/FlateDecode\s*>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g);
+  const drawn = Array.from(packed, ([, stream]) => inflateSync(Buffer.from(stream!, 'latin1')).toString('latin1')).join('\n');
+  const hex = (share: string) => Math.round(Number(share) * 255).toString(16).padStart(2, '0');
+  return new Set(Array.from(drawn.matchAll(/([\d.]+) ([\d.]+) ([\d.]+) scn/gi), ([, r, g, b]) => `#${hex(r!)}${hex(g!)}${hex(b!)}`));
+}
+
 const pages = (pdf: Buffer) => pdf.toString('latin1').match(/\/Type \/Page\b/g)?.length ?? 0;
 
 describe('renderReportPdf', () => {
@@ -185,6 +195,20 @@ describe('renderReportPdf', () => {
     const short = await renderReportPdf(report(3), { locale: 'de-DE' });
     const long = await renderReportPdf(report(200), { locale: 'de-DE' });
     expect(pages(long)).toBeGreaterThan(pages(short));
+  });
+
+  it("has the consumer's logo and colours, and its own for what isn't given", async () => {
+    const plain = colorsIn(await renderReportPdf(report(3), { locale: 'de-DE', brand: 'Spencer' }));
+    expect(plain).toContain('#0a0a0a');
+    expect(plain).toContain('#737373');
+
+    const logo = { viewBox: '0 0 10 10', width: 20, height: 20, paths: [{ d: 'M0 0h10v10h-10z', fill: '#ffb81f' }] };
+    const branded = colorsIn(await renderReportPdf(report(3), { locale: 'de-DE', brand: 'Spencer', logo, colors: { ink: '#0b251d', brand: '#0c4b3a' } }));
+    expect(branded).toContain('#ffb81f');
+    expect(branded).toContain('#0b251d');
+    expect(branded).toContain('#0c4b3a');
+    expect(branded).toContain('#737373');
+    expect(branded).not.toContain('#0a0a0a');
   });
 
   it('fetches nothing and links nowhere', async () => {

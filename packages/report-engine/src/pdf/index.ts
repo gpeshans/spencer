@@ -4,4 +4,5 @@
  * makes PDFs loads it.
  */
 export { extent, labelEvery, niceTicks, pieSlices } from './geometry';
+export type { PdfColors, PdfLogo } from './document';
 export { renderReportPdf, type PdfFonts, type PdfOptions } from './render';
