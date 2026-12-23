@@ -1,10 +1,13 @@
 /**
  * The coin family: the geometry and colours of Spencer's logo, in a 100×100
- * box. The app's `Logo` draws it, and `scripts/brand-assets.ts` makes the icons
- * and splash screens from it. Run `npm run brand:assets` after a change here.
+ * box. The app's `Logo` draws it, and `scripts/brand-assets.ts` makes the icons,
+ * splash screens and link preview from it. Run `npm run brand:assets` after a
+ * change here.
  */
 export const BRAND_COLORS = {
   forest: '#07382B',
+  /** What the house on the login screen stands on. */
+  ground: '#0C4B3A',
   sun: '#FFB81F',
   mint: '#7CF2C0',
   coral: '#FF6B4A',

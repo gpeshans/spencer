@@ -19,6 +19,12 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
+vi.mock('@/components/google-sign-in-button', () => ({
+  GoogleSignInButton: ({ isChoosingAccount }: { isChoosingAccount?: boolean }) => (
+    <button>{isChoosingAccount ? 'Choose a Google account' : 'Continue with Google'}</button>
+  ),
+}));
+
 const signedIn = { supabase: {}, user: { id: 'u1', email: 'ada@example.test' } };
 const page = async (error?: string) =>
   renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve(error ? { error } : {}) }));
@@ -42,8 +48,9 @@ describe('the login page', () => {
     // Signed in, but off the allowed_emails table: RLS hides the profile (0010).
     vi.mocked(getAuthed).mockResolvedValue(signedIn as never);
     const html = await page();
-    expect(html).toContain('not on the allow-list');
-    expect(html).toContain('Continue with Google');
+    expect(html).toContain('been invited to Spencer');
+    // With only one account signed in, Google would otherwise take that one again.
+    expect(html).toContain('Choose a Google account');
   });
 
   it('sends someone without a household yet to set one up', async () => {
@@ -57,13 +64,19 @@ describe('the login page', () => {
     vi.mocked(finishSignIn).mockResolvedValue(null);
     const html = await page();
     expect(html).toContain('Sign-in failed');
-    expect(html).not.toContain('not on the allow-list');
+    expect(html).not.toContain('been invited to Spencer');
+  });
+
+  it('says what Spencer is for, with a reason for each coin of the logo', async () => {
+    const html = await page();
+    expect(html).toContain('See where your family’s money goes');
+    expect(html.match(/<li[^>]*><svg.*?<\/svg>[^<]+<\/li>/g)).toHaveLength(3);
   });
 
   it('says who can sign in', async () => {
-    expect(await page()).toContain('Only allow-listed accounts');
+    expect(await page()).toContain('Only people who have been invited');
     vi.mocked(isSignupOpen).mockResolvedValue(true);
-    expect(await page()).toContain('set up a household');
+    expect(await page()).toContain('set up your household');
   });
 
   it('shows a plain sign-in page when signed out', async () => {

@@ -1,11 +1,12 @@
 /**
- * Draws the app icons and the iPhone and iPad splash screens from `lib/brand.ts`.
- * The files it writes are committed: run it again only when the logo or the
- * list of screens in `lib/splash.ts` changes.
+ * Draws the app icons, the iPhone and iPad splash screens and the picture that
+ * link previews show, from `lib/brand.ts` and `components/house.svg`. The files
+ * it writes are committed: run it again only when one of those or the list of
+ * screens in `lib/splash.ts` changes.
  *
  *   npm run brand:assets
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -49,6 +50,27 @@ function splash(width: number, height: number): string {
   );
 }
 
+/** The family's house, 600×540 units, standing on `ground` in the middle of `width`. */
+async function houseAt({ width, ground, scale }: { width: number; ground: number; scale: number }): Promise<string> {
+  const file = await readFile(path.join(root, 'components/house.svg'), 'utf8');
+  const drawing = file.replace(/<style>[^]*<\/style>/, '').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
+  const size = { width: 600 * scale, height: 540 * scale };
+  return `<svg x="${(width - size.width) / 2}" y="${ground - size.height}" width="${size.width}" height="${size.height}" viewBox="0 20 600 540">${drawing}</svg>`;
+}
+
+/** What a chat or a social network shows for a link: the login screen's scene. Some crop it to a square. */
+async function linkPreview({ width, height }: { width: number; height: number }): Promise<string> {
+  const ground = height - 58;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+    `<rect width="${width}" height="${height}" fill="${BRAND_COLORS.forest}"/>` +
+    `<rect y="${ground}" width="${width}" height="${height - ground}" fill="${BRAND_COLORS.ground}"/>` +
+    `<g transform="translate(44 36) scale(0.84)">${family}</g>` +
+    `<path fill="#fff" transform="translate(138 97) scale(${190 / WORDMARK.width})" d="${WORDMARK.path}"/>` +
+    `${await houseAt({ width, ground, scale: 0.98 })}</svg>`
+  );
+}
+
 /** Flat colours, so a palette keeps the files small without visible loss. */
 async function png(svg: string, size: { width: number; height: number }, file: string): Promise<void> {
   const data = await sharp(Buffer.from(svg), { density: 288 })
@@ -70,6 +92,9 @@ async function main(): Promise<void> {
   // Phones cut these two to their own shape: no corners, and room to crop.
   await png(tile({ scale: 0.7, radius: 0 }), square(512), 'public/icon-maskable.png');
   await png(tile({ scale: 0.82, radius: 0 }), square(180), 'app/apple-icon.png');
+
+  const card = { width: 1200, height: 630 };
+  await png(await linkPreview(card), card, 'app/opengraph-image.png');
 
   await rm(path.join(root, 'public/splash'), { recursive: true, force: true });
   await mkdir(path.join(root, 'public/splash'), { recursive: true });

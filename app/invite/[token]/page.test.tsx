@@ -16,6 +16,12 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
+vi.mock('@/components/google-sign-in-button', () => ({
+  GoogleSignInButton: ({ next, isChoosingAccount }: { next?: string; isChoosingAccount?: boolean }) => (
+    <button data-next={next}>{isChoosingAccount ? 'Continue with Google, choosing an account' : 'Continue with Google'}</button>
+  ),
+}));
+
 const page = async () =>
   renderToStaticMarkup(await InvitePage({ params: Promise.resolve({ token: 'a'.repeat(64) }) }));
 
@@ -30,7 +36,8 @@ describe('the invite page', () => {
   it('asks someone signed out to sign in first', async () => {
     const html = await page();
     expect(html).toContain('invited to join The Novaks');
-    expect(html).toContain('Continue with Google');
+    // The account they pick is the one that joins, and it stays in that household.
+    expect(html).toContain(`data-next="/invite/${'a'.repeat(64)}">Continue with Google, choosing an account`);
     expect(html).not.toContain('Join household');
     expect(html).not.toContain('Open in browser');
   });
