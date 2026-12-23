@@ -4,6 +4,8 @@ import { Label, Pie, PieChart } from 'recharts';
 
 import { useExpenseResolver } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
+import type { OnPick } from '@/components/pick-row';
+import { RING, RingLabel } from '@/components/ring';
 import {
   type ChartConfig,
   ChartContainer,
@@ -11,19 +13,30 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import { formatMoney } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import type { CategoryTotal } from '@/types/models';
 
-export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: number }) {
+export function CategoryPie({
+  data,
+  total,
+  picked = null,
+  onPick,
+}: {
+  data: CategoryTotal[];
+  total: number;
+  /** Stands out, with its amount in the middle. */
+  picked?: string | null;
+  /** Makes the slices ones to pick from, as a shortcut: the breakdown beside them does the same, and with a keyboard too. */
+  onPick?: OnPick;
+}) {
   const resolve = useExpenseResolver();
   const household = useHousehold();
-  // A long amount (120.000,00 MKD) would run into the ring at full size.
-  const label = formatMoney(total, household);
+  const pickedTotal = data.find((d) => d.category === picked)?.total;
 
   const chartData = data.map((d) => ({
     category: d.category,
     value: d.total,
     fill: resolve(d.category).color,
+    fillOpacity: pickedTotal === undefined || d.category === picked ? 1 : 0.25,
   }));
 
   // Slot keys (c0, c1, …) rather than the raw category string: ChartConfig keys
@@ -61,28 +74,11 @@ export function CategoryPie({ data, total }: { data: CategoryTotal[]; total: num
           data={chartData}
           dataKey="value"
           nameKey="category"
-          innerRadius="56%"
-          outerRadius="88%"
-          paddingAngle={2}
-          strokeWidth={2}
+          {...RING}
+          className={onPick && 'cursor-pointer'}
+          onClick={onPick && ((_, index, event) => onPick(data[index].category, event.currentTarget))}
         >
-          <Label
-            content={({ viewBox }) => {
-              if (!viewBox || !('cx' in viewBox) || !('cy' in viewBox)) return null;
-              const cx = Number(viewBox.cx);
-              const cy = Number(viewBox.cy);
-              return (
-                <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                  <tspan x={cx} y={cy - 6} className={cn('fill-foreground font-semibold', label.length > 12 ? 'text-sm' : 'text-lg')}>
-                    {label}
-                  </tspan>
-                  <tspan x={cx} y={cy + 14} className="fill-muted-foreground text-xs">
-                    spent
-                  </tspan>
-                </text>
-              );
-            }}
-          />
+          <Label content={({ viewBox }) => <RingLabel viewBox={viewBox} amount={formatMoney(pickedTotal ?? total, household)} />} />
         </Pie>
       </PieChart>
     </ChartContainer>

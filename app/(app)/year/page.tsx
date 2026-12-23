@@ -6,7 +6,7 @@ import { CategoryBreakdown } from '@/components/category-breakdown';
 import { MemberYearBars } from '@/components/member-year-bars';
 import { PeriodSwitcher } from '@/components/period-switcher';
 import { RefreshOnReturn } from '@/components/refresh-on-return';
-import { Stat } from '@/components/stat';
+import { Stat, Stats } from '@/components/stat';
 import { YearBars } from '@/components/year-bars';
 import { getBucketTargets } from '@/lib/categories-data';
 import { formatMoney, todayISO } from '@/lib/format';
@@ -51,8 +51,7 @@ export default async function YearPage({ searchParams }: Props) {
         next={canGoNext ? `/year?y=${yearNum + 1}` : null}
       />
 
-      {/* Summary */}
-      <div className="grid grid-cols-3 gap-2 rounded-2xl border p-4 text-center">
+      <Stats>
         <Stat label="Income" value={formatMoney(data.incomeTotal, household)} />
         <Stat label="Spent" value={formatMoney(data.spentTotal, household)} />
         <Stat
@@ -60,7 +59,7 @@ export default async function YearPage({ searchParams }: Props) {
           value={formatMoney(saved, household)}
           tone={saved >= 0 ? 'positive' : 'negative'}
         />
-      </div>
+      </Stats>
 
       {data.spentTotal === 0 ? (
         <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">

@@ -114,6 +114,16 @@ export function formatMonthTitle(d: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
 }
 
+/** e.g. "July" */
+export function formatMonthName(d: string | Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'long' }).format(toDate(d));
+}
+
+/** e.g. "14 July" */
+export function formatDayOfMonth(d: string | Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(toDate(d));
+}
+
 /** The day a timestamp falls on in the household's time zone, e.g. "14.07.2026". */
 export function formatShortDate(
   timestamp: string,
