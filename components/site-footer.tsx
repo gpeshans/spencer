@@ -12,7 +12,7 @@ export function SiteFooter({ withTerms = false, className }: { withTerms?: boole
   return (
     <footer className={cn('flex flex-wrap items-center gap-x-6 text-xs text-muted-foreground *:py-2', className)}>
       <p className={cn(withTerms && 'basis-full tablet:basis-auto')}>
-        © {new Date().getFullYear()} Spencer - The Family Finance Buddy
+        © {new Date().getFullYear()} Spencer - The Family AI Finance Buddy
       </p>
       {withTerms && getOperator() && (
         <>

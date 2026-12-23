@@ -86,7 +86,7 @@ describe('the login page', () => {
   });
 
   it('ends with the copyright line', async () => {
-    expect(await page()).toMatch(/<footer.*Spencer - The Family Finance Buddy.*<\/footer>/);
+    expect(await page()).toMatch(/<footer.*Spencer - The Family AI Finance Buddy.*<\/footer>/);
   });
 
   describe('the terms', () => {

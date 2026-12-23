@@ -18,7 +18,7 @@ describe('the footer', () => {
   it('has the copyright line, with this year', () => {
     vi.useFakeTimers({ now: new Date('2027-03-01T12:00:00Z') });
     const html = renderToStaticMarkup(<SiteFooter />);
-    expect(html).toContain('© 2027 Spencer - The Family Finance Buddy');
+    expect(html).toContain('© 2027 Spencer - The Family AI Finance Buddy');
     expect(addresses(html)).toEqual([]);
   });
 
@@ -29,7 +29,7 @@ describe('the footer', () => {
   it("doesn't lead to pages that this copy doesn't have", () => {
     vi.stubEnv('OPERATOR_NAME', undefined);
     const html = renderToStaticMarkup(<SiteFooter withTerms />);
-    expect(html).toContain('Spencer - The Family Finance Buddy');
+    expect(html).toContain('Spencer - The Family AI Finance Buddy');
     expect(addresses(html)).toEqual([]);
   });
 });
