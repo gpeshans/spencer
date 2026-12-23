@@ -1,9 +1,19 @@
 import { catchAllLast } from '@/lib/categories';
-import type { CategoryTotal, MemberTotal } from '@/types/models';
+import type { BucketTotal, CategoryTotal, MemberTotal } from '@/types/models';
 
-// Pure aggregation shared by the server loaders (lib/reports.ts) and the
-// client-side bucket drill-down, so both produce the same rows in the same
-// order. Kept out of reports.ts, which is `server-only`.
+// Pure aggregation shared by the server loaders (lib/reports.ts) and the charts,
+// so both produce the same rows in the same order. Kept out of reports.ts, which
+// is `server-only`.
+
+export function sum(rows: { amount: number }[]): number {
+  return rows.reduce((total, row) => total + Number(row.amount), 0);
+}
+
+export function totalsByBucket(rows: { bucket: string; amount: number }[]): BucketTotal[] {
+  const m = new Map<string, number>();
+  rows.forEach((r) => m.set(r.bucket, (m.get(r.bucket) ?? 0) + Number(r.amount)));
+  return [...m.entries()].map(([bucket, total]) => ({ bucket, total }));
+}
 
 /** Sum amounts per category, biggest first, with the catch-all pinned last. */
 export function totalsByCategory(rows: { category: string; amount: number }[]): CategoryTotal[] {

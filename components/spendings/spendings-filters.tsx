@@ -1,10 +1,11 @@
 'use client';
 
-import { ChevronDown, ListFilter, Search, X } from 'lucide-react';
+import { ChevronDown, ListFilter, Search } from 'lucide-react';
 
 import { useExpenseResolver } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
 import { AmountField, CategoryField, DatesField, PersonField, TypedInput } from '@/components/spendings/filter-fields';
+import { FilterChip } from '@/components/spendings/filter-chip';
 import type { ViewControls } from '@/components/spendings/use-view-in-address';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -125,15 +126,7 @@ export function SpendingsFilters({
         <ul aria-label="Filters in use" className="flex flex-wrap gap-2 @2xl:hidden">
           {chips.map(({ label, without }) => (
             <li key={label} className="max-w-full">
-              <button
-                type="button"
-                aria-label={`Remove filter: ${label}`}
-                onClick={() => show(without)}
-                className="flex h-10 max-w-full items-center gap-1.5 rounded-full bg-muted pr-2.5 pl-3.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="truncate">{label}</span>
-                <X className="size-4 shrink-0 text-muted-foreground" />
-              </button>
+              <FilterChip label={label} onRemove={() => show(without)} className="h-10" />
             </li>
           ))}
         </ul>

@@ -8,6 +8,8 @@
    small tablets, unfolded phones, and phones on their side. */
 @theme {
   --breakpoint-tablet: 37.5rem;
+  /* Room for a table of spendings beside the navigation. useIsWide() goes by it too. */
+  --breakpoint-wide: 50rem;
 }
 
 @theme inline {

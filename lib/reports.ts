@@ -1,16 +1,17 @@
 import 'server-only';
 
 import { addMonths, startOfMonth, startOfYear } from 'date-fns';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 
+import { monthBefore } from '@/lib/comparison';
 import { findWithoutFunctions, isWithoutFunctions } from '@/lib/find-spendings-without-functions';
 import { isoDate, monthRange, todayISO, yearRange } from '@/lib/format';
 import { memberName } from '@/lib/members';
 import { filterArgs, SPENDINGS_PER_PAGE, type SpendingsSort, type SpendingsView } from '@/lib/spendings-view';
 import { createClient } from '@/lib/supabase/server';
-import { totalsByCategory, totalsByUser } from '@/lib/totals';
+import { sum, totalsByBucket, totalsByCategory, totalsByUser } from '@/lib/totals';
 import type { Database, Income, Spending } from '@/types/database';
-import type { AuthoredSpending, BucketTotal, CategoryTotal, MemberTotal } from '@/types/models';
+import type { AuthoredSpending, BucketTotal, CategoryTotal, HouseholdSettings, MemberTotal } from '@/types/models';
 
 type DB = SupabaseClient<Database>;
 
@@ -28,14 +29,24 @@ function attachAuthors(
   return (rows ?? []).map((r) => ({ ...r, authorName: authors.get(r.user_id) ?? 'Former member' }));
 }
 
-function totalsByBucket(rows: { bucket: string; amount: number }[]): BucketTotal[] {
-  const m = new Map<string, number>();
-  rows.forEach((r) => m.set(r.bucket, (m.get(r.bucket) ?? 0) + Number(r.amount)));
-  return [...m.entries()].map(([bucket, total]) => ({ bucket, total }));
-}
+/** The most rows that the database's API answers with, whatever is asked. */
+const ROWS_PER_ANSWER = 1000;
 
-function sum(rows: { amount: number }[]): number {
-  return rows.reduce((s, r) => s + Number(r.amount), 0);
+/**
+ * Every row of a query, in as many requests as it takes: a total that leaves some
+ * out would look like any other. The query needs an order that never changes.
+ */
+async function everyRow<T>(
+  ask: (start: number, end: number) => PromiseLike<{ data: T[] | null; error: PostgrestError | null }>,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const { data, error } = await ask(rows.length, rows.length + ROWS_PER_ANSWER - 1);
+    // An error page, not a month that looks as if nothing was spent.
+    if (error) throw new Error(`Loading failed: ${error.code} ${error.message}`);
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < ROWS_PER_ANSWER) return rows;
+  }
 }
 
 /** Sum of the latest income per category effective on/before the given month. */
@@ -123,37 +134,50 @@ export async function hasFormerMembers(): Promise<boolean> {
 }
 
 export type MonthData = {
+  /** The latest first. */
   spendings: AuthoredSpending[];
-  byCategory: CategoryTotal[];
-  byBucket: BucketTotal[];
-  byMember: MemberTotal[];
   spentTotal: number;
   incomeTotal: number;
+  /** What was spent up to today, next to what was spent by then in the month before. */
+  comparison: { spent: number; before: number; than: string } | null;
 };
 
-export async function getMonthData(month: Date): Promise<MonthData> {
+export async function getMonthData(month: Date, household: HouseholdSettings): Promise<MonthData> {
   const supabase = await createClient();
   const { start, end } = monthRange(month);
-  const [{ data: rows }, { data: incomeRows }, authors] = await Promise.all([
-    supabase
-      .from('spendings')
-      .select('*')
-      .gte('spent_on', start)
-      .lte('spent_on', end)
-      .order('spent_on', { ascending: false })
-      .order('created_at', { ascending: false }),
-    supabase.from('income').select('*').lte('effective_from', start),
+  const today = todayISO(household.timeZone);
+  const before = monthBefore(month, today, household.locale);
+  const [rows, income, rowsBefore, authors] = await Promise.all([
+    everyRow((from, to) =>
+      supabase
+        .from('spendings')
+        .select('*')
+        .gte('spent_on', start)
+        .lte('spent_on', end)
+        .order('spent_on', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    ),
+    everyRow((from, to) => supabase.from('income').select('*').lte('effective_from', start).order('id').range(from, to)),
+    before === null
+      ? []
+      : everyRow((from, to) =>
+          supabase.from('spendings').select('amount').gte('spent_on', before.start).lte('spent_on', before.end).order('id').range(from, to),
+        ),
     authorNames(supabase),
   ]);
 
   const spendings = attachAuthors(rows, authors);
   return {
     spendings,
-    byCategory: totalsByCategory(spendings),
-    byBucket: totalsByBucket(spendings),
-    byMember: totalsByUser(spendings),
     spentTotal: sum(spendings),
-    incomeTotal: incomeTotalForMonth(incomeRows ?? [], start),
+    incomeTotal: incomeTotalForMonth(income, start),
+    comparison: before && {
+      spent: sum(spendings.filter(({ spent_on }) => spent_on <= today)),
+      before: sum(rowsBefore),
+      than: before.than,
+    },
   };
 }
 
