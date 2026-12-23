@@ -1,20 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import type postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ALICE, BOB, FAMILY, OTHER, prepareDatabase, type PreparedDatabase } from './fixtures';
 import { dockerAvailable } from './harness';
+import { ACCEPT, as, GONE, householdOf, inRollback, invite, join, NOT_YOURS, ownerOf, refused, signUp, status, type Tx } from './people';
 
 /**
  * Migration 0013: invite links, removing, leaving and handing over. Alice owns
  * Family and Bob owns the other household. Sign-up stays closed unless a test
  * opens it.
  */
-
-class Rollback extends Error {}
-type Tx = postgres.TransactionSql;
 
 describe.skipIf(!dockerAvailable())('migration 0013: invites and members', () => {
   let prepared: PreparedDatabase;
@@ -30,58 +27,11 @@ describe.skipIf(!dockerAvailable())('migration 0013: invites and members', () =>
     await prepared?.db.stop();
   });
 
-  async function rolledBack(run: (tx: Tx) => Promise<void>): Promise<void> {
-    await prepared.db.admin
-      .begin(async (tx) => {
-        await run(tx);
-        throw new Rollback();
-      })
-      .catch((error: unknown) => {
-        if (!(error instanceof Rollback)) throw error;
-      });
-  }
+  const rolledBack = <T,>(run: (tx: Tx) => Promise<T>) => inRollback(prepared, run);
 
-  /** One statement as a signed-in user (or signed out), the way the Data API runs it. */
-  const as = (tx: Tx, user: string | null, statement: string, params: (string | null)[] = []) =>
-    tx.savepoint(async (sp) => {
-      await sp`select set_config('request.jwt.claims', ${JSON.stringify(user ? { sub: user } : {})}, true)`;
-      await sp.unsafe(`set local role ${user ? 'authenticated' : 'anon'}`);
-      const rows = await sp.unsafe(statement, params);
-      await sp.unsafe('reset role');
-      return rows as unknown as Record<string, unknown>[];
-    });
-
-  const refused = (tx: Tx, user: string | null, statement: string, params: (string | null)[] = []) =>
-    as(tx, user, statement, params).then(
-      () => 'allowed',
-      (error: { code?: string; message: string }) => `${error.code}: ${error.message}`,
-    );
-
-  const ACCEPT = 'select public.accept_invite($1)';
   const LEAVE = 'select public.leave_household()';
   const REMOVE = 'select public.remove_member($1)';
   const HAND_OVER = 'select public.hand_over_household($1)';
-  const GONE = 'P0002: This invite link no longer works. Ask for a new one.';
-  const NOT_YOURS = '42501: Not authorized';
-
-  const signUp = async (tx: Tx, email: string) => {
-    const id = randomUUID();
-    await tx`insert into auth.users (id, email, raw_user_meta_data) values (${id}, ${email}, ${tx.json({ full_name: 'Nina' })})`;
-    return id;
-  };
-  const invite = async (tx: Tx, owner = ALICE) =>
-    (await as(tx, owner, 'select public.create_invite() as token'))[0]!.token as string;
-  /** Signs up with an invite and joins. */
-  const join = async (tx: Tx, email: string, owner = ALICE) => {
-    const token = await invite(tx, owner);
-    const id = await signUp(tx, email);
-    await as(tx, id, ACCEPT, [token]);
-    return id;
-  };
-  const status = async (tx: Tx, user: string) => (await as(tx, user, 'select public.finish_sign_in() as s'))[0]!.s;
-  const householdOf = async (tx: Tx, user: string) => (await as(tx, user, 'select id from public.groups'))[0]?.id ?? null;
-  const ownerOf = async (tx: Tx, household: string) =>
-    (await tx`select owner_id from public.groups where id = ${household}`)[0]!.owner_id;
 
   it('lets the invited person see the name, then join, while sign-up is closed', async () => {
     await rolledBack(async (tx) => {
