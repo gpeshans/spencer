@@ -11,8 +11,8 @@ import { type Sheet, xlsx, XLSX_TYPE } from '@/lib/xlsx';
 
 type Member = NonNullable<Awaited<ReturnType<typeof getGroupContext>>>;
 
-/** The spendings of a view of the Spendings page: `params` are the ones in its address. */
-export async function spendingsSheet({ supabase, household }: Member, params: URLSearchParams): Promise<Sheet> {
+/** All spendings, or those of a view of the Spendings page: `params` are the ones in its address. */
+export async function spendingsSheet({ supabase, household }: Member, params = new URLSearchParams()): Promise<Sheet> {
   const { categories, people } = await names(supabase);
   const view = readView(Object.fromEntries([...params.keys()].map((name) => [name, params.getAll(name)])), {
     categories: [...categories.expense.keys()],
@@ -79,13 +79,13 @@ async function names(supabase: Member['supabase']) {
   };
 }
 
-/** Answers with an Excel file of the household's data, or with what went wrong. */
-export async function sheetDownload(name: string, load: (member: Member) => Promise<Sheet>): Promise<Response> {
+/** Answers with an Excel file of these sheets of the household's data, or with what went wrong. */
+export async function sheetDownload(name: string, ...sheets: ((member: Member) => Promise<Sheet>)[]): Promise<Response> {
   const member = await getGroupContext();
   if (!member) return problem(401, 'unauthorized', 'Sign in first.');
   const { currency, timeZone } = member.household;
   try {
-    return new Response(xlsx([await load(member)], currencyDecimals(currency)), {
+    return new Response(xlsx(await Promise.all(sheets.map((load) => load(member))), currencyDecimals(currency)), {
       headers: {
         'Content-Type': XLSX_TYPE,
         'Content-Disposition': `attachment; filename="spencer-${name}-${todayISO(timeZone)}.xlsx"`,
