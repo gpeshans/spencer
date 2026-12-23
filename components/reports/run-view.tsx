@@ -3,19 +3,18 @@
 import { CircleAlert, CircleCheck, LoaderCircle, Send } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { PlanSection, RunStage, RunState } from 'report-engine';
-import { buildReport, reportFileName } from 'report-engine/report';
+import { buildReport } from 'report-engine/report';
 
+import { DownloadButton } from '@/components/download-button';
 import { Logo } from '@/components/logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { todayISO } from '@/lib/format';
 import { isWorking } from '@/lib/reports/client';
 import { reportFormat } from '@/lib/reports/format';
 import type { ReportPresentation } from '@/lib/reports/presentation';
 
-import { DownloadPdf } from './download-pdf';
 import { ReportView } from './report-view';
 import { StatusBadge } from './status-badge';
 
@@ -240,7 +239,11 @@ function Results({ run, presentation }: { run: RunState; presentation: ReportPre
     <ReportView
       report={report}
       format={reportFormat(household)}
-      actions={<DownloadPdf runId={run.id} fileName={reportFileName(report.title, todayISO(household.timeZone))} />}
+      actions={
+        <DownloadButton address={`/api/reports/runs/${run.id}/pdf`} size="sm">
+          Download PDF
+        </DownloadButton>
+      }
     />
   );
 }

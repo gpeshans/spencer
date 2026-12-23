@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
+import { DownloadButton } from '@/components/download-button';
 import { useHousehold } from '@/components/household-provider';
 import { SpendingActions } from '@/components/spending-actions';
 import { SpendingDayList } from '@/components/spending-day-list';
@@ -45,13 +46,24 @@ export function SpendingsBrowser({
         <h2 id="results-title" className="sr-only">
           Results
         </h2>
-        {/* The total has a line to itself on a phone, and the count shares the next with the order. */}
+        {/* The total has a line to itself on a phone, and the count shares the next with the order and the download. */}
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 @2xl:flex @2xl:items-baseline">
           <div role="status" className="contents">
             <p className="col-span-2 text-3xl font-semibold tracking-tight wrap-anywhere">{formatMoney(total, household)}</p>
             <p className="flex min-h-10 items-center text-sm text-muted-foreground @2xl:min-h-0">{countLabel}</p>
           </div>
-          {count > 1 && <SortSelect sort={shown.sort} onSort={(sort) => show({ sort })} />}
+          {count > 0 && (
+            <div className="flex items-center gap-2 @2xl:ml-auto">
+              {count > 1 && <SortSelect sort={shown.sort} onSort={(sort) => show({ sort })} />}
+              <DownloadButton
+                address={viewHref({ ...view, page: 1 }, '/api/export/spendings')}
+                size="lg"
+                aria-label="Download these spendings"
+              >
+                <span className="hidden @2xl:inline">Download</span>
+              </DownloadButton>
+            </div>
+          )}
         </div>
 
         {count === 0 ? (

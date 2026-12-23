@@ -2,15 +2,13 @@ import 'server-only';
 
 import { RunStateError } from 'report-engine';
 
+import { problem } from '@/lib/http';
 import { getProfile } from '@/lib/session';
 
 import { ReportsNotConfigured } from './env';
 import type { Owner } from './store';
 
-/** The JSON error every report route answers with. */
-export function problem(status: number, code: string, message: string): Response {
-  return Response.json({ error: { code, message } }, { status });
-}
+export { problem };
 
 const MAX_BODY_BYTES = 16_384;
 

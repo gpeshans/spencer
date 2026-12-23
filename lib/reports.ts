@@ -91,28 +91,39 @@ export interface FoundSpendings {
   total: number;
 }
 
-/** The spendings of a view (migration 0014). */
-export async function findSpendings(view: SpendingsView): Promise<FoundSpendings> {
-  const supabase = await createClient();
-  const filters = filterArgs(view);
+/** The spendings of a view, in its order (migration 0014). */
+function spendingsOf(supabase: DB, view: SpendingsView) {
   const { column, ascending } = ORDER[view.sort];
-  const start = (view.page - 1) * SPENDINGS_PER_PAGE;
-  const [rows, sums, authors] = await Promise.all([
+  return (
     supabase
-      .rpc('find_spendings', filters)
+      .rpc('find_spendings', filterArgs(view))
       .order(column, { ascending })
       // Among equals the latest first, and always the same way, or a row could be on two pages.
       .order('spent_on', { ascending: false })
       .order('created_at', { ascending: false })
       .order('id')
-      .range(start, start + SPENDINGS_PER_PAGE - 1),
-    supabase.rpc('sum_spendings', filters).single(),
+  );
+}
+
+/** One page of a view, and what all of it adds up to. */
+export async function findSpendings(view: SpendingsView): Promise<FoundSpendings> {
+  const supabase = await createClient();
+  const start = (view.page - 1) * SPENDINGS_PER_PAGE;
+  const [rows, sums, authors] = await Promise.all([
+    spendingsOf(supabase, view).range(start, start + SPENDINGS_PER_PAGE - 1),
+    supabase.rpc('sum_spendings', filterArgs(view)).single(),
     authorNames(supabase),
   ]);
   const error = rows.error ?? sums.error;
   // Better an error page than a total that isn't true.
   if (error) throw new Error(`Finding spendings failed: ${error.code} ${error.message}`);
   return { spendings: attachAuthors(rows.data, authors), count: sums.data!.count, total: sums.data!.total };
+}
+
+/** Everything in a view, on all of its pages. */
+export async function everySpending(view: SpendingsView): Promise<Spending[]> {
+  const supabase = await createClient();
+  return everyRow((from, to) => spendingsOf(supabase, view).range(from, to));
 }
 
 /** The days and amounts of a period, or nothing for none. */
@@ -126,6 +137,12 @@ async function amountsOf(supabase: DB, period: { start: string; end: string } | 
 /** Every income that counts by a day. */
 async function incomeUntil(supabase: DB, day: string) {
   return everyRow((from, to) => supabase.from('income').select('*').lte('effective_from', day).order('id').range(from, to));
+}
+
+/** Every income ever set, the first one first. */
+export async function everyIncome(): Promise<Income[]> {
+  const supabase = await createClient();
+  return everyRow((from, to) => supabase.from('income').select('*').order('effective_from').order('category').range(from, to));
 }
 
 /** Whether anyone who has left the household recorded something. */

@@ -104,7 +104,7 @@ export function readView(
 }
 
 /** The address of a view. Whatever is as usual stays out of it. */
-export function viewHref(view: Partial<SpendingsView>): string {
+export function viewHref(view: Partial<SpendingsView>, path = '/spendings'): string {
   const { search, from, to, categories, person, min, max, sort, page } = { ...EVERYTHING, ...view };
   const params = new URLSearchParams();
   if (search) params.set('q', search);
@@ -116,7 +116,7 @@ export function viewHref(view: Partial<SpendingsView>): string {
   if (max) params.set('max', String(max));
   if (sort !== EVERYTHING.sort) params.set('sort', sort);
   if (page !== EVERYTHING.page) params.set('page', String(page));
-  return params.size > 0 ? `/spendings?${params}` : '/spendings';
+  return params.size > 0 ? `${path}?${params}` : path;
 }
 
 /** The view after a change. Other spendings, or another order, start on the first page again. */
