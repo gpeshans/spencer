@@ -34,7 +34,7 @@ export function AddSpendingForm({
   const values: SpendingFieldValues = { ...typed, date: typed.date ?? today };
   const [isPending, startTransition] = useTransition();
   const categories = useExpenseCategories();
-  const { locale } = useHousehold();
+  const household = useHousehold();
   const amountRef = useRef<HTMLInputElement>(null);
   const [optimisticRecent, addOptimistic] = useOptimistic<AuthoredSpending[], AuthoredSpending>(
     recent,
@@ -44,7 +44,7 @@ export function AddSpendingForm({
   const patch = (p: Partial<SpendingFieldValues>) => setTyped((v) => ({ ...v, ...p }));
 
   function handleSubmit() {
-    const { spending, error } = readSpending(values, locale);
+    const { spending, error } = readSpending(values, household);
     if (error !== null) {
       toast.error(error);
       return;

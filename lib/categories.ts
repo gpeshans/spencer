@@ -44,6 +44,22 @@ export const BUCKET_KEYS = BUCKETS.map((b) => b.key);
 export type CategoryKind = 'expense' | 'income';
 
 /**
+ * The key for a new category, from its name in any alphabet: "Eating out" gets
+ * eating-out. What people record points to the key, so it never changes, not even
+ * with the name; `taken` are the keys already in use.
+ */
+export function newCategoryKey(name: string, taken: readonly string[]): string {
+  const words = name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+  const start = [...words].slice(0, 40).join('') || 'category';
+  let key = start;
+  for (let count = 2; taken.includes(key); count += 1) key = `${start}-${count}`;
+  return key;
+}
+
+/**
  * A category as stored/transported — icon is a lucide *name*, so the shape is
  * serializable and can cross the server→client (RSC) boundary safely.
  */

@@ -109,9 +109,9 @@ This is the working copy inside spencer. It is meant to be published as `querybr
     - Splits stack only when the metric adds up.
     - Shapes that wouldn't read well stay tables.
     - Colours come from the consumer's `styles` (hex only), else a palette.
-  - **`formatValue`** shows a value in its column's format and a locale: money in the currency, months by name, and so on. `formatPeriod` and `formatNarrative` build on it.
+  - **`formatValue`** shows a value in its column's format and a locale: money in the currency, months by name, and so on. `formatPeriod` and `formatNarrative` build on it. To write money the way the rest of your app does, pass a `formatMoney`.
 - `pdf/`: the report as a PDF (`report-engine/pdf`, server-only), with @react-pdf/renderer.
-  - **`renderReportPdf(document, { locale, asOf, brand, fonts })`** returns the file.
+  - **`renderReportPdf(document, { locale, formatMoney, asOf, brand, fonts })`** returns the file.
     - The page is A4, in the consumer's TTF fonts, or Helvetica without them.
     - Figures, charts and tables come from the same document as the app's page.
     - Every page carries a footer with page numbers.

@@ -6,6 +6,7 @@ import { InviteLinks } from '@/components/invite-links';
 import { PageTitle } from '@/components/page-title';
 import { saveMyHousehold } from '@/lib/actions/households';
 import { getOpenInvites, requireGroupContext } from '@/lib/session';
+import { timeZones } from '@/lib/time-zones';
 
 export const metadata: Metadata = { title: 'Members' };
 
@@ -35,7 +36,7 @@ export default async function HouseholdPage() {
             </div>
             <HouseholdForm
               initial={{ name: group.name, ...household }}
-              timeZones={Intl.supportedValuesOf('timeZone')}
+              timeZones={timeZones()}
               onSave={saveMyHousehold}
             />
           </section>

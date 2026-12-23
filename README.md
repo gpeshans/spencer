@@ -35,7 +35,7 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
 
 - **Quick to add.** Type the amount, tap a category, done. A note is optional, and the date defaults to today.
 - **Shared by the family.** Everyone signs in with Google and sees the same spendings, income and budget. Sign-up is closed until you open it, so only the people you list can sign in.
-- **Room for more than one household.** Host Spencer for relatives or friends too. Each household has its own people, data, currency (euro, pound or denar), number format and time zone, and can't see the others.
+- **Room for more than one household.** Host Spencer for relatives or friends too. Each household has its own people and data, any currency in the world, its own number and date format and time zone, and can't see the others.
 - **The month at a glance.** Income, spent and what's left; a chart by category; who spent what; and every spending, day by day.
 - **A budget that keeps you honest.** Every category belongs to one of four buckets: needs, wants, savings & investments, and emergency. Each bucket has a target share of your income, and Month and Year show how you're doing against it.
 - **The year in one screen.** Spending month by month, by category and by person.

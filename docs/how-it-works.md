@@ -20,6 +20,8 @@ Each person belongs to a household: a row in `groups`. The migrations create one
 
 A spending has an amount, a category, a date, an optional note and the person who entered it. The database fills in the household and the person from the session, so a client can't choose them.
 
+An amount can be typed either way, 12,50 or 12.50. Where it could mean two things, such as 1.234 in a household that writes 1,234.50, the form asks instead of guessing (`lib/amount-input.ts`). Amounts are stored with three decimals, for the currencies that need them, such as dinars (`0015_three_decimals`).
+
 Tap the pencil on any spending, in the month's list or inside a bucket, to edit it; the bin icon deletes it. Anyone in the household can edit or delete any spending (`0006_edit_spendings`), but the author never changes. When a spending moves to another category, a trigger moves it to that category's bucket too.
 
 ## Income

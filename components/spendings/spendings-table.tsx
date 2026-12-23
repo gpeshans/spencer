@@ -60,7 +60,7 @@ export function SpendingsTable({
             </td>
             {withPeople && (
               <td className={cn(CELL, '@3xl:min-w-36')}>
-                <span className="block max-w-32 truncate">{spending.authorName}</span>
+                <span className="block max-w-28 truncate @3xl:max-w-32">{spending.authorName}</span>
               </td>
             )}
             <td className={cn(CELL, 'text-right font-medium whitespace-nowrap tabular-nums')}>{formatMoney(spending.amount, household)}</td>

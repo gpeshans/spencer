@@ -1,7 +1,9 @@
 import { Font, renderToBuffer } from '@react-pdf/renderer';
 
 import type { ReportDocument } from '../report/document';
+import type { FormatOptions } from '../report/format';
 import { ReportPdf } from './document';
+import { drawable } from './format';
 
 export interface PdfFonts {
   /** Path to a TTF or WOFF file for body text. */
@@ -10,9 +12,8 @@ export interface PdfFonts {
   bold: string;
 }
 
-export interface PdfOptions {
-  /** BCP 47, e.g. de-DE: how numbers and dates read. */
-  locale: string;
+/** The locale says how numbers and dates read. */
+export interface PdfOptions extends Pick<FormatOptions, 'locale' | 'formatMoney'> {
   /** When the data was read (ISO 8601), shown as "Data as of …". */
   asOf?: string;
   /** IANA time zone for "Data as of", e.g. Europe/Berlin. */
@@ -52,7 +53,7 @@ function asOfText({ asOf, locale, timeZone }: PdfOptions): string | null {
   if (!asOf) return null;
   const date = new Date(asOf);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone && { timeZone }) }).format(date);
+  return drawable(new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone && { timeZone }) }).format(date));
 }
 
 /**
@@ -65,6 +66,7 @@ export async function renderReportPdf(report: ReportDocument, options: PdfOption
     Font.registerHyphenationCallback((word) => [word]);
     hyphenationOff = true;
   }
-  const look = { locale: options.locale, family: familyFor(options.fonts), asOf: asOfText(options), brand: options.brand ?? null };
+  const { locale, formatMoney, brand = null } = options;
+  const look = { locale, formatMoney, family: familyFor(options.fonts), asOf: asOfText(options), brand };
   return renderToBuffer(<ReportPdf report={report} look={look} />);
 }

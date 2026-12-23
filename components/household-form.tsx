@@ -6,7 +6,10 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CURRENCIES, LOCALES, type HouseholdInput } from '@/lib/households';
+import { CURRENCIES } from '@/lib/currencies';
+import { formatDayHeading, formatMoney, todayISO } from '@/lib/format';
+import type { HouseholdInput } from '@/lib/households';
+import { LOCALE_GROUPS, LOCALES } from '@/lib/locales';
 import { send } from '@/lib/send';
 import { cn } from '@/lib/utils';
 
@@ -68,9 +71,11 @@ export function HouseholdForm({
         id={`${id}-currency`}
         label="Currency"
         value={values.currency}
-        options={CURRENCIES}
+        offered={CURRENCIES.map(({ value }) => value)}
         onChange={(currency) => set({ currency })}
-      />
+      >
+        <Options options={CURRENCIES} />
+      </Select>
       {!isNew && values.currency !== initial.currency && (
         <p className="-mt-2 text-xs text-muted-foreground">
           Amounts already saved keep their number: 100 {initial.currency} becomes 100 {values.currency}.
@@ -80,16 +85,28 @@ export function HouseholdForm({
         id={`${id}-locale`}
         label="Numbers and dates"
         value={values.locale}
-        options={LOCALES}
+        offered={LOCALES}
         onChange={(locale) => set({ locale })}
-      />
+      >
+        {LOCALE_GROUPS.map(({ label, locales }) => (
+          <optgroup key={label} label={label}>
+            <Options options={locales} />
+          </optgroup>
+        ))}
+      </Select>
+      {/* The server may still be on another day than the browser. */}
+      <p className="-mt-2 text-xs text-muted-foreground" suppressHydrationWarning>
+        For example, {formatMoney(1234.5, values)} on {formatDayHeading(todayISO(values.timeZone), values.locale)}.
+      </p>
       <Select
         id={`${id}-time-zone`}
         label="Time zone"
         value={values.timeZone}
-        options={timeZones.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') }))}
+        offered={timeZones}
         onChange={(timeZone) => set({ timeZone })}
-      />
+      >
+        <Options options={timeZones.map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') }))} />
+      </Select>
       <div className="flex gap-2">
         {onCancel && (
           <Button type="button" variant="outline" className="h-10 flex-1" disabled={pending} onClick={onCancel}>
@@ -104,22 +121,23 @@ export function HouseholdForm({
   );
 }
 
-/** A native select: on a phone it opens the system picker, which suits the long time zone list. */
+/** A native select: on a phone it opens the system picker, which suits these long lists. */
 function Select({
   id,
   label,
   value,
-  options,
+  offered,
   onChange,
+  children,
 }: {
   id: string;
   label: string;
   value: string;
-  options: readonly { value: string; label: string }[];
+  offered: readonly string[];
   onChange: (value: string) => void;
+  /** An <option> for each value offered. */
+  children: React.ReactNode;
 }) {
-  // A value set in the database that isn't offered here stays selectable.
-  const known = options.some((option) => option.value === value);
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -129,13 +147,18 @@ function Select({
         onChange={(event) => onChange(event.target.value)}
         className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:pointer-fine:text-sm"
       >
-        {!known && <option value={value}>{value}</option>}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        {/* A value set in the database that isn't offered here stays selectable. */}
+        {!offered.includes(value) && <option value={value}>{value}</option>}
+        {children}
       </select>
     </div>
   );
+}
+
+function Options({ options }: { options: readonly { value: string; label: string }[] }) {
+  return options.map(({ value, label }) => (
+    <option key={value} value={value}>
+      {label}
+    </option>
+  ));
 }

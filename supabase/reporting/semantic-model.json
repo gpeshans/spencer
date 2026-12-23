@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-16T15:57:42.921Z",
-  "schemaHash": "ac7ad55b6e9abe3e34d9472925cb35111f2cb1495ed01b5ace4a90ccd584ad6e",
+  "generatedAt": "2026-12-23T01:14:40.502Z",
+  "schemaHash": "6d55023893f83fdebe7da310cd1b8643341ba5fc7f9728a22f21d34a4624f060",
   "schemas": [
     "reporting"
   ],
@@ -121,7 +121,7 @@
         },
         {
           "name": "amount",
-          "type": "numeric(12,2)",
+          "type": "numeric(15,3)",
           "description": "Income from that category for that month."
         }
       ]
@@ -143,7 +143,7 @@
         },
         {
           "name": "amount",
-          "type": "numeric(12,2)",
+          "type": "numeric(15,3)",
           "description": "Amount spent; always greater than 0."
         },
         {

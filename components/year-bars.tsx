@@ -63,7 +63,7 @@ export function YearBars({ data }: { data: { month: number; spent: number; incom
 /** The scale of amounts, short enough for a phone: "4K". */
 export function AmountAxis() {
   const { locale } = useHousehold();
-  const { format } = new Intl.NumberFormat(locale, { notation: 'compact' });
+  const { format } = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 2 });
   return <YAxis width="auto" tickLine={false} axisLine={false} tickMargin={4} tickCount={4} tickFormatter={(value: number) => format(value)} />;
 }
 

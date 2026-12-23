@@ -87,8 +87,8 @@ describe.skipIf(!dockerAvailable())('migration 0014: finding spendings', () => {
   });
 
   it('counts and adds up exactly what it finds', async () => {
-    expect(await sum(IN_2025)).toEqual({ count: '5', total: '231.60' });
-    expect(await sum({ ...IN_2025, former_members: 'true' })).toEqual({ count: '1', total: '120.00' });
+    expect(await sum(IN_2025)).toEqual({ count: '5', total: '231.600' });
+    expect(await sum({ ...IN_2025, former_members: 'true' })).toEqual({ count: '1', total: '120.000' });
     expect(await sum({ search: 'nothing like it' })).toEqual({ count: '0', total: '0' });
   });
 

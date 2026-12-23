@@ -6,6 +6,7 @@ import { SignupSwitch } from '@/components/admin/signup-switch';
 import { PageTitle } from '@/components/page-title';
 import type { HouseholdPerson } from '@/lib/households';
 import { isSignupOpen, requireGroupContext } from '@/lib/session';
+import { timeZones } from '@/lib/time-zones';
 
 export const metadata: Metadata = { title: 'Households' };
 
@@ -34,7 +35,7 @@ export default async function AdminPage() {
       <HouseholdManager
         households={households}
         myEmail={profile.email}
-        timeZones={Intl.supportedValuesOf('timeZone')}
+        timeZones={timeZones()}
       />
     </div>
   );

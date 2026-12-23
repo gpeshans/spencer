@@ -20,6 +20,14 @@ describe('formatValue', () => {
     expect(formatValue(1234.5, money, { ...DE, compact: true })).toMatch(/^1\.235\s€$/);
   });
 
+  it("writes money the app's way, if it has one", () => {
+    const app = { ...DE, formatMoney: (amount: number, { compact }: { compact: boolean }) => `${amount} coins${compact ? ', short' : ''}` };
+    expect(formatValue('1234.5', money, app)).toBe('1234.5 coins');
+    expect(formatValue(1234.5, money, { ...app, compact: true })).toBe('1234.5 coins, short');
+    expect(formatValue(null, money, app)).toBe('—');
+    expect(formatValue(1234.5, { kind: 'number' }, app)).toBe('1.234,5');
+  });
+
   it('shows counts, numbers and percentages', () => {
     expect(formatValue(1234, { kind: 'count' }, DE)).toBe('1.234');
     expect(formatValue(2.5, { kind: 'count' }, DE)).toBe('3');
