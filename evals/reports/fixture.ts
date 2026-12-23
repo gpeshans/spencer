@@ -23,7 +23,7 @@ const OLGA = '5d1f5c3e-9a7b-4c1e-8f2a-0000000a1ea1';
 export type Member = 'Alice' | 'Ben';
 const MEMBER_IDS: Readonly<Record<Member, string>> = { Alice: ALICE, Ben: BEN };
 
-/** The default expense categories (migration 0005) the data uses: label and budget bucket. */
+/** The default expense categories (migration 0019) the data uses: label and budget bucket. */
 export const CATEGORIES = {
   groceries: { label: 'Groceries', bucket: 'needs' },
   dining: { label: 'Dining', bucket: 'wants' },

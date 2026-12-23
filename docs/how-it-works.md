@@ -44,10 +44,10 @@ Every expense category belongs to one of four **buckets**, which show how the in
 |---|---|
 | Needs | 50 % |
 | Wants | 30 % |
-| Savings & Investments | 15 % |
-| Emergency | 5 % |
+| Investments | 15 % |
+| Savings | 5 % |
 
-You choose each category's bucket and the monthly budget on the same screen; the four shares must add up to 100 %. A trigger copies the bucket onto each spending from its category, and the shares live in `bucket_targets` (`0004_buckets`, `0005_editable_categories`, `0016_starting_budget`).
+You choose each category's bucket and the monthly budget on the same screen; the four shares must add up to 100 %. A trigger copies the bucket onto each spending from its category, and the shares live in `bucket_targets` (`0004_buckets`, `0005_editable_categories`, `0016_starting_budget`, `0019_bucket_names`).
 
 ## Month and Year
 
@@ -140,7 +140,7 @@ lib/                     Supabase clients, session, categories, formatting, serv
 packages/report-engine/  the report engine, published separately as querybrief
 proxy.ts                 session refresh, the sign-in redirect and the start page (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
-supabase/migrations/     schema, row-level security and triggers (0001 → 0018)
+supabase/migrations/     schema, row-level security and triggers (0001 → 0019)
 supabase/reporting/      the semantic model the report planner reads
 evals/reports/           the report evaluation: questions, made-up data, grading
 scripts/                 report model, smoke-test and evaluation commands

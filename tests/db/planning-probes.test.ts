@@ -79,7 +79,7 @@ describe.skipIf(!dockerAvailable())('the code-built probes of stages 1 and 2', (
 
   it('lists only the values of the household in scope', async () => {
     const [spent] = await prepared.db.admin`
-      select distinct c.label, c.bucket
+      select distinct c.label, initcap(c.bucket::text) as bucket
       from public.spendings s
       join public.categories c on c.group_id = s.group_id and c.kind = 'expense' and c.key = s.category
       where s.group_id = ${FAMILY}`;
@@ -94,7 +94,7 @@ describe.skipIf(!dockerAvailable())('the code-built probes of stages 1 and 2', (
     });
     expect(await valuesOf(OTHER)).toEqual({
       category: ['Groceries'],
-      bucket: ['needs'],
+      bucket: ['Needs'],
       member: ['Bob'],
       income_category: ['Salary'],
     });

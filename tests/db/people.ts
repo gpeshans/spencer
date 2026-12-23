@@ -46,6 +46,12 @@ export const ACCEPT = 'select public.accept_invite($1)';
 export const NOT_YOURS = '42501: Not authorized';
 export const GONE = 'P0002: This invite link no longer works. Ask for a new one.';
 
+/** The buckets' names from before migration 0019, for a test that runs an older migration. */
+export const oldBucketNames = async (tx: Tx) => {
+  await tx`alter type public.bucket rename value 'savings' to 'emergency'`;
+  await tx`alter type public.bucket rename value 'investments' to 'savings'`;
+};
+
 export const signUp = async (tx: Tx, email: string | null) => {
   const id = randomUUID();
   await tx`insert into auth.users (id, email, raw_user_meta_data) values (${id}, ${email}, ${tx.json({ full_name: 'Nina' })})`;

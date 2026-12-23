@@ -496,7 +496,7 @@ Cost comes from a price table that includes cache pricing. beep-server's recorde
   - **Becomes a table instead:** more than 10 series, series in mixed formats, or more than 40 bars that aren't time (more than 40 over time become a line).
   - **Becomes bars instead:** a pie with more than 8 slices or a negative value.
 - **Colours.**
-  - The consumer passes labels and colours by dimension value. Spencer passes its category, bucket and member colours, and the bucket labels.
+  - The consumer passes labels and colours by dimension value. Spencer passes its category, bucket and member colours.
   - Other series take the consumer's `palette` in a fixed order, or the engine's own. Spencer passes one that starts from its logo and that colour-blind people can tell apart (`lib/chart-colors.test.ts`).
   - Only hex colours are accepted, because the app writes them into a style sheet.
 - **In the app** (`components/reports/report-*.tsx`):

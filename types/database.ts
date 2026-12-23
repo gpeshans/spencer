@@ -477,7 +477,7 @@ export interface Database {
       admin_remove_person: { Args: { old_email: string }; Returns: undefined };
     };
     Enums: {
-      bucket: 'needs' | 'wants' | 'savings' | 'emergency';
+      bucket: 'needs' | 'wants' | 'investments' | 'savings';
     };
     CompositeTypes: Record<string, never>;
   };

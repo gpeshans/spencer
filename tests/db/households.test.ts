@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ALICE, BOB, FAMILY, OTHER, prepareDatabase, type PreparedDatabase } from './fixtures';
 import { dockerAvailable } from './harness';
-import { as, inRollback, refused, signUp, type Tx } from './people';
+import { as, inRollback, oldBucketNames, refused, signUp, type Tx } from './people';
 
 /**
  * Migration 0011: an address joins the household the allow-list names, and only
@@ -64,6 +64,7 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
       await tx`alter table public.allowed_emails drop column group_id, drop column is_admin`;
       await tx`alter table public.groups drop column locale, drop column time_zone`;
       await tx`insert into public.allowed_emails (email) values ('Invited@example.test')`;
+      await oldBucketNames(tx);
       await tx.unsafe(migration);
       const rows = await tx`select email, group_id, is_admin from public.allowed_emails order by lower(email)`;
       expect([...rows]).toEqual([
@@ -87,8 +88,8 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
       expect(Object.fromEntries(targets.map(({ bucket, share }) => [bucket, share]))).toEqual({
         needs: 50,
         wants: 30,
-        savings: 15,
-        emergency: 5,
+        investments: 15,
+        savings: 5,
       });
     });
   });
@@ -106,6 +107,7 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
         const rows = await tx`select bucket || ' ' || target_pct::int as share from public.bucket_targets where group_id = ${id} order by bucket`;
         return rows.map(({ share }) => share).join(', ');
       };
+      await oldBucketNames(tx);
       // Everyone has left the last one, but what they recorded is still there.
       await tx`insert into public.spendings (group_id, user_id, amount, category, bucket) values (${left}, ${ALICE}, 5, 'groceries', 'needs')`;
       await tx`
@@ -119,6 +121,61 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
       expect(await budget(joined)).toBe(OLD);
       expect(await budget(left)).toBe(OLD);
       expect(await budget(FAMILY)).toBe(OLD);
+    });
+  });
+
+  it('names the last two buckets Investments and Savings, and the category Savings moves along with its past', async () => {
+    const migration = readFileSync(new URL('../../supabase/migrations/0019_bucket_names.sql', import.meta.url), 'utf8');
+    await rolledBack(async (tx) => {
+      const elsewhere = (await as(tx, ALICE, CREATE, ['Savings are needs here', 'EUR', 'de-DE', 'Europe/Berlin']))[0]!.id as string;
+      // As before 0019: savings and investments share a bucket, and emergencies have their own.
+      await oldBucketNames(tx);
+      await tx`update public.categories set bucket = 'savings' where kind = 'expense' and key = 'savings'`;
+      await tx`
+        update public.bucket_targets
+        set target_pct = case bucket when 'needs' then 40 when 'wants' then 10 when 'savings' then 30 else 20 end`;
+      const spend = (household: string, category: string, amount: number) =>
+        tx`insert into public.spendings (group_id, user_id, category, amount, description) values (${household}, ${ALICE}, ${category}, ${amount}, 'Aside')`;
+      await spend(FAMILY, 'savings', 1);
+      await spend(FAMILY, 'investments', 2);
+      await spend(FAMILY, 'emergency', 3);
+      await spend(elsewhere, 'savings', 4);
+      await tx`update public.categories set bucket = 'needs' where group_id = ${elsewhere} and kind = 'expense' and key = 'savings'`;
+      await spend(elsewhere, 'savings', 5);
+      await spend(FAMILY, 'dining', 6);
+
+      const aside = async () => {
+        const rows = await tx`select amount::int, category, bucket from public.spendings where description = 'Aside' order by amount`;
+        return rows.map(({ amount, category, bucket }) => `${amount} ${category}: ${bucket}`);
+      };
+      const others = () => tx`select * from public.spendings where description is distinct from 'Aside' order by id`;
+      expect(await aside()).toEqual(['1 savings: savings', '2 investments: savings', '3 emergency: emergency', '4 savings: savings', '5 savings: needs', '6 dining: wants']);
+      const untouched = [...(await others())];
+
+      await tx`set local role postgres`;
+      // The second time, it changes nothing.
+      for (const time of ['first', 'second']) {
+        await tx.unsafe(migration);
+        expect(await aside(), time).toEqual([
+          '1 savings: savings',
+          '2 investments: investments',
+          '3 emergency: savings',
+          // This household had moved the category itself, so only the name changes.
+          '4 savings: investments',
+          '5 savings: needs',
+          '6 dining: wants',
+        ]);
+        const goals = await tx`select bucket, target_pct::int as share from public.bucket_targets where group_id = ${FAMILY} order by bucket`;
+        expect(goals.map(({ bucket, share }) => `${bucket} ${share}`), time).toEqual(['needs 40', 'wants 10', 'investments 30', 'savings 20']);
+      }
+      await tx`reset role`;
+      expect([...(await others())]).toEqual(untouched);
+
+      // Reports name them the way people see them.
+      for (const view of ['categories', 'spendings', 'bucket_targets']) {
+        const names = await tx`select distinct bucket from ${tx(`reporting.${view}`)} where bucket is not null order by 1`;
+        expect(names.map(({ bucket }) => bucket), view).toEqual(['Investments', 'Needs', 'Savings', 'Wants']);
+      }
     });
   });
 
