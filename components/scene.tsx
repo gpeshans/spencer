@@ -15,7 +15,7 @@ export function Scene({ title, children }: { title: string; children: React.Reac
         <Logo className="-mx-1.5 size-10" />
         <Wordmark className="text-2xl" />
       </header>
-      <div className="relative mt-14 min-h-44 flex-1 tablet:mt-20 tablet:landscape:mt-12 tablet:landscape:ml-[env(safe-area-inset-left)] lg:landscape:mt-20 lg:landscape:ml-8">
+      <div className="relative mt-14 min-h-32 flex-1 tablet:mt-20 tablet:landscape:mt-12 tablet:landscape:ml-[env(safe-area-inset-left)] lg:landscape:mt-20 lg:landscape:ml-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- a drawing has nothing to optimise */}
         <img src={house.src} alt="" fetchPriority="high" className="absolute size-full object-contain object-bottom" />
       </div>

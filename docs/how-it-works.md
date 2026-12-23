@@ -105,6 +105,8 @@ Reports answer a question in plain language with a report: a headline, short ins
   - Anthropic sees report questions, their query results, and your category, bucket and person names, and only when someone runs a report.
   - Braintrust, if you set it up, sees report metadata only: models, stages, tokens, cost and timing.
 
+  The privacy notice says the same to the people who sign in. Change it (`app/(legal)/privacy/page.tsx`) when this list changes.
+
 ## Phones, tablets and computers
 
 Below 600 px, Spencer has a header, one column and a bar at the bottom. From 600 px, which takes in tablets and phones held sideways, a narrow sidebar with icons replaces both. From 1024 px the sidebar is wide enough for names, and Month and Year use two columns. The widths are in `app/globals.css` (`--breakpoint-tablet`), and lists and charts follow the width of their own column rather than the screen's. On Spendings, the list becomes a table once its column has room for one.
@@ -131,6 +133,7 @@ app/
     reports/             Reports: ask a question, read a report
   api/reports/           report runs: start, follow, answer, approve, reject, PDF
   api/export/            spendings and income as Excel files
+  (legal)/               terms of use and privacy notice, for anyone to read
   login/                 Google sign-in
   auth/callback/         the sign-in code exchange and the allow-list check
   invite/                where an invite link leads

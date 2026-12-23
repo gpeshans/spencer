@@ -7,6 +7,7 @@ import { PageTitle } from '@/components/page-title';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { initialsFrom } from '@/lib/format';
 import { memberName } from '@/lib/members';
+import { getOperator } from '@/lib/operator';
 import { requireGroupContext } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Account' };
@@ -64,6 +65,13 @@ export default async function AccountPage() {
           </DeleteAccountButton>
         )}
       </section>
+
+      {getOperator() && (
+        <p className="-my-3 flex flex-wrap gap-x-6 text-sm text-muted-foreground *:py-3 *:underline *:underline-offset-4">
+          <Link href="/terms">Terms of use</Link>
+          <Link href="/privacy">Privacy notice</Link>
+        </p>
+      )}
     </div>
   );
 }
