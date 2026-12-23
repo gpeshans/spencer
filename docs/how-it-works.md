@@ -129,3 +129,5 @@ docs/                    these guides, the report engine spec and the README ima
 ```
 
 The app is a PWA: you can install it on a phone, a tablet or a computer, but it has no offline mode.
+
+The installed app starts with a splash screen, the house at night, which goes as soon as the page is ready (`components/splash.tsx`, `.splash` in `app/globals.css`). iPhones and iPads show the same picture while they wait for the page, as an image made for their exact screen (`lib/splash.ts`). A new screen size needs a line there and `npm run brand:assets`.

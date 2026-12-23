@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import { headers } from 'next/headers';
 
+import { Splash } from '@/components/splash';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { STARTUP_IMAGES } from '@/lib/splash';
@@ -45,8 +46,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // The Proxy sets a per-request CSP nonce on the request headers; next-themes
-  // needs it so its pre-hydration inline script is allowed under the CSP.
+  // The Proxy sets a per-request CSP nonce on the request headers. The inline
+  // scripts of the splash and next-themes are only allowed to run with it.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html
@@ -55,6 +56,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable} h-full antialiased`}
     >
       <body className="min-h-dvh bg-background text-foreground">
+        <Splash nonce={nonce} />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
