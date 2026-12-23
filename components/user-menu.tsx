@@ -39,7 +39,7 @@ export function UserMenu({
   members: GroupMember[];
   isOwner: boolean;
   isAdmin: boolean;
-  /** This copy has terms, a privacy notice and a contact page. */
+  /** This copy has terms and a privacy notice. */
   hasTerms: boolean;
   /** At the foot of the sidebar, which already lists the pages. */
   inSidebar?: boolean;
@@ -216,11 +216,10 @@ export function UserMenu({
                 {signingOut ? 'Signing out…' : 'Sign out'}
               </Menu.Item>
               {hasTerms && (
-                <div className="mt-1 flex justify-between px-1 text-xs text-muted-foreground">
+                <div className="mt-1 flex gap-3 px-1 text-xs text-muted-foreground">
                   {[
                     ['/terms', 'Terms'],
                     ['/privacy', 'Privacy'],
-                    ['/contact', 'Contact'],
                   ].map(([href, label]) => (
                     <Menu.Item
                       key={href}

@@ -85,6 +85,10 @@ describe('the login page', () => {
     expect(await page()).toContain('set up your household');
   });
 
+  it('ends with the copyright line', async () => {
+    expect(await page()).toMatch(/<footer.*Spencer - The Family AI Finance Buddy.*<\/footer>/);
+  });
+
   describe('the terms', () => {
     afterEach(() => vi.unstubAllEnvs());
 
@@ -95,14 +99,11 @@ describe('the login page', () => {
       expect(html).toContain('By continuing, you accept the');
       expect(html).toMatch(/<a [^>]*href="\/terms"[^>]*>Terms of use<\/a>/);
       expect(html).toMatch(/<a [^>]*href="\/privacy"[^>]*>Privacy notice<\/a>/);
-      expect(html).toMatch(/<footer.*Ada Example.*href="\/contact"/);
     });
 
     it("aren't mentioned where nobody has said who runs this copy", async () => {
       vi.stubEnv('OPERATOR_NAME', undefined);
-      const html = await page();
-      expect(html).not.toContain('By continuing');
-      expect(html).not.toContain('<footer');
+      expect(await page()).not.toContain('By continuing');
     });
   });
 
