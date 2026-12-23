@@ -103,6 +103,7 @@ export default function PrivacyPage() {
           </li>
           <li>What each report cost stays, without your name.</li>
           <li>Deleted data can remain in backups for up to 30 days.</li>
+          <li>Google keeps Spencer on the list of apps connected to your Google account until you remove it there.</li>
         </ul>
       </LegalSection>
 
