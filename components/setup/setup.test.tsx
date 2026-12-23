@@ -36,7 +36,7 @@ it('counts three steps, and the end is not one of them', () => {
 });
 
 describe('the budget', () => {
-  const page = (income: number, initial: Shares = { needs: 50, wants: 30, savings: 15, emergency: 5 }) =>
+  const page = (income: number, initial: Shares = { needs: 50, wants: 30, investments: 15, savings: 5 }) =>
     renderToStaticMarkup(
       <HouseholdProvider household={{ currency: 'EUR', locale: 'en-GB', timeZone: 'Europe/Berlin' }}>
         <CategoriesProvider
@@ -67,7 +67,7 @@ describe('the budget', () => {
   it("can't be saved until it adds up", () => {
     const button = (html: string) => /<button[^>]*type="submit"[^>]*>/.exec(html)![0];
     expect(button(page(4200))).not.toContain('disabled=""');
-    const short = page(4200, { needs: 40, wants: 30, savings: 15, emergency: 5 });
+    const short = page(4200, { needs: 40, wants: 30, investments: 15, savings: 5 });
     expect(short).toContain('10% left to plan');
     expect(button(short)).toContain('disabled=""');
   });

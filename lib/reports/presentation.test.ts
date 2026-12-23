@@ -30,12 +30,20 @@ describe('reportStyles', () => {
     expect(styles.category).toEqual({ Groceries: { color: '#2f9e44' } });
     expect(styles.income_category).toEqual({ Salary: { color: '#1c7ed6' } });
     expect(styles.bucket).toMatchObject({
-      needs: { label: 'Needs', color: '#1971c2' },
-      savings: { label: 'Savings & Investments' },
+      Needs: { color: '#1971c2' },
+      Wants: { color: '#e09a00' },
+      Investments: { color: '#12a177' },
+      Savings: { color: '#e24a2b' },
     });
     // Slots by join order, as on the member charts; a member without a display name has none to match.
     expect(styles.member).toEqual({ Ada: { color: '#ae3ec9' }, Bob: { color: '#d6336c' } });
   });
+});
+
+it('leaves the buckets of older reports the names they were written with', async () => {
+  const { bucket } = await reportStyles();
+  expect(bucket!.savings).toEqual({ label: 'Savings & Investments', color: bucket!.Investments!.color });
+  expect(bucket!.emergency).toEqual({ label: 'Emergency', color: bucket!.Savings!.color });
 });
 
 describe('reportVocabulary', () => {

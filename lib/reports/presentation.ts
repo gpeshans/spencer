@@ -4,7 +4,7 @@ import type { SemanticModel } from 'report-engine';
 // The light entry: no SQL parser, database driver or LLM client in the pages' bundles.
 import { buildVocabulary, isColor, type ReportStyles, type ReportVocabulary, type ValueStyle } from 'report-engine/report';
 
-import { BUCKETS, type CategoryDTO } from '@/lib/categories';
+import { BUCKET_BY_KEY, BUCKETS, type CategoryDTO } from '@/lib/categories';
 import { getCategories } from '@/lib/categories-data';
 import { MEMBER_COLORS } from '@/lib/members';
 import { getGroupContext } from '@/lib/session';
@@ -53,17 +53,29 @@ export function reportVocabulary(): ReportVocabulary {
 const byLabel = (categories: readonly CategoryDTO[]): Record<string, ValueStyle> =>
   Object.fromEntries(categories.filter((category) => isColor(category.color)).map((category) => [category.label, { color: category.color }]));
 
+const { needs, wants, investments, savings } = BUCKET_BY_KEY;
+
 /**
- * Labels and colours by the semantic model's dimension names. The reporting
- * views name categories by label and members by display name; buckets keep
- * their keys, shown by their labels.
+ * Reports from before migration 0019 hold the buckets' keys of that time, in
+ * lower case. They keep the names they were written with: their text uses them too.
+ */
+const OLD_BUCKETS: Record<string, ValueStyle> = {
+  needs: { label: 'Needs', color: needs.color },
+  wants: { label: 'Wants', color: wants.color },
+  savings: { label: 'Savings & Investments', color: investments.color },
+  emergency: { label: 'Emergency', color: savings.color },
+};
+
+/**
+ * Colours by the semantic model's dimension names. The reporting views name
+ * categories and buckets by label, and members by display name.
  */
 export async function reportStyles(): Promise<ReportStyles> {
   const [{ expense, income }, context] = await Promise.all([getCategories(), getGroupContext()]);
   return {
     category: byLabel(expense),
     income_category: byLabel(income),
-    bucket: Object.fromEntries(BUCKETS.map((bucket) => [bucket.key, { label: bucket.label, color: bucket.color }])),
+    bucket: { ...OLD_BUCKETS, ...Object.fromEntries(BUCKETS.map(({ label, color }) => [label, { color }])) },
     // The same slots as the app's member charts: by position in the group (join order).
     member: Object.fromEntries(
       (context?.members ?? []).flatMap((member, index) =>

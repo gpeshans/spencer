@@ -328,6 +328,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0016_starting_budget` | A new household's budget starts at 50 / 30 / 15 / 5 %. Households with people in them keep theirs. |
 | `0017_report_scope_check` | Brings databases that applied an earlier version of `0008` to the current check of a report's signed household. |
 | `0018_delete_account` | People can delete their account, or a household they are alone in. What they recorded in a shared household stays. |
+| `0019_bucket_names` | Renames two buckets: "Savings & Investments" to Investments, and "Emergency" to Savings. The category Savings moves to the bucket of that name, past months included. Deploy the new code right after it. |
 
 ### Environment variables
 

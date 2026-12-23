@@ -14,7 +14,7 @@ import { iconByName } from '@/lib/category-icons';
 // how income is distributed vs. targets. The set is fixed; labels + targets are
 // editable (bucket_targets), and categories move between them.
 
-export type BucketKey = 'needs' | 'wants' | 'savings' | 'emergency';
+export type BucketKey = 'needs' | 'wants' | 'investments' | 'savings';
 
 export type Bucket = {
   key: BucketKey;
@@ -30,8 +30,8 @@ export type Bucket = {
 export const BUCKETS: Bucket[] = [
   { key: 'needs', label: 'Needs', color: '#1971c2', defaultTargetPct: 50 },
   { key: 'wants', label: 'Wants', color: '#e09a00', defaultTargetPct: 30 },
-  { key: 'savings', label: 'Savings & Investments', color: '#12a177', defaultTargetPct: 15 },
-  { key: 'emergency', label: 'Emergency', color: '#e24a2b', defaultTargetPct: 5 },
+  { key: 'investments', label: 'Investments', color: '#12a177', defaultTargetPct: 15 },
+  { key: 'savings', label: 'Savings', color: '#e24a2b', defaultTargetPct: 5 },
 ];
 
 export const BUCKET_BY_KEY = Object.fromEntries(BUCKETS.map((b) => [b.key, b])) as Record<
@@ -126,7 +126,7 @@ export function compareCategories(
 
 // ── Default seed lists ────────────────────────────────────────────────────────
 // Fallback used only when a group has no categories yet. Mirrors the seed in
-// supabase/migrations/0005_editable_categories.sql.
+// supabase/migrations/0019_bucket_names.sql.
 export const DEFAULT_EXPENSE_CATEGORIES: CategoryDTO[] = [
   { kind: 'expense', key: 'groceries', label: 'Groceries', iconName: 'shopping-cart', color: '#2f9e44', bucket: 'needs', sort: 10, active: true },
   { kind: 'expense', key: 'dining', label: 'Dining', iconName: 'utensils-crossed', color: '#e8590c', bucket: 'wants', sort: 20, active: true },
@@ -139,8 +139,8 @@ export const DEFAULT_EXPENSE_CATEGORIES: CategoryDTO[] = [
   { kind: 'expense', key: 'kids', label: 'Kids', iconName: 'baby', color: '#9c6644', bucket: 'needs', sort: 90, active: true },
   { kind: 'expense', key: 'travel', label: 'Travel', iconName: 'plane', color: '#15aabf', bucket: 'wants', sort: 100, active: true },
   { kind: 'expense', key: 'savings', label: 'Savings', iconName: 'piggy-bank', color: '#099268', bucket: 'savings', sort: 110, active: true },
-  { kind: 'expense', key: 'investments', label: 'Investments', iconName: 'trending-up', color: '#3b5bdb', bucket: 'savings', sort: 120, active: true },
-  { kind: 'expense', key: 'emergency', label: 'Emergency', iconName: 'umbrella', color: '#c2255c', bucket: 'emergency', sort: 130, active: true },
+  { kind: 'expense', key: 'investments', label: 'Investments', iconName: 'trending-up', color: '#3b5bdb', bucket: 'investments', sort: 120, active: true },
+  { kind: 'expense', key: 'emergency', label: 'Emergency', iconName: 'umbrella', color: '#c2255c', bucket: 'savings', sort: 130, active: true },
   { kind: 'expense', key: 'other', label: 'Other', iconName: 'more-horizontal', color: '#868e96', bucket: 'wants', sort: 140, active: true },
 ];
 

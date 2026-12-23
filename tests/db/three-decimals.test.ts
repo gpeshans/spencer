@@ -40,7 +40,10 @@ describe.skipIf(!dockerAvailable())('migration 0015: amounts with three decimals
     const before = [await rows(amounts), await rows(views)];
     await prepared.db.admin.begin(async (tx) => {
       await tx`set local role postgres`;
-      await tx.unsafe(readFileSync(path.resolve('supabase/migrations/0015_three_decimals.sql'), 'utf8'));
+      // 0019 changes the same view after it.
+      for (const name of ['0015_three_decimals', '0019_bucket_names']) {
+        await tx.unsafe(readFileSync(path.resolve(`supabase/migrations/${name}.sql`), 'utf8'));
+      }
     });
     expect([await rows(amounts), await rows(views)]).toEqual(before);
     for (const view of ['reporting.spendings', 'reporting.monthly_income']) {

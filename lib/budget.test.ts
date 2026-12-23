@@ -44,8 +44,8 @@ describe('nudgedShare', () => {
   });
 });
 
-it('starts a household with the shares of migration 0016, which add up', () => {
+it('starts a household with the shares of migration 0019, which add up', () => {
   const shares = Object.fromEntries(BUCKETS.map((bucket) => [bucket.key, bucket.defaultTargetPct])) as Shares;
-  expect(shares).toEqual({ needs: 50, wants: 30, savings: 15, emergency: 5 });
+  expect(shares).toEqual({ needs: 50, wants: 30, investments: 15, savings: 5 });
   expect(totalShare(shares)).toBe(100);
 });

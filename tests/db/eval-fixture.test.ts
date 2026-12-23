@@ -67,7 +67,8 @@ describe.skipIf(!dockerAvailable())('the eval fixture, through the reporting vie
       );
     expect(await by('category_label')).toEqual(totalsBy(last, (expense) => CATEGORIES[expense.category].label));
     expect(await by('member_name')).toEqual(totalsBy(last, (expense) => expense.member));
-    expect(await by('bucket')).toEqual(totalsBy(last, (expense) => CATEGORIES[expense.category].bucket));
+    const shown = (bucket: string) => bucket.charAt(0).toUpperCase() + bucket.slice(1);
+    expect(await by('bucket')).toEqual(totalsBy(last, (expense) => shown(CATEGORIES[expense.category].bucket)));
   });
 
   it('has the standing income the fixture works out, month by month', async () => {
