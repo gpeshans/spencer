@@ -13,6 +13,12 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
 
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/year-wide-dark.png">
+    <img src="docs/assets/screenshots/year-wide-light.png" width="93%" alt="The Year screen on a computer, for 2026: income €50,400, spent €42,674.75 and saved €7,725.25, each month's spending against its income, the budget buckets against their goals, and a table of categories by month in which the months above average are shaded.">
+  </picture>
+</p>
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/add-dark.png">
     <img src="docs/assets/screenshots/add-light.png" width="23%" alt="The Add spending screen: an amount of €24.90, the Groceries category picked from a grid of categories, and the note Bakery.">
   </picture>
@@ -22,14 +28,14 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/year-dark.png">
-    <img src="docs/assets/screenshots/year-light.png" width="23%" alt="The Year screen for 2026: income, spent and saved, a bar chart of spending by month, and the budget buckets against their goals.">
+    <img src="docs/assets/screenshots/year-light.png" width="23%" alt="The Year screen for 2026: income, spent and saved, a bar chart of each month's spending against its income, and the budget buckets against their goals.">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/settings-dark.png">
-    <img src="docs/assets/screenshots/settings-light.png" width="23%" alt="The Categories &amp; budget screen: target shares of income for the four buckets, adding up to 100%, and the list of expense categories with their buckets.">
+    <img src="docs/assets/screenshots/settings-light.png" width="23%" alt="The Categories &amp; budget screen: the monthly budget, with each of the four buckets' share of the income in percent and in euros.">
   </picture>
 </p>
-<p align="center"><sub>Adding a spending, the month, the year, and the categories and budget. All the data is made up.</sub></p>
+<p align="center"><sub>The year on a computer; on a phone, adding a spending, the month, the year, and the budget. All the data is made up.</sub></p>
 
 ## What it does
 
