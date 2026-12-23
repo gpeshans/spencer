@@ -36,7 +36,7 @@ function SheetContent({ className, children, ...props }: ComponentProps<typeof D
             // SheetActions bring their own bottom padding. A field that gets the focus stays clear of them.
             'has-data-[slot=sheet-actions]:pb-0 has-data-[slot=sheet-actions]:scroll-pb-24',
             'pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgb(0_0_0/0.12)]',
-            'transition-[translate,scale,opacity] duration-200 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full',
+            'transition-[translate,scale,opacity] duration-200 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full motion-reduce:transition-none',
             'tablet:relative tablet:max-h-full tablet:w-full tablet:max-w-lg tablet:rounded-2xl tablet:border tablet:pb-5 tablet:shadow-2xl',
             'tablet:data-[ending-style]:translate-y-0 tablet:data-[ending-style]:scale-95 tablet:data-[ending-style]:opacity-0',
             'tablet:data-[starting-style]:translate-y-0 tablet:data-[starting-style]:scale-95 tablet:data-[starting-style]:opacity-0',

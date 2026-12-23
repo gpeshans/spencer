@@ -153,7 +153,13 @@ function PageLink({
   children: React.ReactNode;
 }) {
   const look = cn(buttonVariants({ variant: 'outline', size: 'lg' }));
-  if (!isThere) return <span className={cn(look, 'opacity-40')}>{children}</span>;
+  if (!isThere) {
+    return (
+      <span role="link" aria-disabled="true" className={cn(look, 'opacity-40')}>
+        {children}
+      </span>
+    );
+  }
   const page = view.page + step;
   return (
     <Link

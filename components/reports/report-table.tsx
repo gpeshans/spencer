@@ -1,4 +1,7 @@
+'use client';
+
 import { formatValue, isNumeric, type FormatOptions, type ReportTable as Table } from 'report-engine/report';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -8,9 +11,23 @@ import { cn } from '@/lib/utils';
  * section says so itself.
  */
 export function ReportTable({ table, format, note = true }: { table: Table; format: FormatOptions; note?: boolean }) {
+  // Wider than its place: a keyboard scrolls what has the focus.
+  const [isCut, setIsCut] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = scroller.current!;
+    const observer = new ResizeObserver(() => setIsCut(element.scrollWidth > element.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto">
+      <div
+        ref={scroller}
+        {...(isCut && { role: 'group', 'aria-label': 'Table', tabIndex: 0 })}
+        className="overflow-x-auto rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-left text-muted-foreground">

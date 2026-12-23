@@ -99,7 +99,9 @@ function SectionCard({ section, format }: { section: ReportSection; format: Form
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle>{section.title}</CardTitle>
+        <CardTitle>
+          <h3>{section.title}</h3>
+        </CardTitle>
         {section.description && <CardDescription>{section.description}</CardDescription>}
         {section.verification === 'unverified' && (
           <CardAction>

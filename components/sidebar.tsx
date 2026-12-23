@@ -39,7 +39,7 @@ export function Sidebar({
   isAdmin: boolean;
 }) {
   return (
-    <div
+    <header
       className={cn(
         'sticky top-0 z-40 hidden h-dvh shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain bg-sidebar text-sidebar-foreground tablet:flex',
         '[scrollbar-color:var(--sidebar-border)_transparent] [scrollbar-width:thin]',
@@ -82,7 +82,7 @@ export function Sidebar({
       <div className="mt-auto px-2">
         <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} inSidebar />
       </div>
-    </div>
+    </header>
   );
 }
 
