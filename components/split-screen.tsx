@@ -16,7 +16,7 @@ export function SplitScreen({
 }) {
   return (
     <div className="lg:grid lg:grid-cols-[5fr_7fr]">
-      <div className="sticky top-0 hidden h-dvh flex-col bg-sidebar p-10 lg:flex">{panel}</div>
+      <header className="sticky top-0 hidden h-dvh flex-col bg-sidebar p-10 lg:flex">{panel}</header>
       <main
         className={cn(
           'mx-auto flex min-h-dvh w-full max-w-md flex-col gap-7 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] tablet:pt-10',

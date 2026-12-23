@@ -60,7 +60,7 @@ export function RunView({ run, presentation, sending, onAnswer, onApprove, onRej
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-base font-medium leading-snug">“{run.request}”</p>
+        <h1 className="text-base font-medium leading-snug">“{run.request}”</h1>
         <StatusBadge status={expired ? 'expired' : run.status} />
       </div>
 
@@ -120,7 +120,9 @@ function Question({ run, sending, onAnswer }: { run: RunState; sending: boolean;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{open.question}</CardTitle>
+        <CardTitle>
+          <h2>{open.question}</h2>
+        </CardTitle>
         <CardDescription>Your answer goes back into planning.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -182,7 +184,9 @@ function PlanReview({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{plan.title}</CardTitle>
+        <CardTitle>
+          <h2>{plan.title}</h2>
+        </CardTitle>
         <CardDescription>{plan.summary}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

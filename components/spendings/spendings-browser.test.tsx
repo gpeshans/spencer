@@ -79,6 +79,8 @@ describe('the Spendings page', () => {
     expect(pageLinks(page({ view: { ...view, page: 3 }, count: 120 }))).toEqual([to(2)]);
     // Two full pages: there is no third.
     expect(pageLinks(page({ view: { ...view, page: 2 }, count: 100 }))).toEqual([to(1)]);
+    // Said to be a link that can't be used, rather than left as loose text.
+    expect(page({ view, count: 120 })).toMatch(/<span role="link" aria-disabled="true"[^>]*>(?:<svg.*?<\/svg>)?\s*Previous/);
   });
 
   it('has no pages to turn when all of it fits on one', () => {

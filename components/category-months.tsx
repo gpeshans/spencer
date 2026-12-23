@@ -98,7 +98,7 @@ export function CategoryMonths({
                 </th>
                 {shown.map((month) => (
                   <th key={month} scope="col" className="p-0 font-normal">
-                    <Link href={`/overview?m=${isoDate(monthStart(month)).slice(0, 7)}`} prefetch={false} aria-label={long[month]} className={cn(CELL, LINK)}>
+                    <Link href={`/overview?m=${isoDate(monthStart(month)).slice(0, 7)}`} prefetch={false} title={long[month]} className={cn(CELL, LINK)}>
                       {short[month]}
                     </Link>
                   </th>
@@ -139,14 +139,13 @@ export function CategoryMonths({
                       }
                       const { start, end } = monthRange(monthStart(month));
                       const above = aboveAverage(amount, average);
-                      const name = `${label}, ${long[month]}: ${formatMoney(amount, household)}`;
+                      const exact = `${label}, ${long[month]}: ${formatMoney(amount, household)}`;
                       return (
                         <td key={month} className="p-0">
                           <Link
                             href={viewHref({ categories: [row.category], from: start, to: end })}
                             prefetch={false}
-                            title={name}
-                            aria-label={name}
+                            title={exact}
                             className={cn(CELL, LINK)}
                             style={above > 0 ? { background: shade(above) } : undefined}
                           >

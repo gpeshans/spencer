@@ -43,7 +43,7 @@ export function HouseholdManager({
       )}
 
       {households.map((household) => (
-        <section key={household.id} aria-label={household.name} className="flex min-w-0 flex-col gap-3 rounded-2xl border p-4">
+        <article key={household.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border p-4">
           {editing === household.id ? (
             <HouseholdForm
               initial={household}
@@ -77,7 +77,7 @@ export function HouseholdManager({
             ))}
           </ul>
           <AddPerson household={household} />
-        </section>
+        </article>
       ))}
     </div>
   );

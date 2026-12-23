@@ -150,9 +150,9 @@ export const DEFAULT_INCOME_CATEGORIES: CategoryDTO[] = [
   { kind: 'income', key: 'other', label: 'Other', iconName: 'coins', color: '#868e96', bucket: null, sort: 50, active: true },
 ];
 
-// ── Color contrast helper (unchanged) ────────────────────────────────────────
-// Readable text color (near-black or white) for a solid category-color fill —
-// picks whichever gives higher WCAG contrast, so chip labels stay legible.
+// ── Color contrast helper ────────────────────────────────────────────────────
+// Readable text color (black or white) for a solid category-color fill: whichever
+// gives higher WCAG contrast. One of them reaches 4.5 to 1 on every color there is.
 function channelLuminance(v: number): number {
   const s = v / 255;
   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -165,5 +165,5 @@ export function textOn(hex: string): string {
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   const whiteContrast = 1.05 / (L + 0.05);
   const blackContrast = (L + 0.05) / 0.05;
-  return blackContrast >= whiteContrast ? '#111827' : '#ffffff';
+  return blackContrast >= whiteContrast ? '#000000' : '#ffffff';
 }

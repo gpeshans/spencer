@@ -80,7 +80,7 @@ function Member({
       </div>
       {canManage && !confirming && (
         <div className="flex gap-2 pl-11">
-          <Button variant="outline" size="lg" aria-label={`Make ${name} the owner`} onClick={() => setConfirming('handOver')}>
+          <Button variant="outline" size="lg" aria-label={`Make owner: ${name}`} onClick={() => setConfirming('handOver')}>
             Make owner
           </Button>
           <Button variant="outline" size="lg" aria-label={`Remove ${name}`} onClick={() => setConfirming('remove')}>

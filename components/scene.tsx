@@ -11,10 +11,10 @@ import house from './house.svg';
 export function Scene({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="scene dark relative flex min-h-dvh flex-col bg-sidebar text-foreground tablet:landscape:grid tablet:landscape:grid-cols-2 tablet:landscape:grid-rows-[1fr_9dvh] lg:landscape:grid-cols-[7fr_5fr]">
-      <p className="absolute top-[calc(1rem+env(safe-area-inset-top))] left-[calc(1.25rem+env(safe-area-inset-left))] flex items-center gap-2 lg:top-8 lg:left-10">
+      <header className="absolute top-[calc(1rem+env(safe-area-inset-top))] left-[calc(1.25rem+env(safe-area-inset-left))] flex items-center gap-2 lg:top-8 lg:left-10">
         <Logo className="-mx-1.5 size-10" />
         <Wordmark className="text-2xl" />
-      </p>
+      </header>
       <div className="relative mt-14 min-h-44 flex-1 tablet:mt-20 tablet:landscape:mt-12 tablet:landscape:ml-[env(safe-area-inset-left)] lg:landscape:mt-20 lg:landscape:ml-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- a drawing has nothing to optimise */}
         <img src={house.src} alt="" fetchPriority="high" className="absolute size-full object-contain object-bottom" />

@@ -53,6 +53,13 @@ const split = (html: string) => {
 };
 
 describe('RunView', () => {
+  it('has the question as its main heading, whatever became of the run', () => {
+    for (const run of [base({ status: 'planning', stage: 'checking' }), base({ status: 'awaiting_approval', plan, pendingUntil: later }), base({ status: 'rejected' })]) {
+      const headings = [...render(run).matchAll(/<h1[^>]*>(.*?)<\/h1>/g)].map(([, text]) => text);
+      expect(headings, run.status).toEqual(['“How much did we spend per category in October?”']);
+    }
+  });
+
   it('shows where a working run is', () => {
     const html = render(base({ status: 'planning', stage: 'checking' }));
     expect(html).toContain('How much did we spend per category in October?');
