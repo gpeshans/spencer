@@ -95,11 +95,14 @@ describe('the login page', () => {
       expect(html).toContain('By continuing, you accept the');
       expect(html).toMatch(/<a [^>]*href="\/terms"[^>]*>Terms of use<\/a>/);
       expect(html).toMatch(/<a [^>]*href="\/privacy"[^>]*>Privacy notice<\/a>/);
+      expect(html).toMatch(/<footer.*Ada Example.*href="\/contact"/);
     });
 
     it("aren't mentioned where nobody has said who runs this copy", async () => {
       vi.stubEnv('OPERATOR_NAME', undefined);
-      expect(await page()).not.toContain('By continuing');
+      const html = await page();
+      expect(html).not.toContain('By continuing');
+      expect(html).not.toContain('<footer');
     });
   });
 

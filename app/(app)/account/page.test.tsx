@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requireGroupContext } from '@/lib/session';
 
@@ -26,22 +26,11 @@ const buttons = (html: string) => [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/s
 
 describe('the account page', () => {
   beforeEach(() => vi.clearAllMocks());
-  afterEach(() => vi.unstubAllEnvs());
 
   it('shows who is signed in, and has their data as a file', async () => {
     const html = await page();
     expect(html).toContain('ada@example.test');
     expect(buttons(html)).toContain('Download spendings and income');
-  });
-
-  it('leads to the terms and the privacy notice, if this copy has them', async () => {
-    vi.stubEnv('OPERATOR_NAME', undefined);
-    expect(await page()).not.toContain('href="/terms"');
-    vi.stubEnv('OPERATOR_NAME', 'Ada Example');
-    vi.stubEnv('OPERATOR_EMAIL', 'ada@example.test');
-    const html = await page();
-    expect(html).toContain('href="/terms"');
-    expect(html).toContain('href="/privacy"');
   });
 
   it('lets a member go, and says what stays', async () => {
