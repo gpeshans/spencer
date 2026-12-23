@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
+import { DeleteAccountButton } from '@/components/delete-account-button';
 import { HouseholdStep } from '@/components/setup/household-step';
 import { SetupScreen } from '@/components/setup/setup-screen';
 import { SignOutButton } from '@/components/sign-out-button';
@@ -38,7 +39,10 @@ export default async function WelcomePage() {
       />
       <div className="flex flex-col items-center text-center">
         <p className="text-xs break-all text-muted-foreground">Signed in as {authed.user.email}</p>
-        <SignOutButton>Use another account</SignOutButton>
+        <div className="flex flex-wrap justify-center">
+          <SignOutButton>Use another account</SignOutButton>
+          {!member && <DeleteAccountButton variant="link">Delete this account</DeleteAccountButton>}
+        </div>
       </div>
     </SetupScreen>
   );

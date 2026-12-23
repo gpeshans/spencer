@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { todayISO } from '@/lib/format';
 import { XLSX_TYPE } from '@/lib/xlsx';
 
-/** The two export addresses end to end. Only the session and the database are stand-ins. */
+/** The export addresses end to end. Only the session and the database are stand-ins. */
 
 type Row = Record<string, unknown>;
 type Answer = { data: Row[] | null; error: { code: string; message: string } | null };
@@ -42,6 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => supabase }))
 
 const { GET: getSpendings } = await import('@/app/api/export/spendings/route');
 const { GET: getIncome } = await import('@/app/api/export/income/route');
+const { GET: getAll } = await import('@/app/api/export/route');
 
 const household = { currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' };
 const spendings = (search = '') => getSpendings(new Request(`http://localhost/api/export/spendings${search}`));
@@ -155,5 +156,20 @@ describe('GET /api/export/income', () => {
       ['From', 'Category', 'Amount per month', 'Currency'],
       ['46023', 'Something else', '1234.5', 'EUR'],
     ]);
+  });
+});
+
+describe('GET /api/export', () => {
+  it('sends all spendings and the income, each on a sheet of its own', async () => {
+    const response = await getAll();
+    expect(response.headers.get('content-disposition')).toBe(`attachment; filename="spencer-data-${todayISO('Europe/Berlin')}.xlsx"`);
+    const file = unzipSync(new Uint8Array(await response.arrayBuffer()));
+    expect([...strFromU8(file['xl/workbook.xml']).matchAll(/<sheet name="(.*?)"/g)].map(([, name]) => name)).toEqual([
+      'Spendings',
+      'Monthly income',
+    ]);
+    expect(strFromU8(file['xl/worksheets/sheet1.xml'])).toContain('Bakery');
+    expect(strFromU8(file['xl/worksheets/sheet2.xml'])).toContain('Something else');
+    expect(database.asked.find(({ source }) => source === 'find_spendings')?.filters).toEqual({});
   });
 });

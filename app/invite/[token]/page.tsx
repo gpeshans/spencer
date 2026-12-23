@@ -37,11 +37,14 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const member = await getGroupContext();
   if (member?.group.id === invite.id) redirect('/');
   if (member) {
+    const { group, members, isAdmin } = member;
     return (
       <Scene title={`You’re invited to join ${invite.name}`}>
         <p className="text-muted-foreground">
-          You already belong to {member.group.name}, and you can be in one household at a time. To join {invite.name}, leave{' '}
-          {member.group.name} first.
+          You already belong to {group.name}, and you can be in one household at a time.
+          {/* An admin has to stay in theirs. */}
+          {!isAdmin &&
+            ` To join ${invite.name}, ${members.length === 1 ? 'delete' : 'leave'} ${group.name} first. Then open this link again.`}
         </p>
         <Link href="/household" className="-my-2 w-fit py-2 font-medium underline underline-offset-4">
           Go to your household

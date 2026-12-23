@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 export type Result = { error: string | null };
 
-/** The functions of migrations 0011 to 0013 raise these with a message meant to be read. */
+/** The functions of migrations 0011 to 0013 and 0018 raise these with a message meant to be read. */
 const READABLE = new Set(['22023', '23505', '42501', 'P0002']);
 
 type DatabaseError = { code: string; message: string };

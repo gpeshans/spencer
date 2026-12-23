@@ -1,19 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import type postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ALICE, BOB, FAMILY, OTHER, prepareDatabase, type PreparedDatabase } from './fixtures';
 import { dockerAvailable } from './harness';
+import { as, inRollback, refused, signUp, type Tx } from './people';
 
 /**
  * Migration 0011: an address joins the household the allow-list names, and only
  * an admin can manage households and people. Alice is made the admin here.
  */
-
-class Rollback extends Error {}
-type Tx = postgres.TransactionSql;
 
 describe.skipIf(!dockerAvailable())('migration 0011: households and their admin', () => {
   let prepared: PreparedDatabase;
@@ -27,44 +24,11 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
     await prepared?.db.stop();
   });
 
-  /** Runs in a transaction that is always rolled back. */
-  async function rolledBack<T>(run: (tx: Tx) => Promise<T>): Promise<T> {
-    let result: T | undefined;
-    await prepared.db.admin
-      .begin(async (tx) => {
-        result = await run(tx);
-        throw new Rollback();
-      })
-      .catch((error: unknown) => {
-        if (!(error instanceof Rollback)) throw error;
-      });
-    return result as T;
-  }
-
-  /** One statement as a signed-in user (or signed out), the way the Data API runs it. */
-  const as = (tx: Tx, user: string | null, statement: string, params: (string | null)[] = []) =>
-    tx.savepoint(async (sp) => {
-      await sp`select set_config('request.jwt.claims', ${JSON.stringify(user ? { sub: user } : {})}, true)`;
-      await sp.unsafe(`set local role ${user ? 'authenticated' : 'anon'}`);
-      const rows = await sp.unsafe(statement, params);
-      await sp.unsafe('reset role');
-      return rows as unknown as Record<string, unknown>[];
-    });
-
-  const refused = (tx: Tx, user: string | null, statement: string, params: (string | null)[] = []) =>
-    as(tx, user, statement, params).then(
-      () => 'allowed',
-      (error: { code?: string; message: string }) => `${error.code}: ${error.message}`,
-    );
+  const rolledBack = <T,>(run: (tx: Tx) => Promise<T>) => inRollback(prepared, run);
 
   const CREATE = 'select public.admin_save_household(null, $1, $2, $3, $4) as id';
   const ADD = 'select public.admin_add_person($1, $2)';
   const REMOVE = 'select public.admin_remove_person($1)';
-  const signUp = async (tx: Tx, email: string) => {
-    const id = randomUUID();
-    await tx`insert into auth.users (id, email) values (${id}, ${email})`;
-    return id;
-  };
 
   it('puts a new family in its own household, with defaults, and nothing of anyone else', async () => {
     await rolledBack(async (tx) => {

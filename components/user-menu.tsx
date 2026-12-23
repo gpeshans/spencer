@@ -1,7 +1,7 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import { ChevronsUpDown, Download, LogOut, Monitor, Moon, Signpost, Sun, Users } from 'lucide-react';
+import { ChevronsUpDown, CircleUserRound, Download, LogOut, Monitor, Moon, Signpost, Sun, Users } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -182,6 +182,10 @@ export function UserMenu({
             )}
 
             <Menu.Separator className="my-1.5 h-px bg-border" />
+            <Menu.Item className={itemClass} onClick={() => router.push('/account')}>
+              <CircleUserRound className="size-4 text-muted-foreground" />
+              Account
+            </Menu.Item>
             <Menu.Item className={itemClass} onClick={openGuide}>
               <Signpost className="size-4 text-muted-foreground" />
               Show me around

@@ -78,7 +78,7 @@ describe.skipIf(!dockerAvailable())('the migrations on a local Postgres 17.6', (
     expect(applied).toContain('0007_tighten_table_grants.sql');
     expect(applied).toContain('0008_reporting.sql');
     expect(applied).toContain('0009_reporting_hardening.sql');
-    expect(applied.at(-1)).toBe('0017_report_scope_check.sql');
+    expect(applied.at(-1)).toBe('0018_delete_account.sql');
   });
 
   describe('the reporting login', () => {

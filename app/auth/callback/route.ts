@@ -44,10 +44,13 @@ export async function GET(request: Request) {
       // An invite is what lets in someone who may not start a household.
       if (status && invite) return redirectTo(invite);
       if (status === 'setup') return redirectTo('/welcome');
+      // No longer in a household, and may not start one. They stay signed in, so
+      // that the login page can still let them delete the account they have.
+      if (status === 'refused') return redirectTo('/login?error=not_allowed');
 
-      // Signed in with Google, but not (or no longer) allowed in: end the session.
+      // The database couldn't say: end the session, so that they start afresh.
       await supabase.auth.signOut();
-      return redirectTo(`/login?error=${status === 'refused' ? 'not_allowed' : 'auth'}`);
+      return redirectTo('/login?error=auth');
     }
   }
 

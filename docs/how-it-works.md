@@ -9,13 +9,14 @@ This page is for anyone who wants to understand or change Spencer. To set it up,
 - [Month and Year](#month-and-year)
 - [Finding spendings](#finding-spendings)
 - [Downloading your data](#downloading-your-data)
+- [Deleting an account](#deleting-an-account)
 - [Reports](#reports)
 - [Security](#security)
 - [Project map](#project-map)
 
 ## The household
 
-Each person belongs to a household: a row in `groups`. The migrations create one household, Family, and an admin can add more. The allow-list names the household each address joins, and the sign-up trigger puts the new account there. An admin can also open sign-up, so that anyone can set up a household of their own (`0012_self_service_households`). Each household has an owner, who can change its settings, invite people with a link, remove them, or hand the household over; everyone else can leave (`0013_invites_and_members`). Someone who leaves loses access at once, and what they recorded stays in the household under "Former member". Row-level security scopes every table to the household of the person asking, so people in one household never see another's data. Each household has its own currency, number format and time zone, which decides what "today" and "this month" mean.
+Each person belongs to a household: a row in `groups`. The migrations create one household, Family, and an admin can add more. The allow-list names the household each address joins, and the sign-up trigger puts the new account there. An admin can also open sign-up, so that anyone can set up a household of their own (`0012_self_service_households`). Each household has an owner, who can change its settings, invite people with a link, remove them, or hand the household over; everyone else can leave (`0013_invites_and_members`). Someone who leaves loses access at once, and what they recorded stays in the household under "Former member". People can also delete their account (see [Deleting an account](#deleting-an-account)). Row-level security scopes every table to the household of the person asking, so people in one household never see another's data. Each household has its own currency, number format and time zone, which decides what "today" and "this month" mean.
 
 Whoever starts a household sets it up first (`app/welcome/`): its name and settings, what comes in each month and the monthly budget, and then a link to invite the others. So does the first person to join a household that an admin has made. Income and budget can be skipped, and everything can be changed later.
 
@@ -68,9 +69,20 @@ The search, filters, order and page are all in the page's address (`lib/spending
 
 ## Downloading your data
 
-**Spendings** and **Monthly income** each have a download button, which saves an Excel file (`app/api/export/`, `lib/export.ts`). The spendings are all those that match the filters, on every page; without filters, that's everything. The income is every amount ever set, with the day it started. Anyone in the household can download them, since they can already see it all.
+**Spendings** and **Monthly income** each have a download button, which saves an Excel file (`app/api/export/`, `lib/export.ts`). The spendings are all those that match the filters, on every page; without filters, that's everything. The income is every amount ever set, with the day it started. **Account**, in the menu under your avatar, has both in one file. Anyone in the household can download them, since they can already see it all.
 
 In the file, amounts are numbers and days are dates, so they sort and add up in any spreadsheet program, which shows the amounts the way its own region writes them. A note stays a text even when it looks like a formula, so opening the file can't run anything. The app puts the file together itself (`lib/xlsx.ts`): an Excel file is a zip archive with a few XML files in it.
+
+## Deleting an account
+
+People delete their own account under **Account** (`app/(app)/account/`). Someone without a household finds the button on the setup page, or on the login page while sign-up is closed. It takes effect at once, on every device, and nothing brings it back. The database does the deleting, in one step that either happens completely or not at all (`0018_delete_account`):
+
+- **Someone who shares a household** loses their name, email address, picture and reports. What they recorded stays under "Former member". The spendings keep the deleted account's id, which leads to nobody, so that the household's past months don't change.
+- **Someone who is alone in their household** deletes it with everything in it, and types a word first. They can also delete only the household, at the bottom of _Members & household_, and join another one with the same account.
+- **An owner** with others in the household makes someone else the owner first.
+- **An admin** can't delete their account in the app, so that Spencer never ends up without one.
+
+Two things stay. The cost of each report request does, without a name, because the daily budget counts it. And a report that someone else has made keeps the names it was written with.
 
 ## Reports
 
@@ -114,6 +126,7 @@ app/
     income/              Monthly income
     settings/            Categories & budget
     household/           Members, invites and the household's settings
+    account/             your account: a download of everything, and deleting it
     admin/               Households and their people (admins only)
     reports/             Reports: ask a question, read a report
   api/reports/           report runs: start, follow, answer, approve, reject, PDF
@@ -127,7 +140,7 @@ lib/                     Supabase clients, session, categories, formatting, serv
 packages/report-engine/  the report engine, published separately as querybrief
 proxy.ts                 session refresh, the sign-in redirect and the start page (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
-supabase/migrations/     schema, row-level security and triggers (0001 → 0017)
+supabase/migrations/     schema, row-level security and triggers (0001 → 0018)
 supabase/reporting/      the semantic model the report planner reads
 evals/reports/           the report evaluation: questions, made-up data, grading
 scripts/                 report model, smoke-test and evaluation commands

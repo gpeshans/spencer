@@ -13,7 +13,9 @@ vi.mock('@/lib/session', () => ({
 }));
 const request = vi.hoisted(() => ({ userAgent: '' }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'user-agent': request.userAgent }) }));
+vi.mock('@/lib/actions/account', () => ({ deleteAccount: vi.fn() }));
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({}),
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`);
   }),
@@ -26,8 +28,8 @@ vi.mock('@/components/google-sign-in-button', () => ({
 }));
 
 const signedIn = { supabase: {}, user: { id: 'u1', email: 'ada@example.test' } };
-const page = async (error?: string) =>
-  renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve(error ? { error } : {}) }));
+const page = async (params: { error?: string; deleted?: string } = {}) =>
+  renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve(params) }));
 
 describe('the login page', () => {
   beforeEach(() => {
@@ -51,6 +53,10 @@ describe('the login page', () => {
     expect(html).toContain('been invited to Spencer');
     // With only one account signed in, Google would otherwise take that one again.
     expect(html).toContain('Choose a Google account');
+    // They still have an account, and nowhere else to delete it.
+    expect(html).toContain('Signed in as ada@example.test');
+    expect(html).toContain('Sign out');
+    expect(html).toContain('Delete this account');
   });
 
   it('sends someone without a household yet to set one up', async () => {
@@ -82,6 +88,7 @@ describe('the login page', () => {
   it('shows a plain sign-in page when signed out', async () => {
     const html = await page();
     expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain('Delete this account');
     expect(html).not.toContain('Open in browser');
     expect(html).toContain('Continue with Google');
   });
@@ -95,6 +102,13 @@ describe('the login page', () => {
   });
 
   it('explains a failed sign-in', async () => {
-    expect(await page('auth')).toContain('Sign-in failed');
+    expect(await page({ error: 'auth' })).toContain('Sign-in failed');
+  });
+
+  it('confirms that an account is deleted, but not to someone who has one', async () => {
+    expect(await page({ deleted: '' })).toContain('Your account has been deleted.');
+    expect(await page()).not.toContain('Your account has been deleted.');
+    vi.mocked(getAuthed).mockResolvedValue(signedIn as never);
+    expect(await page({ deleted: '' })).not.toContain('Your account has been deleted.');
   });
 });

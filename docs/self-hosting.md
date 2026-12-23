@@ -230,7 +230,7 @@ The owner removes them in _Members & household_, or an admin removes their addre
 
 What they recorded stays, under "Former member". If they come back to the same household, their name does too. While sign-up is open, they can start a household of their own, like anyone else.
 
-Don't delete their Supabase user. The spendings and income they recorded point at their profile, so the deletion fails. The app has no way to delete an account yet.
+Their account stays, without access to anything. They can delete it themselves: the login page offers that when they sign in, or the setup page while sign-up is open. If they ask you to do it, delete their user in Supabase, under _Authentication → Users_. What they recorded stays either way.
 
 ### Changing the currency, number format or time zone
 
@@ -316,6 +316,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0015_three_decimals` | Room for amounts with three decimals, as in dinars, and up to 12 digits before them. |
 | `0016_starting_budget` | A new household's budget starts at 50 / 30 / 15 / 5 %. Households with people in them keep theirs. |
 | `0017_report_scope_check` | Brings databases that applied an earlier version of `0008` to the current check of a report's signed household. |
+| `0018_delete_account` | People can delete their account, or a household they are alone in. What they recorded in a shared household stays. |
 
 ### Environment variables
 

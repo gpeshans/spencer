@@ -1,19 +1,15 @@
-import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import type postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ALICE, BOB, FAMILY, OTHER, prepareDatabase, type PreparedDatabase } from './fixtures';
 import { dockerAvailable } from './harness';
+import { as, inRollback, ownerOf, refused, signUp, status, type Tx } from './people';
 
 /**
  * Migration 0012: once an admin opens sign-up, anyone can start a household of
  * their own and nothing else. Alice is made the admin here.
  */
-
-class Rollback extends Error {}
-type Tx = postgres.TransactionSql;
 
 describe.skipIf(!dockerAvailable())('migration 0012: self-service households', () => {
   let prepared: PreparedDatabase;
@@ -27,47 +23,13 @@ describe.skipIf(!dockerAvailable())('migration 0012: self-service households', (
     await prepared?.db.stop();
   });
 
-  /** Runs in a transaction that is always rolled back. */
-  async function rolledBack(run: (tx: Tx) => Promise<void>): Promise<void> {
-    await prepared.db.admin
-      .begin(async (tx) => {
-        await run(tx);
-        throw new Rollback();
-      })
-      .catch((error: unknown) => {
-        if (!(error instanceof Rollback)) throw error;
-      });
-  }
-
-  /** One statement as a signed-in user (or signed out), the way the Data API runs it. */
-  const as = (tx: Tx, user: string | null, statement: string, params: (string | null)[] = []) =>
-    tx.savepoint(async (sp) => {
-      await sp`select set_config('request.jwt.claims', ${JSON.stringify(user ? { sub: user } : {})}, true)`;
-      await sp.unsafe(`set local role ${user ? 'authenticated' : 'anon'}`);
-      const rows = await sp.unsafe(statement, params);
-      await sp.unsafe('reset role');
-      return rows as unknown as Record<string, unknown>[];
-    });
-
-  const refused = (tx: Tx, user: string | null, statement: string, params: (string | null)[] = []) =>
-    as(tx, user, statement, params).then(
-      () => 'allowed',
-      (error: { code?: string; message: string }) => `${error.code}: ${error.message}`,
-    );
+  const rolledBack = <T,>(run: (tx: Tx) => Promise<T>) => inRollback(prepared, run);
 
   const CREATE = 'select public.create_household($1, $2, $3, $4) as id';
   const SAVE = 'select public.owner_save_household($1, $2, $3, $4)';
   const SETTINGS = [' The Novaks ', 'GBP', 'en-GB', 'Europe/London'];
 
   const openSignup = (tx: Tx) => as(tx, ALICE, 'select public.admin_set_signup_open(true)');
-  const signUp = async (tx: Tx, email: string | null) => {
-    const id = randomUUID();
-    await tx`insert into auth.users (id, email, raw_user_meta_data) values (${id}, ${email}, ${tx.json({ full_name: 'Nina' })})`;
-    return id;
-  };
-  const status = async (tx: Tx, user: string) => (await as(tx, user, 'select public.finish_sign_in() as s'))[0]!.s;
-  const ownerOf = async (tx: Tx, household: string) =>
-    (await tx`select owner_id from public.groups where id = ${household}`)[0]!.owner_id;
 
   it('starts closed, and only an admin can open it', async () => {
     await rolledBack(async (tx) => {
