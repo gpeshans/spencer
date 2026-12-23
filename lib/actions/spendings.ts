@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { amountToStore } from '@/lib/amount-input';
 import { getCategories } from '@/lib/categories-data';
 import { getProfile } from '@/lib/session';
 
@@ -21,8 +22,9 @@ export async function addSpending(input: {
   const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
-  const amount = Math.round(Number(input.amount) * 100) / 100;
-  if (!Number.isFinite(amount) || amount <= 0) return { error: 'Enter a valid amount' };
+  const { amount, error: problem } = amountToStore(input.amount);
+  if (problem !== null) return { error: problem };
+  if (amount === 0) return { error: 'Enter a valid amount' };
   const { expense } = await getCategories();
   if (!expense.some((c) => c.active && c.key === input.category)) {
     return { error: 'Pick a category' };
@@ -52,8 +54,9 @@ export async function updateSpending(input: {
   const authed = await getProfile();
   if (!authed) return { error: 'Not authorized' };
 
-  const amount = Math.round(Number(input.amount) * 100) / 100;
-  if (!Number.isFinite(amount) || amount <= 0) return { error: 'Enter a valid amount' };
+  const { amount, error: problem } = amountToStore(input.amount);
+  if (problem !== null) return { error: problem };
+  if (amount === 0) return { error: 'Enter a valid amount' };
   // Archived categories are accepted here but not in addSpending: an old row
   // filed under a since-retired category must stay editable (fixing its amount
   // shouldn't force re-categorising it). New rows still can't be filed there.

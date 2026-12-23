@@ -69,7 +69,7 @@ export function comparisonLabel(
   household: Pick<HouseholdSettings, 'currency' | 'locale'>,
 ): string | null {
   if (spent <= 0 || before <= 0) return null;
-  const difference = Math.round((spent - before) * 100) / 100;
+  const difference = Math.round((spent - before) * 1000) / 1000;
   if (difference === 0) return `As much spent as ${than}`;
   return `${formatMoney(Math.abs(difference), household)} ${difference > 0 ? 'more' : 'less'} spent than ${than}`;
 }

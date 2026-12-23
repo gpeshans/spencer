@@ -1,9 +1,10 @@
-import { formatMoney } from '@/lib/format';
+import { formatMoney, withBreak } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { HouseholdSettings } from '@/types/models';
 
-/** The longest amount of which three fit side by side on a phone. */
-const LONGEST_IN_COLUMN = 11;
+/** The longest amount of which three fit side by side: on a phone, and in large type on a tablet. */
+const LONGEST_ON_PHONE = 11;
+const LONGEST_ON_TABLET = 15;
 
 /** What a month or a year came to: income, spent and what is left of it. */
 export function PeriodTotals({
@@ -31,7 +32,8 @@ export function PeriodTotals({
       tone: left >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400',
     },
   ];
-  const isLong = totals.some(({ value }) => value.length > LONGEST_IN_COLUMN);
+  const longest = Math.max(...totals.map(({ value }) => value.length));
+  const isLong = longest > LONGEST_ON_PHONE;
 
   return (
     <div
@@ -47,11 +49,12 @@ export function PeriodTotals({
             className={cn(
               'mt-0.5 text-sm leading-tight font-semibold tabular-nums tablet:text-xl wide:text-2xl wide:tracking-tight',
               isLong && 'max-tablet:mt-0 max-tablet:text-base',
+              longest > LONGEST_ON_TABLET && 'tablet:text-base',
               tone,
             )}
           >
-            {/* May wrap before its currency instead of running into the next one. */}
-            {value.replace(/\u00a0/g, ' ')}
+            {/* Instead of running into the next one. */}
+            {withBreak(value)}
           </p>
         </div>
       ))}

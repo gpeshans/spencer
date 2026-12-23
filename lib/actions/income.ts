@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { amountToStore } from '@/lib/amount-input';
 import { getCategories } from '@/lib/categories-data';
 import { currentMonthStartISO } from '@/lib/format';
 import { getGroupContext } from '@/lib/session';
@@ -21,15 +22,14 @@ export async function saveIncome(
   const { income } = await getCategories();
   const allowed = new Set(income.filter((c) => c.active).map((c) => c.key));
 
-  const rows = items
-    .filter((i) => allowed.has(i.category) && Number.isFinite(i.amount) && i.amount >= 0)
-    .map((i) => ({
-      group_id: ctx.profile.group_id, // explicit so the upsert conflict target is complete
-      category: i.category,
-      amount: Math.round(Number(i.amount) * 100) / 100,
-      effective_from,
-    }));
-
+  const rows = [];
+  for (const { category, amount: typed } of items) {
+    if (!allowed.has(category)) continue;
+    const { amount, error } = amountToStore(typed);
+    if (error !== null) return { error };
+    // group_id is explicit so the upsert conflict target is complete.
+    rows.push({ group_id: ctx.profile.group_id, category, amount, effective_from });
+  }
   if (rows.length === 0) return { error: null };
 
   const { error } = await ctx.supabase

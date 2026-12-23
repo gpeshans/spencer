@@ -1,4 +1,8 @@
-/** What the household screens offer, and the shapes they work with. */
+import { currencyIn } from '@/lib/currencies';
+import { LOCALES } from '@/lib/locales';
+import { zoneNameNow } from '@/lib/time-zones';
+
+/** What the household screens work with. */
 
 export interface HouseholdPerson {
   email: string;
@@ -20,34 +24,66 @@ export interface AdminHousehold extends HouseholdInput {
   people: HouseholdPerson[];
 }
 
-export const CURRENCIES = [
-  { value: 'EUR', label: 'Euro (€)' },
-  { value: 'GBP', label: 'British pound (£)' },
-  { value: 'MKD', label: 'Macedonian denar (MKD)' },
-] as const;
-
-/**
- * Number and date formats. There is no Macedonian (mk-MK) one: Chrome has no
- * data for it, so it would write 1,234.50 where the server wrote 1.234,50. For
- * those separators with English month names, en-AT works everywhere.
- */
-export const LOCALES = [
-  { value: 'de-DE', label: '1.234,50 · 22. Dezember' },
-  { value: 'en-AT', label: '1.234,50 · 22 December' },
-  { value: 'en-GB', label: '1,234.50 · 22 December' },
-] as const;
-
 export const DEFAULT_SETTINGS = { currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' };
 
-const UK_TIME_ZONES = new Set(['Europe/London', 'Europe/Belfast', 'GB']);
+// Countries that don't write 1,234.50 and 22 December, by the format with English
+// month names that comes closest to what they do write.
+const ENGLISH_FORMATS = [
+  ['en-US', 'AS CN FM GU JP KR MH MP PH PR PW TW UM US VI'],
+  ['en-CA', 'CA'],
+  ['en-IN', 'BD BT IN NP'],
+  ['en-CH', 'CH LI'],
+  ['en-AT', 'AD AR AT AW AZ BA BE BI BO BR CL CO CY DE DK DZ EC ES FO GL GQ GR HR ID IS IT LA LU LY MA MD ME MK MR NL RO RS RW SI SM SR TN TR UY VA VE VN'],
+  ['en-ZA', 'AL AM AO AX BF BG BJ BL BY CD CF CG CI CM CR CV CZ DJ EE FI FR GA GE GF GN GP GW HU KG KZ LT LV MC MF MQ MZ NC NO PF PL PM PT RE RU SE SJ SK SN ST TF TG TJ TL TM UA UZ WF XK YT ZA'],
+].flatMap(([locale, countries]) => countries.split(' ').map((country): [string, string] => [country, locale]));
+const ENGLISH_FORMAT_IN = new Map(ENGLISH_FORMATS);
 
-/** A first guess for a new household, from its browser's time zone and languages. */
-export function suggestedSettings(timeZone: string, languages: readonly string[]): typeof DEFAULT_SETTINGS {
-  const currency = timeZone === 'Europe/Skopje' ? 'MKD' : UK_TIME_ZONES.has(timeZone) ? 'GBP' : 'EUR';
-  const language = languages[0]?.toLowerCase().split('-')[0];
-  // English is a common browser language everywhere, so it says little in Skopje.
-  const locale = language === 'de' ? 'de-DE' : language === 'en' && currency !== 'MKD' ? 'en-GB' : 'en-AT';
-  return { currency, locale, timeZone: isTimeZone(timeZone) ? timeZone : DEFAULT_SETTINGS.timeZone };
+/** A first guess for a new household, from its browser's time zone and languages. `countries` is countriesByTimeZone(). */
+export function suggestedSettings(
+  browserZone: string,
+  languages: readonly string[],
+  countries: Record<string, string>,
+): typeof DEFAULT_SETTINGS {
+  const timeZone = zoneNameNow(browserZone);
+  const language = likelyLocale(languages[0] ?? '');
+  const country = countries[timeZone] ?? language?.region ?? '';
+  return {
+    currency: currencyIn(country) ?? DEFAULT_SETTINGS.currency,
+    locale: suggestedLocale(language, country),
+    timeZone: isTimeZone(timeZone) ? timeZone : DEFAULT_SETTINGS.timeZone,
+  };
+}
+
+function suggestedLocale(language: Intl.Locale | null, country: string): string {
+  // English is a common browser language everywhere, so there the country says more.
+  const english = ENGLISH_FORMAT_IN.get(country) ?? 'en-GB';
+  if (!language || language.language === 'en') return english;
+  const inLanguage = LOCALES.filter((locale) => {
+    const offered = likelyLocale(locale)!;
+    return offered.language === language.language && offered.script === language.script;
+  });
+  return (
+    inLanguage.find((locale) => locale.endsWith(`-${country}`)) ??
+    inLanguage.find((locale) => separators(locale) === separators(english)) ??
+    inLanguage[0] ??
+    english
+  );
+}
+
+/** A language tag with the script and country it most likely stands for: zh-HK is zh-Hant-HK. Null for nonsense. */
+function likelyLocale(tag: string): Intl.Locale | null {
+  try {
+    return new Intl.Locale(tag.replace(/^(no|nn)\b/, 'nb')).maximize();
+  } catch {
+    return null;
+  }
+}
+
+/** ".," for 12.345,60 */
+function separators(locale: string): string {
+  const parts = new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).formatToParts(12345.6);
+  // French has a narrower space between thousands than other languages.
+  return parts.map(({ type, value }) => (type === 'group' || type === 'decimal' ? value : '')).join('').replace(/\s/g, ' ');
 }
 
 /** What is wrong with the settings, or null. The database checks them again. */

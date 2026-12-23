@@ -28,75 +28,99 @@ export function currentMonthStartISO(tz: string): string {
   return `${todayISO(tz).slice(0, 7)}-01`;
 }
 
-type MoneyFormat = Pick<HouseholdSettings, 'currency' | 'locale'>;
+export type MoneyFormat = Pick<HouseholdSettings, 'currency' | 'locale'> & {
+  /** Write the currency's code in place of its sign. */
+  isCode?: boolean;
+};
 
-/** An amount in the household's currency, e.g. "1.234,50 €". */
-export function formatMoney(
-  amount: number | string | null | undefined,
-  { currency, locale }: MoneyFormat,
-): string {
-  const n = typeof amount === 'string' ? Number(amount) : amount ?? 0;
-  const safe = Number.isFinite(n) ? (n as number) : 0;
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 2,
-  }).format(safe);
+// Currencies people write without decimals, whether or not a hundredth of one still
+// exists on paper, and the ones with a thousandth. Every other one has two.
+const WITHOUT_DECIMALS = new Set(
+  (
+    'AFN ALL AMD BIF CLP COP DJF GNF GYD HUF IDR IQD IRR ISK JPY KHR KMF KPW KRW LAK LBP MGA MMK MNT PYG RWF SOS ' +
+    'TWD TZS UGX UZS VND VUV XAF XOF XPF YER'
+  ).split(' '),
+);
+const WITH_THREE_DECIMALS = new Set(['BHD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND']);
+
+/** How many decimals amounts in a currency are written with. */
+export function currencyDecimals(currency: string): 0 | 2 | 3 {
+  return WITHOUT_DECIMALS.has(currency) ? 0 : WITH_THREE_DECIMALS.has(currency) ? 3 : 2;
+}
+
+// Too new for browsers to agree on a sign, so these go by their code.
+const WITHOUT_SIGN = new Set(['XCG', 'ZWG']);
+
+const formatters = new Map<string, Intl.NumberFormat>();
+
+/** A formatter costs ten times as much to make as to use, and a list uses one in every row. */
+function formatter(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale} ${JSON.stringify(options)}`;
+  const made = formatters.get(key) ?? new Intl.NumberFormat(locale, options);
+  formatters.set(key, made);
+  return made;
+}
+
+function moneyFormatter({ currency, locale, isCode }: MoneyFormat, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const currencyDisplay = isCode || WITHOUT_SIGN.has(currency) ? 'code' : 'narrowSymbol';
+  return formatter(locale, { style: 'currency', currency, currencyDisplay, ...options });
+}
+
+/**
+ * An amount in the household's currency, e.g. "1.234,50 €".
+ *
+ * The server and each browser bring their own Intl. Where those differ, this
+ * settles on one way, so that a page doesn't change once the browser takes over:
+ * ’ between thousands, a space after a sign that ends in a letter, and the minus
+ * in front of everything.
+ */
+export function formatMoney(amount: number | string | null | undefined, household: MoneyFormat): string {
+  const decimals = currencyDecimals(household.currency);
+  return writeMoney(amount, moneyFormatter(household, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+}
+
+/** A round amount for the scale of a chart: "2.000 €", and "1,5 Mio. €" from a million up. */
+export function formatMoneyShort(amount: number | string | null | undefined, household: MoneyFormat): string {
+  const isLong = Math.abs(Number(amount)) >= 1_000_000;
+  if (!isLong && !Number.isInteger(Number(amount))) return formatMoney(amount, household);
+  return writeMoney(
+    amount,
+    moneyFormatter(household, {
+      notation: isLong ? 'compact' : 'standard',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: isLong ? 2 : 0,
+    }),
+  );
+}
+
+function writeMoney(amount: number | string | null | undefined, { format }: Intl.NumberFormat): string {
+  const value = Number(amount ?? 0);
+  const [text, nothing] = [Number.isFinite(value) ? Math.abs(value) : 0, 0].map((positive) =>
+    format(positive)
+      .replaceAll("'", '’')
+      .replace(/(\p{L}\.?)(?=\p{Nd})/gu, '$1\u00a0'),
+  );
+  // Not "-0,00 €" for a little below nothing.
+  return value < 0 && text !== nothing ? `-${text}` : text;
+}
+
+/** Lets a long amount wrap between the number and its currency, never inside the number. */
+export function withBreak(amount: string): string {
+  return amount.replace(/(\D)\u00a0|\u00a0(\D)/g, '$1 $2');
 }
 
 /** A number rounded to so many decimals, for a table that names its currency once: "1.235". */
 export function formatRounded(value: number, decimals: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-    // Not "-0" for a little below nothing.
-    signDisplay: 'negative',
-  }).format(value);
+  const { format } = formatter(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const text = format(value);
+  // Not "-0" for a little below nothing.
+  return text === format(-0) ? format(0) : text;
 }
 
 /** How formatMoney() writes the currency itself, for beside an input: "€", "£", "MKD". */
-export function currencySymbol({ currency, locale }: MoneyFormat): string {
-  const parts = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0);
-  return parts.find((p) => p.type === 'currency')?.value ?? currency;
-}
-
-/** The decimal separator of a locale ("," for de-DE, "." for en-GB). */
-function decimalSeparator(locale: string): string {
-  const parts = new Intl.NumberFormat(locale).formatToParts(1.1);
-  return parts.find((p) => p.type === 'decimal')?.value ?? '.';
-}
-
-/**
- * Parse a user-typed amount using the household locale's convention, so a value the
- * UI displays round-trips. de-DE ("." groups, "," decimals): "3.500" -> 3500,
- * "3.500,50" -> 3500.5, "12,50" -> 12.5. en ("," groups, "." decimals):
- * "3,500.50" -> 3500.5. Returns NaN when empty/invalid.
- */
-export function parseAmount(raw: string, locale: string): number {
-  let s = raw.trim().replace(/[^\d.,]/g, '');
-  if (decimalSeparator(locale) === ',') {
-    s = s.replace(/\./g, '').replace(',', '.'); // "." groups, "," is the decimal
-  } else {
-    s = s.replace(/,/g, ''); // "," groups, "." is the decimal
-  }
-  if (!s) return NaN;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : NaN;
-}
-
-/**
- * A stored amount rendered for an editable input: locale decimals, no currency
- * symbol and no grouping separators, so it round-trips through parseAmount()
- * and stays easy to retype. 42.5 -> "42,50" (de-DE).
- */
-export function formatAmountInput(amount: number | string, locale: string): string {
-  const n = typeof amount === 'string' ? Number(amount) : amount;
-  if (!Number.isFinite(n)) return '';
-  return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-    useGrouping: false,
-  }).format(n);
+export function currencySymbol(household: MoneyFormat): string {
+  const parts = moneyFormatter(household, {}).formatToParts(0);
+  return parts.find((p) => p.type === 'currency')?.value ?? household.currency;
 }
 
 /** A Postgres `date` string ('yyyy-MM-dd') or a Date -> Date. */

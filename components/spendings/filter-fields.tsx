@@ -6,7 +6,8 @@ import { useExpenseResolver } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
 import type { ViewControls } from '@/components/spendings/use-view-in-address';
 import { Input } from '@/components/ui/input';
-import { currencySymbol, formatAmountInput, parseAmount, todayISO } from '@/lib/format';
+import { amountInputMode, formatAmountInput, parseAmount } from '@/lib/amount-input';
+import { currencySymbol, todayISO } from '@/lib/format';
 import { datePresets, type Person, readDay } from '@/lib/spendings-view';
 import { cn } from '@/lib/utils';
 
@@ -84,13 +85,13 @@ export function PersonField({ controls: { shown, show }, people }: { controls: V
 export function AmountField({ controls: { shown, type, finishTyping } }: { controls: ViewControls }) {
   const household = useHousehold();
   const amount = {
-    inputMode: 'decimal',
+    inputMode: amountInputMode(household),
     placeholder: currencySymbol(household),
     read: (text: string) => {
-      const value = parseAmount(text, household.locale);
+      const value = parseAmount(text, household);
       return value > 0 ? value : null;
     },
-    write: (value: number | null) => (value === null ? '' : formatAmountInput(value, household.locale)),
+    write: (value: number | null) => (value === null ? '' : formatAmountInput(value, household)),
     onTyped: finishTyping,
   } as const;
   return (

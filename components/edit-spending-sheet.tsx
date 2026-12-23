@@ -8,7 +8,8 @@ import { SpendingFields } from '@/components/spending-fields';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetActions, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { updateSpending } from '@/lib/actions/spendings';
-import { formatAmountInput, formatShortDate, todayISO } from '@/lib/format';
+import { formatAmountInput } from '@/lib/amount-input';
+import { formatShortDate, todayISO } from '@/lib/format';
 import { send } from '@/lib/send';
 import { readSpending, type SpendingFieldValues } from '@/lib/spending-input';
 import type { AuthoredSpending } from '@/types/models';
@@ -45,7 +46,7 @@ function EditSpendingForm({
 }) {
   const household = useHousehold();
   const [values, setValues] = useState<SpendingFieldValues>({
-    amount: formatAmountInput(spending.amount, household.locale),
+    amount: formatAmountInput(spending.amount, household),
     category: spending.category,
     description: spending.description,
     date: spending.spent_on,
@@ -56,7 +57,7 @@ function EditSpendingForm({
     event.preventDefault();
     // Enter keeps working while the button is disabled.
     if (isPending) return;
-    const { spending: edited, error } = readSpending(values, household.locale);
+    const { spending: edited, error } = readSpending(values, household);
     if (error !== null) {
       toast.error(error);
       return;

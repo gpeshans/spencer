@@ -5,6 +5,7 @@ import { type Ref, useMemo } from 'react';
 import { useExpenseCategories, useExpenseResolver } from '@/components/categories-provider';
 import { useHousehold } from '@/components/household-provider';
 import { Input } from '@/components/ui/input';
+import { amountInputMode } from '@/lib/amount-input';
 import { textOn } from '@/lib/categories';
 import { currencySymbol } from '@/lib/format';
 import type { SpendingFieldValues } from '@/lib/spending-input';
@@ -70,7 +71,7 @@ export function SpendingFields({
           onKeyDown={(e) => {
             if (e.key === 'Enter') onAmountEnter?.();
           }}
-          inputMode="decimal"
+          inputMode={amountInputMode(household)}
           enterKeyHint="done"
           autoFocus={autoFocusAmount}
           placeholder="0"
@@ -78,8 +79,9 @@ export function SpendingFields({
           className={cn(
             'w-full max-w-[65%] bg-transparent text-center font-semibold tabular-nums outline-none placeholder:text-muted-foreground/40',
             compact ? 'text-4xl' : 'text-5xl',
-            // Keep every digit in view: 120000,50.
+            // Keep every digit in view: 120000,50, or a few billion rials.
             value.amount.length > 7 && (compact ? 'text-3xl' : 'text-4xl'),
+            value.amount.length > 9 && (compact ? 'text-2xl' : 'text-3xl'),
           )}
         />
       </label>

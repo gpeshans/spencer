@@ -237,10 +237,10 @@ Don't delete their Supabase user. The spendings and income they recorded point a
 
 Each household has its own. Its owner changes them in _Members & household_, and an admin in _Households_. Changing the currency changes how amounts are shown; it doesn't convert the ones already recorded.
 
-The screen offers a few currencies and formats. For another, set it in _SQL Editor_, with an ISO 4217 currency code and a language tag such as `en-US`:
+The screen offers every currency in use and 47 number and date formats. Only a format that every browser and the server write the same way is on the list. For another one, set its language tag in _SQL Editor_:
 
 ```sql
-update public.groups set currency = 'USD', locale = 'en-US'
+update public.groups set locale = 'en-AU'
 where id = '00000000-0000-0000-0000-000000000001';
 ```
 
@@ -314,6 +314,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0012_self_service_households` | Lets an admin open sign-up, so that anyone can start a household of their own. It starts closed. Each household gets an owner, who can change its settings. |
 | `0013_invites_and_members` | Invite links, removing someone, leaving, and handing a household over. Coming off the allow-list now takes the person out of the household, so they can join another. |
 | `0014_find_spendings` | The functions behind the _Spendings_ screen, which find spendings and add them up. |
+| `0015_three_decimals` | Room for amounts with three decimals, as in dinars, and up to 12 digits before them. |
 
 ### Environment variables
 

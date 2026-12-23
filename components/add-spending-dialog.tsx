@@ -40,7 +40,7 @@ function Form({ onDone }: { onDone: () => void }) {
   const patch = (change: Partial<SpendingFieldValues>) => setValues((current) => ({ ...current, ...change }));
 
   async function save(another: boolean) {
-    const { spending, error } = readSpending(values, household.locale);
+    const { spending, error } = readSpending(values, household);
     if (error !== null) {
       toast.error(error);
       return;

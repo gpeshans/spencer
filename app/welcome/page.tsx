@@ -4,6 +4,7 @@ import { NewHouseholdForm } from '@/components/new-household-form';
 import { SignOutButton } from '@/components/sign-out-button';
 import { Wordmark } from '@/components/wordmark';
 import { finishSignIn, getAuthed } from '@/lib/session';
+import { countriesByTimeZone, timeZones } from '@/lib/time-zones';
 
 /** Where someone who has just signed up creates their household. */
 export default async function WelcomePage() {
@@ -22,7 +23,7 @@ export default async function WelcomePage() {
           It holds your family&apos;s spendings, income and budget. You can change these settings later.
         </p>
       </div>
-      <NewHouseholdForm timeZones={Intl.supportedValuesOf('timeZone')} />
+      <NewHouseholdForm timeZones={timeZones()} countries={countriesByTimeZone()} />
       <div className="flex flex-col items-center text-center">
         <p className="text-xs break-all text-muted-foreground">Signed in as {authed.user.email}</p>
         <SignOutButton>Use another account</SignOutButton>
