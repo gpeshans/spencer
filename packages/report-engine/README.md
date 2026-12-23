@@ -99,7 +99,7 @@ This is the working copy inside spencer. It is meant to be published as `querybr
   - **Logging:** every SQL version, compiled ones included, goes to `recordQuery` with its cross-check; spencer stores them in `report_queries`.
 - `pipeline/state.ts`: `RunState`, shared by planning and execution, with `results` per section, then `derived`, `checks` and `narrative`. `pipeline/tracker.ts` holds their shared bookkeeping: checked transitions, saves, usage and stage times.
 - `report/`: the report a finished run shows (spec §8). It's safe in a browser (`report-engine/report`): no database, LLM or SQL parser.
-  - **`buildReport(run, vocabulary, { currency, styles })`** returns a `ReportDocument` (v2), with sections that are figures, a chart with its table, a table, text, empty or failed.
+  - **`buildReport(run, vocabulary, { currency, styles, palette })`** returns a `ReportDocument` (v2), with sections that are figures, a chart with its table, a table, text, empty or failed.
     - Each column's format comes from the semantic model: units, `columnUnits`, or a grain.
     - Derived values sit beside their section's rows, as one more column or figure.
     - It carries the period, the assumptions and the narrative.
@@ -108,11 +108,12 @@ This is the working copy inside spencer. It is meant to be published as `querybr
   - **`chartFor`** turns a section into a chart spec: sideways bars for names, upright bars or lines over time, pies.
     - Splits stack only when the metric adds up.
     - Shapes that wouldn't read well stay tables.
-    - Colours come from the consumer's `styles` (hex only), else a palette.
+    - Colours come from the consumer's `styles` (hex only), else from its `palette` or the engine's own.
   - **`formatValue`** shows a value in its column's format and a locale: money in the currency, months by name, and so on. `formatPeriod` and `formatNarrative` build on it. To write money the way the rest of your app does, pass a `formatMoney`.
 - `pdf/`: the report as a PDF (`report-engine/pdf`, server-only), with @react-pdf/renderer.
-  - **`renderReportPdf(document, { locale, formatMoney, asOf, brand, fonts })`** returns the file.
+  - **`renderReportPdf(document, { locale, formatMoney, asOf, brand, logo, colors, fonts })`** returns the file.
     - The page is A4, in the consumer's TTF fonts, or Helvetica without them.
+    - The consumer's `brand` and `logo` (filled SVG paths) head the first page. Its `colors` replace the neutral greys, all or some.
     - Figures, charts and tables come from the same document as the app's page.
     - Every page carries a footer with page numbers.
   - **Nothing is fetched while rendering:** no images, no remote fonts, no links.

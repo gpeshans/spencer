@@ -26,7 +26,7 @@ export function ReportTable({ table, format, note = true }: { table: Table; form
       <div
         ref={scroller}
         {...(isCut && { role: 'group', 'aria-label': 'Table', tabIndex: 0 })}
-        className="overflow-x-auto rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="overflow-x-auto rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         <table className="w-full text-sm">
           <thead>

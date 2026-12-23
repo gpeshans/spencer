@@ -138,7 +138,7 @@ function SortSelect({ sort, onSort }: { sort: SpendingsSort; onSort: (sort: Spen
         aria-label="Sort by"
         value={sort}
         onChange={(event) => onSort(event.target.value as SpendingsSort)}
-        className="field-sizing-content h-10 appearance-none rounded-lg bg-transparent pr-6 text-right text-sm font-medium outline-none pointer-coarse:text-base focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="field-sizing-content h-10 appearance-none rounded-lg bg-transparent pr-6 text-right text-sm font-medium outline-none pointer-coarse:text-base focus-visible:ring-3 focus-visible:ring-ring"
       >
         {SORTS.map(({ value, label }) => (
           <option key={value} value={value} className="bg-background">

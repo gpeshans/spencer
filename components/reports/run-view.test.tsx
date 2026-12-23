@@ -12,6 +12,7 @@ const { relations, metrics, dimensions } = buildVocabulary(modelFile as unknown 
 const presentation: ReportPresentation = {
   vocabulary: { relations, metrics, dimensions },
   styles: { category: { Groceries: { color: '#2f9e44' } } },
+  palette: ['#0f8661'],
   household: { currency: 'EUR', locale: 'de-DE', timeZone: 'Europe/Berlin' },
 };
 

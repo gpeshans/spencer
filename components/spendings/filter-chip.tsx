@@ -10,7 +10,7 @@ export function FilterChip({ label, onRemove, className }: { label: string; onRe
       aria-label={`Remove filter: ${label}`}
       onClick={onRemove}
       className={cn(
-        'flex max-w-full items-center gap-1.5 rounded-full bg-muted pr-2.5 pl-3.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'flex max-w-full items-center gap-1.5 rounded-full bg-muted pr-2.5 pl-3.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring',
         className,
       )}
     >

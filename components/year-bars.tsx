@@ -8,7 +8,7 @@ import { useIsWide } from '@/components/use-is-wide';
 import { formatMoney, monthNames } from '@/lib/format';
 
 const config = {
-  spent: { label: 'Spent', color: '#1c7ed6' },
+  spent: { label: 'Spent', color: 'var(--spent)' },
   income: { label: 'Income', color: 'var(--foreground)' },
 } satisfies ChartConfig;
 
@@ -24,7 +24,7 @@ export function YearBars({ data }: { data: { month: number; spent: number; incom
     <div className="flex flex-col gap-3">
       <ChartContainer config={config} className="aspect-[4/3] w-full tablet:aspect-auto tablet:h-72">
         {/* The income lies over the bar of its month, not beside it. */}
-        <BarChart data={chartData} margin={{ left: 0, right: 0, top: 8, bottom: 0 }} barGap="-100%">
+        <BarChart data={chartData} margin={{ left: 0, right: 0, top: 8, bottom: 0 }} barGap="-100%" barCategoryGap="22%">
           <CartesianGrid vertical={false} />
           <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(_, index) => short[index]} />
           <AmountAxis />
@@ -51,7 +51,7 @@ export function YearBars({ data }: { data: { month: number; spent: number; incom
         </span>
         {hasIncome && (
           <span className="flex items-center gap-1.5">
-            <span className="h-0.5 w-3.5 rounded-full bg-foreground/70" />
+            <span className="h-0.5 w-3.5 rounded-full bg-foreground/80" />
             Income
           </span>
         )}
@@ -67,7 +67,17 @@ export function AmountAxis() {
   return <YAxis width="auto" tickLine={false} axisLine={false} tickMargin={4} tickCount={4} tickFormatter={(value: number) => format(value)} />;
 }
 
+/** Has an edge in the colour of the page, to be seen on a bar as well. */
 function IncomeMark({ x, y, width, value }: BarShapeProps) {
   if (!value) return null;
-  return <rect x={Number(x)} y={Number(y) - 1} width={Number(width)} height={2} rx={1} className="fill-foreground/70" />;
+  return (
+    <rect
+      x={Number(x)}
+      y={Number(y) - 1}
+      width={Number(width)}
+      height={2}
+      rx={1}
+      className="fill-foreground/80 stroke-background stroke-[3px] [paint-order:stroke]"
+    />
+  );
 }

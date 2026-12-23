@@ -5,7 +5,6 @@ import { showSplash } from './splash';
 /** What the browser's window has and Node doesn't, as far as the splash needs it. */
 function openWindow({ isInstalled = true, isApple = false, isStorageBlocked = false } = {}) {
   const stored = new Map<string, string>();
-  const colors: string[] = [];
   const dataset: { splash?: string } = {};
   let onLoad = () => {};
   vi.stubGlobal('matchMedia', () => ({ matches: isInstalled }));
@@ -19,14 +18,9 @@ function openWindow({ isInstalled = true, isApple = false, isStorageBlocked = fa
     },
     setItem: (key: string, value: string) => stored.set(key, value),
   });
-  vi.stubGlobal('document', {
-    documentElement: { dataset },
-    createElement: () => ({ content: '', remove: () => colors.shift() }),
-    head: { prepend: (meta: { content: string }) => colors.unshift(meta.content) },
-  });
+  vi.stubGlobal('document', { documentElement: { dataset } });
   return {
-    colors,
-    start: () => showSplash({ installed: '', least: 600, most: 5000, color: 'forest' }),
+    start: () => showSplash({ installed: '', least: 600, most: 5000 }),
     load: () => onLoad(),
     splash: () => dataset.splash,
     after: (ms: number) => vi.advanceTimersByTimeAsync(ms),
@@ -40,17 +34,15 @@ describe('the splash of the installed app', () => {
     vi.unstubAllGlobals();
   });
 
-  it('covers the page until it is ready, and colours the bar above it', async () => {
+  it('covers the page until it is ready', async () => {
     const app = openWindow();
     app.start();
     await app.after(3000);
     expect(app.splash()).toBe('shown');
-    expect(app.colors).toEqual(['forest']);
 
     app.load();
     await app.after(0);
     expect(app.splash()).toBe('leaving');
-    expect(app.colors).toEqual([]);
     await app.after(700);
     expect(app.splash()).toBeUndefined();
   });
@@ -100,6 +92,5 @@ describe('the splash of the installed app', () => {
     const app = openWindow(kind);
     app.start();
     expect(app.splash()).toBeUndefined();
-    expect(app.colors).toEqual([]);
   });
 });

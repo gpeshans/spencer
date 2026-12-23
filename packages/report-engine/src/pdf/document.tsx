@@ -12,6 +12,32 @@ import { extent, labelEvery, niceTicks, pieSlices } from './geometry';
  * react-pdf's own React lives.
  */
 
+/** All as hex. Charts have the colours of their data. */
+export interface PdfColors {
+  /** Text. */
+  ink: string;
+  /** Text that stays in the background: labels, notes and the footer. */
+  muted: string;
+  /** Behind figures and notes. */
+  soft: string;
+  /** Between rows, and a chart's grid. */
+  line: string;
+  /** Under the head of a table, and a chart's zero line. */
+  axis: string;
+  /** The brand's name in the header. */
+  brand: string;
+}
+
+/** Filled SVG paths, so that nothing has to be loaded. */
+export interface PdfLogo {
+  viewBox: string;
+  /** In points. */
+  width: number;
+  height: number;
+  /** Back to front, with hex colours. */
+  paths: ReadonlyArray<{ d: string; fill: string }>;
+}
+
 export interface PdfLook extends Pick<FormatOptions, 'locale' | 'formatMoney'> {
   /** The registered font family. */
   family: string;
@@ -19,68 +45,85 @@ export interface PdfLook extends Pick<FormatOptions, 'locale' | 'formatMoney'> {
   asOf: string | null;
   /** A name for the header and footer, e.g. the app's. */
   brand: string | null;
+  /** Beside the brand's name in the header. */
+  logo: PdfLogo | null;
+  colors: PdfColors;
 }
 
-const INK = '#0a0a0a';
-const MUTED = '#737373';
-const LINE = '#e5e5e5';
-const AXIS = '#a3a3a3';
-const SOFT = '#f5f5f5';
+export const DEFAULT_COLORS: PdfColors = {
+  ink: '#0a0a0a',
+  muted: '#737373',
+  soft: '#f5f5f5',
+  line: '#e5e5e5',
+  axis: '#a3a3a3',
+  brand: '#0a0a0a',
+};
 const DANGER = '#b91c1c';
 
 const PAGE_WIDTH = 595.28;
 const MARGIN = 40;
 const WIDTH = PAGE_WIDTH - 2 * MARGIN;
 
-const styles = StyleSheet.create({
+const stylesIn = (colors: PdfColors) => StyleSheet.create({
   page: {
     paddingTop: MARGIN,
     paddingBottom: 60,
     paddingHorizontal: MARGIN,
     fontSize: 9,
-    color: INK,
+    color: colors.ink,
     // No line height here: inherited by the page-number text, it throws that
     // text off the page. Text styles set their own.
     // No ligatures, so copied text reads "first", not "frst"; even-width digits line up.
     fontFeatureSettings: { liga: false, tnum: true },
   },
-  brand: { fontSize: 8, color: MUTED, letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 6 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 12 },
+  brandName: { fontSize: 12, fontWeight: 'bold', color: colors.brand },
   title: { fontSize: 18, fontWeight: 'bold', lineHeight: 1.2 },
-  summary: { fontSize: 10, color: MUTED, marginTop: 4, lineHeight: 1.35 },
-  meta: { fontSize: 8, color: MUTED, marginTop: 2, lineHeight: 1.35 },
-  header: { marginBottom: 2, paddingBottom: 12, borderBottomWidth: 0.75, borderBottomColor: LINE },
-  note: { fontSize: 8, color: MUTED, marginTop: 4, lineHeight: 1.35 },
-  callout: { fontSize: 9, color: MUTED, backgroundColor: SOFT, padding: 8, borderRadius: 4, marginTop: 16, lineHeight: 1.35 },
+  summary: { fontSize: 10, color: colors.muted, marginTop: 4, lineHeight: 1.35 },
+  meta: { fontSize: 8, color: colors.muted, marginTop: 2, lineHeight: 1.35 },
+  header: { marginBottom: 2, paddingBottom: 12, borderBottomWidth: 0.75, borderBottomColor: colors.line },
+  note: { fontSize: 8, color: colors.muted, marginTop: 4, lineHeight: 1.35 },
+  callout: { fontSize: 9, color: colors.muted, backgroundColor: colors.soft, padding: 8, borderRadius: 4, marginTop: 16, lineHeight: 1.35 },
   section: { marginTop: 20 },
   sectionTitle: { fontSize: 12, fontWeight: 'bold', lineHeight: 1.35 },
-  marker: { fontSize: 8, fontWeight: 'normal', color: MUTED },
+  marker: { fontSize: 8, fontWeight: 'normal', color: colors.muted },
   headline: { fontSize: 11, fontWeight: 'bold', lineHeight: 1.4 },
   insight: { fontSize: 9.5, lineHeight: 1.4, marginTop: 3 },
   narrative: { marginTop: 14 },
-  sources: { marginTop: 24, paddingTop: 8, borderTopWidth: 0.75, borderTopColor: LINE },
-  sourcesTitle: { fontSize: 8, fontWeight: 'bold', color: MUTED, marginBottom: 2 },
-  description: { fontSize: 8.5, color: MUTED, marginTop: 2, marginBottom: 8, lineHeight: 1.35 },
+  sources: { marginTop: 24, paddingTop: 8, borderTopWidth: 0.75, borderTopColor: colors.line },
+  sourcesTitle: { fontSize: 8, fontWeight: 'bold', color: colors.muted, marginBottom: 2 },
+  description: { fontSize: 8.5, color: colors.muted, marginTop: 2, marginBottom: 8, lineHeight: 1.35 },
   failed: { fontSize: 9, color: DANGER },
   text: { fontSize: 9.5, lineHeight: 1.35 },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  figure: { minWidth: 120, flexGrow: 1, backgroundColor: SOFT, borderRadius: 4, padding: 10 },
-  figureLabel: { fontSize: 8, color: MUTED },
+  figure: { minWidth: 120, flexGrow: 1, backgroundColor: colors.soft, borderRadius: 4, padding: 10 },
+  figureLabel: { fontSize: 8, color: colors.muted },
   figureValue: { fontSize: 16, fontWeight: 'bold', marginTop: 2 },
   table: { marginTop: 8 },
-  row: { flexDirection: 'row', borderBottomWidth: 0.5, borderBottomColor: LINE },
-  headRow: { borderBottomWidth: 0.75, borderBottomColor: AXIS },
+  row: { flexDirection: 'row', borderBottomWidth: 0.5, borderBottomColor: colors.line },
+  headRow: { borderBottomWidth: 0.75, borderBottomColor: colors.axis },
   cell: { paddingVertical: 3.5, paddingHorizontal: 4, fontSize: 8.5, lineHeight: 1.35 },
-  headCell: { color: MUTED, fontWeight: 'bold' },
+  headCell: { color: colors.muted, fontWeight: 'bold' },
   numeric: { textAlign: 'right' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   swatch: { width: 8, height: 8, borderRadius: 2 },
-  small: { fontSize: 7.5, color: MUTED },
-  footer: { position: 'absolute', bottom: 28, left: MARGIN, right: MARGIN, fontSize: 7.5, color: MUTED },
+  small: { fontSize: 7.5, color: colors.muted },
+  footer: { position: 'absolute', bottom: 28, left: MARGIN, right: MARGIN, fontSize: 7.5, color: colors.muted },
 });
 
+/** What each part of the page needs to draw itself. */
+interface Drawing {
+  format: FormatOptions;
+  colors: PdfColors;
+  styles: ReturnType<typeof stylesIn>;
+}
+
 export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfLook }) {
+  const { colors, logo } = look;
   const format: FormatOptions = { locale: look.locale, currency: report.currency, formatMoney: look.formatMoney };
+  const styles = stylesIn(colors);
+  const drawing: Drawing = { format, colors, styles };
   const footer = [look.brand, report.title].filter(Boolean).join(' · ');
   return (
     <Document title={report.title} subject={report.summary} creator={look.brand ?? undefined} producer={look.brand ?? undefined} language={look.locale}>
@@ -99,7 +142,18 @@ export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfL
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
         />
         <View style={styles.header}>
-          {look.brand && <Text style={styles.brand}>{look.brand}</Text>}
+          {look.brand && (
+            <View style={styles.brand}>
+              {logo && (
+                <Svg viewBox={logo.viewBox} width={logo.width} height={logo.height}>
+                  {logo.paths.map((path, index) => (
+                    <Path key={index} d={path.d} fill={path.fill} />
+                  ))}
+                </Svg>
+              )}
+              <Text style={styles.brandName}>{look.brand}</Text>
+            </View>
+          )}
           <Text style={styles.title}>{report.title}</Text>
           {report.summary && <Text style={styles.summary}>{report.summary}</Text>}
           <Text style={[styles.meta, { marginTop: 8 }]}>Question: “{report.request}”</Text>
@@ -126,7 +180,7 @@ export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfL
           <Text style={styles.callout}>Some sections couldn’t be computed; they say so below.</Text>
         )}
         {report.sections.map((section) => (
-          <SectionView key={section.id} section={section} format={format} />
+          <SectionView key={section.id} section={section} {...drawing} />
         ))}
         {report.sources.length > 0 && (
           <View style={styles.sources} wrap={false}>
@@ -148,8 +202,9 @@ export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfL
  * react-pdf keeps a title with what follows only among siblings that have
  * something before them on the page.
  */
-function SectionView({ section, format }: { section: ReportSection; format: FormatOptions }) {
+function SectionView({ section, ...drawing }: { section: ReportSection } & Drawing) {
   const { block } = section;
+  const { styles } = drawing;
   const head = (
     <>
       <Text style={styles.sectionTitle}>
@@ -168,7 +223,7 @@ function SectionView({ section, format }: { section: ReportSection; format: Form
           <View style={styles.section} wrap={false} minPresenceAhead={64}>
             {head}
           </View>
-          <TableView table={block.table} format={format} />
+          <TableView table={block.table} {...drawing} />
         </>
       );
     case 'chart':
@@ -176,25 +231,26 @@ function SectionView({ section, format }: { section: ReportSection; format: Form
         <>
           <View style={styles.section} wrap={false}>
             {head}
-            <ChartView chart={block.chart} format={format} />
+            <ChartView chart={block.chart} {...drawing} />
           </View>
-          <TableView table={block.table} format={format} />
+          <TableView table={block.table} {...drawing} />
         </>
       );
     default:
       return (
         <View style={styles.section} wrap={false}>
           {head}
-          <BlockView block={block} format={format} />
+          <BlockView block={block} {...drawing} />
         </View>
       );
   }
 }
 
-function BlockView({ block, format }: { block: Exclude<ReportBlock, { kind: 'table' | 'chart' }>; format: FormatOptions }) {
+function BlockView({ block, ...drawing }: { block: Exclude<ReportBlock, { kind: 'table' | 'chart' }> } & Drawing) {
+  const { styles } = drawing;
   switch (block.kind) {
     case 'figures':
-      return <Figures figures={block.figures} format={format} />;
+      return <Figures figures={block.figures} {...drawing} />;
     case 'text':
       return <Text style={styles.text}>{block.text}</Text>;
     case 'empty':
@@ -204,7 +260,7 @@ function BlockView({ block, format }: { block: Exclude<ReportBlock, { kind: 'tab
   }
 }
 
-function Figures({ figures, format }: { figures: Figure[]; format: FormatOptions }) {
+function Figures({ figures, format, styles }: { figures: Figure[] } & Drawing) {
   return (
     <View style={styles.figures}>
       {figures.map((figure, index) => (
@@ -217,7 +273,7 @@ function Figures({ figures, format }: { figures: Figure[]; format: FormatOptions
   );
 }
 
-function TableView({ table, format }: { table: ReportTable; format: FormatOptions }) {
+function TableView({ table, format, styles }: { table: ReportTable } & Drawing) {
   const rows = table.rows.map((row) => table.columns.map((column) => formatValue(row[column.key], column.format, format)));
   // Room by the longest text, so that amounts stay on one line; a long name can take two.
   const widths = table.columns.map((column, index) => {
@@ -259,14 +315,15 @@ const roughLength = (text: string) => text.length - text.replace(/[^\s.,’'-]/g
 const xLabel = (chart: ChartSpec, point: ChartPoint, format: FormatOptions) =>
   point.label ?? formatValue(point.x, chart.x.format, { ...format, compact: true });
 
-function ChartView({ chart, format }: { chart: ChartSpec; format: FormatOptions }) {
+function ChartView({ chart, ...drawing }: { chart: ChartSpec } & Drawing) {
+  const { styles } = drawing;
   const body =
     chart.type === 'pie' ? (
-      <PieChart chart={chart} format={format} />
+      <PieChart chart={chart} {...drawing} />
     ) : chart.type === 'bar' && chart.orientation === 'horizontal' ? (
-      <HorizontalBars chart={chart} format={format} />
+      <HorizontalBars chart={chart} {...drawing} />
     ) : (
-      <ColumnsOrLines chart={chart} format={format} />
+      <ColumnsOrLines chart={chart} {...drawing} />
     );
   return (
     <View style={{ marginTop: 4, marginBottom: 6 }}>
@@ -286,7 +343,7 @@ function ChartView({ chart, format }: { chart: ChartSpec; format: FormatOptions 
 }
 
 /** Bars running across the page, one row per point, so long names fit beside them. */
-function HorizontalBars({ chart, format }: { chart: ChartSpec; format: FormatOptions }) {
+function HorizontalBars({ chart, format, colors, styles }: { chart: ChartSpec } & Drawing) {
   const [low, high] = extent(chart);
   const span = high - low || 1;
   const at = (value: number) => ((value - low) / span) * 100;
@@ -321,7 +378,7 @@ function HorizontalBars({ chart, format }: { chart: ChartSpec; format: FormatOpt
               {xLabel(chart, point, format)}
             </Text>
             <View style={{ flex: 1, height: rowHeight - 4, position: 'relative' }}>
-              {low < 0 && <View style={{ position: 'absolute', left: `${zero}%`, top: 0, bottom: 0, width: 0.5, backgroundColor: AXIS }} />}
+              {low < 0 && <View style={{ position: 'absolute', left: `${zero}%`, top: 0, bottom: 0, width: 0.5, backgroundColor: colors.axis }} />}
               {bars.map((bar) => (
                 <View
                   key={bar.key}
@@ -337,7 +394,7 @@ function HorizontalBars({ chart, format }: { chart: ChartSpec; format: FormatOpt
                 />
               ))}
             </View>
-            <Text style={[styles.small, { width: 84, paddingLeft: 6, color: INK }]}>
+            <Text style={[styles.small, { width: 84, paddingLeft: 6, color: colors.ink }]}>
               {total === null || total === undefined ? '' : formatValue(total, chart.value, format)}
             </Text>
           </View>
@@ -354,7 +411,7 @@ const TOP = 8;
 const BOTTOM = 18;
 
 /** Upright bars or lines over a value axis, drawn in SVG; the labels are text laid over it. */
-function ColumnsOrLines({ chart, format }: { chart: ChartSpec; format: FormatOptions }) {
+function ColumnsOrLines({ chart, format, colors, styles }: { chart: ChartSpec } & Drawing) {
   const ticks = niceTicks(...extent(chart));
   const low = ticks[0]!;
   const high = ticks[ticks.length - 1]!;
@@ -428,7 +485,7 @@ function ColumnsOrLines({ chart, format }: { chart: ChartSpec; format: FormatOpt
             x2={WIDTH - RIGHT}
             y1={y(tick)}
             y2={y(tick)}
-            stroke={tick === 0 ? AXIS : LINE}
+            stroke={tick === 0 ? colors.axis : colors.line}
             strokeWidth={tick === 0 ? 0.75 : 0.5}
           />
         ))}
@@ -454,7 +511,7 @@ function ColumnsOrLines({ chart, format }: { chart: ChartSpec; format: FormatOpt
 }
 
 /** A ring of slices, with each slice's value and share beside it. */
-function PieChart({ chart, format }: { chart: ChartSpec; format: FormatOptions }) {
+function PieChart({ chart, format, styles }: { chart: ChartSpec } & Drawing) {
   const series = chart.series[0]!;
   const values = chart.points.map((point) => point.values[series.key] ?? 0);
   const total = values.reduce((sum, value) => (value > 0 ? sum + value : sum), 0);

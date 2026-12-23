@@ -52,7 +52,7 @@ export function PickRow({
       <button
         type="button"
         onClick={(event) => onPick(event.currentTarget)}
-        className={cn(look, 'transition outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted aria-pressed:bg-muted')}
+        className={cn(look, 'transition outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring active:bg-muted aria-pressed:bg-muted')}
         {...(isWide ? { 'aria-pressed': isPicked } : { 'aria-expanded': isPicked, 'aria-controls': panelId })}
       >
         {children}

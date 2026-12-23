@@ -97,7 +97,7 @@ function Progress({ run }: { run: RunState }) {
             className={index > at ? 'flex items-center gap-2 text-sm text-muted-foreground' : 'flex items-center gap-2 text-sm'}
           >
             {index < at ? (
-              <CircleCheck className="size-4 text-primary" />
+              <CircleCheck className="size-4 text-brand" />
             ) : index === at ? (
               <LoaderCircle className="size-4 animate-spin" />
             ) : (
@@ -229,10 +229,10 @@ function PlanReview({
 }
 
 function Results({ run, presentation }: { run: RunState; presentation: ReportPresentation }) {
-  const { vocabulary, styles, household } = presentation;
+  const { vocabulary, styles, palette, household } = presentation;
   const report = useMemo(
-    () => buildReport(run, vocabulary, { currency: household.currency, styles }),
-    [run, vocabulary, styles, household.currency],
+    () => buildReport(run, vocabulary, { currency: household.currency, styles, palette }),
+    [run, vocabulary, styles, palette, household.currency],
   );
   if (!report) return null;
   return (

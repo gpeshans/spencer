@@ -34,7 +34,7 @@ describe('reportStyles', () => {
       savings: { label: 'Savings & Investments' },
     });
     // Slots by join order, as on the member charts; a member without a display name has none to match.
-    expect(styles.member).toEqual({ Ada: { color: '#ae3ec9' }, Bob: { color: '#0ca678' } });
+    expect(styles.member).toEqual({ Ada: { color: '#ae3ec9' }, Bob: { color: '#d6336c' } });
   });
 });
 

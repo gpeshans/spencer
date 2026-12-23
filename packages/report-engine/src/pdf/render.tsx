@@ -2,7 +2,7 @@ import { Font, renderToBuffer } from '@react-pdf/renderer';
 
 import type { ReportDocument } from '../report/document';
 import type { FormatOptions } from '../report/format';
-import { ReportPdf } from './document';
+import { DEFAULT_COLORS, ReportPdf, type PdfColors, type PdfLogo } from './document';
 import { drawable } from './format';
 
 export interface PdfFonts {
@@ -20,6 +20,10 @@ export interface PdfOptions extends Pick<FormatOptions, 'locale' | 'formatMoney'
   timeZone?: string;
   /** A name for the header and footer, e.g. the app's. */
   brand?: string;
+  /** Beside the brand's name in the header. */
+  logo?: PdfLogo;
+  /** Instead of the neutral greys, all or some. */
+  colors?: Partial<PdfColors>;
   /**
    * Font files, read from disk. Without them the PDF uses Helvetica, which
    * only covers Western European text.
@@ -66,7 +70,8 @@ export async function renderReportPdf(report: ReportDocument, options: PdfOption
     Font.registerHyphenationCallback((word) => [word]);
     hyphenationOff = true;
   }
-  const { locale, formatMoney, brand = null } = options;
-  const look = { locale, formatMoney, family: familyFor(options.fonts), asOf: asOfText(options), brand };
+  const { locale, formatMoney, brand = null, logo = null } = options;
+  const colors = { ...DEFAULT_COLORS, ...options.colors };
+  const look = { locale, formatMoney, family: familyFor(options.fonts), asOf: asOfText(options), brand, logo, colors };
   return renderToBuffer(<ReportPdf report={report} look={look} />);
 }

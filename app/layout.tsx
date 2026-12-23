@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { Splash } from '@/components/splash';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
+import { BRAND_COLORS } from '@/lib/brand';
 import { STARTUP_IMAGES } from '@/lib/splash';
 import './globals.css';
 
@@ -34,10 +35,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
-  ],
+  // The browser's own bar goes with the header and the sidebar.
+  themeColor: BRAND_COLORS.forest,
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
