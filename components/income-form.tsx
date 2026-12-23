@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -12,7 +13,15 @@ import { currencySymbol, formatMoney } from '@/lib/format';
 import { send } from '@/lib/send';
 import { cn } from '@/lib/utils';
 
-export function IncomeForm({ current }: { current: Record<string, number> }) {
+export function IncomeForm({
+  current,
+  next,
+}: {
+  current: Record<string, number>;
+  /** As a step of the setup: the page of the one after it. */
+  next?: string;
+}) {
+  const router = useRouter();
   const categories = useIncomeCategories();
   const household = useHousehold();
   const [values, setValues] = useState<Record<string, string>>(() =>
@@ -32,7 +41,8 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
   }));
   const total = items.reduce((sum, { amount }) => sum + (amount || 0), 0);
 
-  function save() {
+  function save(event: React.FormEvent) {
+    event.preventDefault();
     const wrong = items.find(({ amount }) => Number.isNaN(amount));
     if (wrong) {
       setUnreadable(wrong.category);
@@ -43,12 +53,13 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
     startTransition(async () => {
       const res = await send(saveIncome(items));
       if (res.error) toast.error(res.error);
+      else if (next) startTransition(() => router.push(next));
       else toast.success('Income saved');
     });
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <form onSubmit={save} className="flex flex-col gap-4">
       {categories.map((c) => {
         const Icon = c.icon;
         return (
@@ -90,10 +101,10 @@ export function IncomeForm({ current }: { current: Record<string, number> }) {
         <span className="text-lg font-semibold tabular-nums">{formatMoney(total, household)}</span>
       </div>
 
-      <Button onClick={save} disabled={isPending} size="lg" className="h-12 w-full">
-        {isPending ? 'Saving…' : 'Save income'}
+      <Button type="submit" disabled={isPending} size="lg" className={cn('h-12 w-full', next && 'text-base')}>
+        {isPending ? 'Saving…' : next ? 'Continue' : 'Save income'}
       </Button>
-    </div>
+    </form>
   );
 }
 

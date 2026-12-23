@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 import { AFTER_SIGN_IN_COOKIE, isInvitePath } from '@/lib/after-sign-in';
-import { finishSignIn, getProfile } from '@/lib/session';
+import { finishSignIn, getProfile, isNewOwner } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 
 export async function GET(request: Request) {
@@ -30,15 +30,17 @@ export async function GET(request: Request) {
     ? origin
     : (configuredSite ?? (forwardedHost ? `https://${forwardedHost}` : origin));
   const redirectTo = (path: string) => NextResponse.redirect(`${base}${path}`);
+  // Whoever is first in a household that an admin made still has it to set up.
+  const letIn = async () => redirectTo(next === '/' && (await isNewOwner()) ? '/welcome' : next);
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      if (await getProfile()) return redirectTo(next);
+      if (await getProfile()) return letIn();
 
       const status = await finishSignIn({ supabase });
-      if (status === 'member') return redirectTo(next);
+      if (status === 'member') return letIn();
       // An invite is what lets in someone who may not start a household.
       if (status && invite) return redirectTo(invite);
       if (status === 'setup') return redirectTo('/welcome');

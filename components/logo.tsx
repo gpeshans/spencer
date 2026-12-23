@@ -1,3 +1,4 @@
+import { Coin } from '@/components/coin';
 import { BRAND_COLORS, COINS, TILE, centred } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
@@ -12,17 +13,7 @@ export function Logo({ className, blinking = false }: { className?: string; blin
       <rect width="100" height="100" rx={TILE.radius} fill={BRAND_COLORS.forest} />
       <g transform={centred(TILE.scale)}>
         {COINS.map((coin, i) => (
-          <g key={coin.fill}>
-            <circle cx={coin.x} cy={coin.y} r={coin.r} fill={coin.fill} />
-            <g
-              fill={BRAND_COLORS.forest}
-              className={blinking ? 'coin-eyes' : undefined}
-              style={blinking ? { animationDelay: `${i * 0.35}s` } : undefined}
-            >
-              <circle cx={coin.eyes.x - coin.eyes.dx} cy={coin.eyes.y} r={coin.eyes.r} />
-              <circle cx={coin.eyes.x + coin.eyes.dx} cy={coin.eyes.y} r={coin.eyes.r} />
-            </g>
-          </g>
+          <Coin key={coin.fill} coin={coin} eyesClassName={blinking ? 'coin-eyes' : undefined} eyesDelay={blinking ? i * 0.35 : undefined} />
         ))}
       </g>
     </svg>

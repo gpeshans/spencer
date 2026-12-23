@@ -16,6 +16,8 @@ This page is for anyone who wants to understand or change Spencer. To set it up,
 
 Each person belongs to a household: a row in `groups`. The migrations create one household, Family, and an admin can add more. The allow-list names the household each address joins, and the sign-up trigger puts the new account there. An admin can also open sign-up, so that anyone can set up a household of their own (`0012_self_service_households`). Each household has an owner, who can change its settings, invite people with a link, remove them, or hand the household over; everyone else can leave (`0013_invites_and_members`). Someone who leaves loses access at once, and what they recorded stays in the household under "Former member". Row-level security scopes every table to the household of the person asking, so people in one household never see another's data. Each household has its own currency, number format and time zone, which decides what "today" and "this month" mean.
 
+Whoever starts a household sets it up first (`app/welcome/`): its name and settings, what comes in each month and the monthly budget, and then a link to invite the others. So does the first person to join a household that an admin has made. Income and budget can be skipped, and everything can be changed later.
+
 ## Spendings
 
 A spending has an amount, a category, a date, an optional note and the person who entered it. The database fills in the household and the person from the session, so a client can't choose them.
@@ -34,14 +36,14 @@ Each household has its own categories, which you edit in the app under _Categori
 
 Every expense category belongs to one of four **buckets**, which show how the income is split:
 
-| Bucket | Default target |
+| Bucket | A new household's budget |
 |---|---|
-| Needs | 20 % |
-| Wants | 10 % |
-| Savings & Investments | 40 % |
-| Emergency | 30 % |
+| Needs | 50 % |
+| Wants | 30 % |
+| Savings & Investments | 15 % |
+| Emergency | 5 % |
 
-You choose each category's bucket and the targets on the same screen; the targets must add up to 100 %. A trigger copies the bucket onto each spending from its category, and the targets live in `bucket_targets` (`0004_buckets`, `0005_editable_categories`).
+You choose each category's bucket and the monthly budget on the same screen; the four shares must add up to 100 %. A trigger copies the bucket onto each spending from its category, and the shares live in `bucket_targets` (`0004_buckets`, `0005_editable_categories`, `0016_starting_budget`).
 
 ## Month and Year
 
@@ -107,13 +109,13 @@ app/
   login/                 Google sign-in
   auth/callback/         the sign-in code exchange and the allow-list check
   invite/                where an invite link leads
-  welcome/               where someone new sets up their household
+  welcome/               the setup of a new household: settings, income, budget, invites
 components/              the screens' parts; ui/ is shadcn/ui
 lib/                     Supabase clients, session, categories, formatting, server actions, reports
 packages/report-engine/  the report engine, published separately as querybrief
 proxy.ts                 session refresh, the sign-in redirect and the start page (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
-supabase/migrations/     schema, row-level security and triggers (0001 → 0014)
+supabase/migrations/     schema, row-level security and triggers (0001 → 0016)
 supabase/reporting/      the semantic model the report planner reads
 evals/reports/           the report evaluation: questions, made-up data, grading
 scripts/                 report model, smoke-test and evaluation commands

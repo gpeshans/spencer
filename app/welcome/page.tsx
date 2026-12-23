@@ -1,33 +1,45 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { NewHouseholdForm } from '@/components/new-household-form';
+import { HouseholdStep } from '@/components/setup/household-step';
+import { SetupScreen } from '@/components/setup/setup-screen';
 import { SignOutButton } from '@/components/sign-out-button';
-import { Wordmark } from '@/components/wordmark';
-import { finishSignIn, getAuthed } from '@/lib/session';
+import { finishSignIn, getAuthed, getGroupContext } from '@/lib/session';
 import { countriesByTimeZone, timeZones } from '@/lib/time-zones';
 
-/** Where someone who has just signed up creates their household. */
+export const metadata: Metadata = { title: 'Set up your household' };
+
+/**
+ * The setup's first step: someone who has just signed up creates their household.
+ * Its owner can come back to it from the steps after.
+ */
 export default async function WelcomePage() {
-  const authed = await getAuthed();
+  const member = await getGroupContext();
+  if (member && !member.isOwner) redirect('/');
+  const authed = member ?? (await getAuthed());
   if (!authed) redirect('/login');
-  const status = await finishSignIn(authed);
-  if (status === 'member') redirect('/');
-  if (status !== 'setup') redirect('/login');
+  if (!member) {
+    const status = await finishSignIn(authed);
+    if (status === 'member') redirect('/');
+    if (status !== 'setup') redirect('/login');
+  }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-8 px-6 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
-      <Wordmark className="text-2xl" />
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Set up your household</h1>
-        <p className="text-sm text-muted-foreground">
-          It holds your family&apos;s spendings, income and budget. You can change these settings later.
-        </p>
-      </div>
-      <NewHouseholdForm timeZones={timeZones()} countries={countriesByTimeZone()} />
+    <SetupScreen
+      step={1}
+      title="Set up your household"
+      intro="It holds what your family spends, what comes in and your budget. You can change all of this later."
+    >
+      <HouseholdStep
+        current={member && { name: member.group.name, ...member.household }}
+        timeZones={timeZones()}
+        countries={countriesByTimeZone()}
+        next="/welcome/income"
+      />
       <div className="flex flex-col items-center text-center">
         <p className="text-xs break-all text-muted-foreground">Signed in as {authed.user.email}</p>
         <SignOutButton>Use another account</SignOutButton>
       </div>
-    </main>
+    </SetupScreen>
   );
 }

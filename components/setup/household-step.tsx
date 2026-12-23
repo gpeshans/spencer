@@ -1,22 +1,24 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 
 import { HouseholdForm } from '@/components/household-form';
-import { createHousehold } from '@/lib/actions/households';
-import { DEFAULT_SETTINGS, suggestedSettings } from '@/lib/households';
+import { createHousehold, saveMyHousehold } from '@/lib/actions/households';
+import { DEFAULT_SETTINGS, type HouseholdInput, suggestedSettings } from '@/lib/households';
 
-/** The first household of someone new, with settings guessed from their browser. */
-export function NewHouseholdForm({
+/** Creates the household of someone new, with settings guessed from their browser, or changes the one they have. */
+export function HouseholdStep({
+  current,
   timeZones,
   countries,
+  next,
 }: {
+  current: HouseholdInput | null;
   timeZones: string[];
   /** The country of each time zone. */
   countries: Record<string, string>;
+  next: string;
 }) {
-  const router = useRouter();
   // Only the browser knows these, so the server renders the defaults. Strings,
   // because the snapshot must stay equal between renders.
   const timeZone = useSyncExternalStore(noChanges, browserTimeZone, () => null);
@@ -27,11 +29,11 @@ export function NewHouseholdForm({
     <HouseholdForm
       // The form keeps its first values, so it starts again with the guess.
       key={timeZone === null ? 'server' : 'browser'}
-      initial={{ name: '', ...settings }}
-      isNew
+      initial={current ?? { name: '', ...settings }}
+      isNew={current === null}
       timeZones={timeZones}
-      onSave={createHousehold}
-      onSaved={() => router.replace('/')}
+      onSave={current ? saveMyHousehold : createHousehold}
+      next={next}
     />
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -21,6 +22,7 @@ export function HouseholdForm({
   onSave,
   onSaved,
   onCancel,
+  next,
   className,
 }: {
   initial: HouseholdInput;
@@ -30,8 +32,11 @@ export function HouseholdForm({
   onSave: (values: HouseholdInput) => Promise<{ error: string | null }>;
   onSaved?: () => void;
   onCancel?: () => void;
+  /** As a step of the setup: the page of the one after it. */
+  next?: string;
   className?: string;
 }) {
+  const router = useRouter();
   const id = useId();
   const [values, setValues] = useState<HouseholdInput>(() => {
     const { name, currency, locale, timeZone } = initial;
@@ -48,6 +53,10 @@ export function HouseholdForm({
         toast.error(res.error);
         return;
       }
+      if (next) {
+        start(() => router.push(next));
+        return;
+      }
       toast.success(isNew ? 'Household created' : 'Household saved');
       onSaved?.();
     });
@@ -62,6 +71,7 @@ export function HouseholdForm({
           required
           maxLength={80}
           value={values.name}
+          placeholder={isNew ? 'For example, The Millers' : undefined}
           onChange={(event) => set({ name: event.target.value })}
           autoComplete="off"
           className="h-10"
@@ -113,8 +123,8 @@ export function HouseholdForm({
             Cancel
           </Button>
         )}
-        <Button type="submit" className="h-10 flex-1" disabled={pending}>
-          {pending ? 'Saving…' : isNew ? 'Create household' : 'Save'}
+        <Button type="submit" className={cn('flex-1', next ? 'h-12 text-base' : 'h-10')} disabled={pending}>
+          {pending ? 'Saving…' : next ? 'Continue' : isNew ? 'Create household' : 'Save'}
         </Button>
       </div>
     </form>
