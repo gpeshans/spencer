@@ -253,30 +253,34 @@ export async function spentSince(since: Date): Promise<number> {
   return Number.POSITIVE_INFINITY;
 }
 
+/** What the database answers when the run or its owner no longer exists. */
+const MISSING_REFERENCE = '23503';
+
 export async function recordLlmCall(runId: string, ownerId: string, call: LlmCallRecord): Promise<void> {
-  const { error } = await adminClient()
-    .from('report_llm_calls')
-    .insert({
-      run_id: runId,
-      owner_id: ownerId,
-      stage: call.stage,
-      attempt: call.attempt,
-      provider: call.provider,
-      model_requested: call.modelRequested,
-      model_served: call.modelServed,
-      fallback_reason: call.fallbackReason,
-      effort: call.effort,
-      input_tokens: call.usage.inputTokens,
-      output_tokens: call.usage.outputTokens,
-      cache_read_tokens: call.usage.cacheReadTokens,
-      cache_write_tokens: call.usage.cacheWrite5mTokens + call.usage.cacheWrite1hTokens,
-      cost_usd: Math.round(call.costUsd * 1e6) / 1e6,
-      latency_ms: call.latencyMs,
-      ttft_ms: call.ttftMs,
-      stop_reason: call.stopReason,
-      request_id: call.requestId,
-      error_class: call.errorClass,
-    });
+  const row = {
+    stage: call.stage,
+    attempt: call.attempt,
+    provider: call.provider,
+    model_requested: call.modelRequested,
+    model_served: call.modelServed,
+    fallback_reason: call.fallbackReason,
+    effort: call.effort,
+    input_tokens: call.usage.inputTokens,
+    output_tokens: call.usage.outputTokens,
+    cache_read_tokens: call.usage.cacheReadTokens,
+    cache_write_tokens: call.usage.cacheWrite5mTokens + call.usage.cacheWrite1hTokens,
+    cost_usd: Math.round(call.costUsd * 1e6) / 1e6,
+    latency_ms: call.latencyMs,
+    ttft_ms: call.ttftMs,
+    stop_reason: call.stopReason,
+    request_id: call.requestId,
+    error_class: call.errorClass,
+  };
+  const calls = adminClient().from('report_llm_calls');
+  let { error } = await calls.insert({ ...row, run_id: runId, owner_id: ownerId });
+  // Someone deleted their account while their report was being written. The request
+  // has been paid for, so the daily budget still has to count it.
+  if (error?.code === MISSING_REFERENCE) ({ error } = await calls.insert(row));
   if (error) throw new StoreError('record LLM call', error.message);
 }
 
