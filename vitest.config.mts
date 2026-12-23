@@ -4,6 +4,14 @@ import { defineConfig } from 'vitest/config';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
+const resolve = {
+  alias: [
+    { find: /^@\//, replacement: root },
+    // `server-only` throws unless Next.js builds the code for the server.
+    { find: /^server-only$/, replacement: fileURLToPath(new URL('node_modules/server-only/empty.js', import.meta.url)) },
+  ],
+};
+
 export default defineConfig({
   test: {
     projects: [
@@ -11,13 +19,7 @@ export default defineConfig({
       'packages/*',
       // spencer's own server code (lib/), outside of Next.js.
       {
-        resolve: {
-          alias: [
-            { find: /^@\//, replacement: root },
-            // `server-only` throws unless Next.js builds the code for the server.
-            { find: /^server-only$/, replacement: fileURLToPath(new URL('node_modules/server-only/empty.js', import.meta.url)) },
-          ],
-        },
+        resolve,
         test: {
           name: 'app',
           include: ['proxy.test.ts', 'lib/**/*.test.ts', 'components/**/*.test.tsx', 'app/**/*.test.tsx', 'evals/**/*.test.ts'],
@@ -26,6 +28,7 @@ export default defineConfig({
       // spencer's database tests: migrations on a throwaway local Postgres.
       // They skip themselves when Docker isn't available.
       {
+        resolve,
         test: {
           name: 'db',
           include: ['tests/db/**/*.test.ts'],

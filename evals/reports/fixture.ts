@@ -23,7 +23,7 @@ const OLGA = '5d1f5c3e-9a7b-4c1e-8f2a-0000000a1ea1';
 export type Member = 'Alice' | 'Ben';
 const MEMBER_IDS: Readonly<Record<Member, string>> = { Alice: ALICE, Ben: BEN };
 
-/** The default expense categories (migration 0019) the data uses: label and budget bucket. */
+/** The expense categories the data uses: label and budget bucket. All are defaults (migration 0020), but this family says Dining. */
 export const CATEGORIES = {
   groceries: { label: 'Groceries', bucket: 'needs' },
   dining: { label: 'Dining', bucket: 'wants' },
@@ -219,6 +219,7 @@ async function seed(sql: postgres.Sql, fixture: Fixture): Promise<void> {
   ] as const) {
     await sql`insert into auth.users (id, email, raw_user_meta_data) values (${id}, ${email}, ${sql.json({ full_name: name })})`;
   }
+  await sql`update public.categories set label = ${CATEGORIES.dining.label} where group_id = ${FAMILY} and kind = 'expense' and key = 'dining'`;
   await sql`insert into public.groups (id, name) values (${OTHER_GROUP}, 'Other household')`;
   await sql`update public.profiles set group_id = ${OTHER_GROUP} where id = ${OLGA}`;
   await sql`

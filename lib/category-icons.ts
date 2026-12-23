@@ -31,6 +31,7 @@ import {
   Gift,
   GraduationCap,
   HandCoins,
+  HandHeart,
   Heart,
   HeartPulse,
   House,
@@ -56,6 +57,7 @@ import {
   ShoppingBag,
   ShoppingCart,
   Smartphone,
+  Sofa,
   Sprout,
   Stethoscope,
   Sun,
@@ -109,6 +111,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   plug: Plug,
   wind: Wind,
   bed: Bed,
+  sofa: Sofa,
   // food
   'shopping-cart': ShoppingCart,
   'shopping-bag': ShoppingBag,
@@ -130,6 +133,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   // health / family
   'heart-pulse': HeartPulse,
   heart: Heart,
+  'hand-heart': HandHeart,
   stethoscope: Stethoscope,
   pill: Pill,
   dumbbell: Dumbbell,

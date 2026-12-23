@@ -100,13 +100,13 @@ export function SpendingFields({
                 aria-pressed={active}
                 onClick={() => onChange({ category: c.key })}
                 className={cn(
-                  'flex flex-col items-center gap-1 rounded-xl border p-2 text-[11px] font-medium transition active:scale-95',
+                  'flex flex-col items-center gap-1 rounded-xl border px-px py-2 text-[11px] font-medium transition active:scale-95',
                   active ? 'border-transparent' : 'border-border bg-card text-muted-foreground',
                 )}
                 style={active ? { backgroundColor: c.color, color: textOn(c.color) } : undefined}
               >
                 <Icon className="size-5" />
-                <span className="w-full truncate text-center">{c.label}</span>
+                <span className="line-clamp-2 w-full text-center leading-tight tracking-tight text-balance wrap-break-word hyphens-auto @sm:tracking-normal">{c.label}</span>
               </button>
             );
           })}

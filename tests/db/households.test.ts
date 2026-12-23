@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { BUCKETS, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from '@/lib/categories';
+
 import { ALICE, BOB, FAMILY, OTHER, prepareDatabase, type PreparedDatabase } from './fixtures';
 import { dockerAvailable } from './harness';
 import { as, inRollback, oldBucketNames, refused, signUp, type Tx } from './people';
@@ -47,7 +49,7 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
            (select count(*) from public.profiles)::int as people, (select count(*) from public.categories)::int as categories,
            (select sum(target_pct) from public.bucket_targets)::int as targets`,
       );
-      expect(seen).toEqual({ spendings: 0, income: 0, people: 1, categories: 19, targets: 100 });
+      expect(seen).toEqual({ spendings: 0, income: 0, people: 1, categories: 24, targets: 100 });
 
       // What they record stays with them; the admin sees none of it.
       await as(tx, user, `insert into public.spendings (amount, category) values (5, 'groceries')`);
@@ -77,20 +79,58 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
     });
   });
 
-  it("gives a new household the first one's categories, and a budget to start with", async () => {
+  const categoriesOf = async (tx: Tx, household: string) => [
+    ...(await tx`
+      select kind, key, label, icon_name as "iconName", color, bucket, sort, active
+      from public.categories where group_id = ${household} order by kind, sort`),
+  ];
+  const DEFAULTS = [...DEFAULT_EXPENSE_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES];
+
+  it('gives a new household the categories and the budget that the app has as defaults', async () => {
     await rolledBack(async (tx) => {
       const [created] = await as(tx, ALICE, CREATE, ['New', 'MKD', 'en-AT', 'Europe/Skopje']);
-      const categories = (id: string) =>
-        tx`select kind, key, label, icon_name, color, bucket, sort, active from public.categories where group_id = ${id} order by kind, sort`;
-      expect([...(await categories(created!.id as string))]).toEqual([...(await categories(FAMILY))]);
+      expect(await categoriesOf(tx, created!.id as string)).toEqual(DEFAULTS);
+      // The first household of a new database has them too: nobody was in it as the migrations ran.
+      expect(await categoriesOf(tx, FAMILY)).toEqual(DEFAULTS);
       const targets = await tx`select bucket, target_pct::float as share from public.bucket_targets where group_id = ${created!.id as string}`;
-      // The same as defaultTargetPct in lib/categories.ts.
-      expect(Object.fromEntries(targets.map(({ bucket, share }) => [bucket, share]))).toEqual({
-        needs: 50,
-        wants: 30,
-        investments: 15,
-        savings: 5,
-      });
+      expect(Object.fromEntries(targets.map(({ bucket, share }) => [bucket, share]))).toEqual(
+        Object.fromEntries(BUCKETS.map(({ key, defaultTargetPct }) => [key, defaultTargetPct])),
+      );
+    });
+  });
+
+  it('gives the new categories to households that nobody has used, and leaves all others alone', async () => {
+    const migration = readFileSync(new URL('../../supabase/migrations/0020_default_categories.sql', import.meta.url), 'utf8');
+    await rolledBack(async (tx) => {
+      const make = async (name: string) => (await as(tx, ALICE, CREATE, [name, 'EUR', 'de-DE', 'Europe/Berlin']))[0]!.id as string;
+      const [waiting, joined, left, earning] = [await make('Waiting'), await make('Joined'), await make('Left'), await make('Earning')];
+      await tx`insert into public.allowed_emails (email, group_id) values ('first@example.test', ${joined}), ('waiting@example.test', ${waiting})`;
+      await signUp(tx, 'first@example.test');
+      // As before 0020, in short: one category that is gone now, and one with its old name.
+      await tx`delete from public.categories where key not in ('dining', 'salary')`;
+      await tx`update public.categories set label = 'Dining' where key = 'dining'`;
+      await tx`
+        insert into public.categories (group_id, kind, key, label, bucket)
+        select id, 'expense', 'emergency', 'Emergency', 'savings' from public.groups`;
+      // Nobody is in the last two any more, but what was recorded is still there.
+      await tx`insert into public.spendings (group_id, user_id, amount, category) values (${left}, ${ALICE}, 5, 'emergency')`;
+      await tx`insert into public.income (group_id, category, amount) values (${earning}, 'salary', 5)`;
+      const used = [FAMILY, OTHER, joined, left, earning];
+      const categories = async () => {
+        const lists = [];
+        for (const household of used) lists.push(await categoriesOf(tx, household));
+        return lists;
+      };
+      const before = await categories();
+
+      await tx`set local role postgres`;
+      // The second time, it changes nothing.
+      for (const time of ['first', 'second']) {
+        await tx.unsafe(migration);
+        expect(await categoriesOf(tx, waiting), time).toEqual(DEFAULTS);
+        expect(await categories(), time).toEqual(before);
+      }
+      await tx`reset role`;
     });
   });
 
@@ -131,6 +171,7 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
       // As before 0019: savings and investments share a bucket, and emergencies have their own.
       await oldBucketNames(tx);
       await tx`update public.categories set bucket = 'savings' where kind = 'expense' and key = 'savings'`;
+      await tx`insert into public.categories (group_id, kind, key, label, bucket) values (${FAMILY}, 'expense', 'emergency', 'Emergency', 'emergency')`;
       await tx`
         update public.bucket_targets
         set target_pct = case bucket when 'needs' then 40 when 'wants' then 10 when 'savings' then 30 else 20 end`;
