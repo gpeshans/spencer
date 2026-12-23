@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { BUCKET_KEYS, type BucketKey, type CategoryKind } from '@/lib/categories';
+import { BUCKET_KEYS, newCategoryKey, type BucketKey, type CategoryKind } from '@/lib/categories';
 import { CATEGORY_ICONS } from '@/lib/category-icons';
 import { getProfile } from '@/lib/session';
 
@@ -17,16 +17,6 @@ function revalidateAll() {
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
-
-/** A URL/DB-safe slug used as the stable category key. */
-function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40);
-}
 
 type CategoryInput = {
   kind: CategoryKind;
@@ -53,28 +43,27 @@ export async function createCategory(input: CategoryInput): Promise<Result> {
   const problem = validateShape(input);
   if (problem) return { error: problem };
 
-  const key = slugify(input.label);
-  if (!key) return { error: 'Enter a name with letters or numbers' };
-
-  // Append to the end of its list (max sort + 10). "Other" is pinned last at
-  // render time (compareCategories), so a new category still lands above it.
-  const { data: last } = await authed.supabase
+  const { data: existing, error: readError } = await authed.supabase
     .from('categories')
-    .select('sort')
-    .eq('kind', input.kind)
-    .order('sort', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .select('key, label, sort')
+    .eq('kind', input.kind);
+  if (readError) return { error: readError.message };
+
+  const label = input.label.trim();
+  const isTaken = existing.some((category) => category.label.toLowerCase() === label.toLowerCase());
+  if (isTaken) return { error: 'A category with that name already exists' };
 
   // group_id is filled by the DB default (current_group_id()).
   const { error } = await authed.supabase.from('categories').insert({
     kind: input.kind,
-    key,
-    label: input.label.trim(),
+    key: newCategoryKey(label, existing.map(({ key }) => key)),
+    label,
     icon_name: input.iconName,
     color: input.color,
     bucket: input.kind === 'expense' ? input.bucket : null,
-    sort: (last?.sort ?? 0) + 10,
+    // At the end of its list. "Other" is pinned last at render time
+    // (compareCategories), so a new category still lands above it.
+    sort: Math.max(0, ...existing.map(({ sort }) => sort)) + 10,
   });
   if (error) {
     if (error.code === '23505') return { error: 'A category with that name already exists' };
