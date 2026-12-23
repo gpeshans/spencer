@@ -25,7 +25,7 @@ export function PeriodSwitcher({
         <ChevronLeft className="size-5" />
       </Link>
       {/* Between the arrows on a phone, before them where it lines up with the page. */}
-      <PageTitle className="text-lg tablet:order-first tablet:mr-3">{title}</PageTitle>
+      <PageTitle className="text-xl tablet:order-first tablet:mr-3">{title}</PageTitle>
       {next ? (
         <Link href={next} aria-label={`Next ${unit}`} className={cn(STEP, 'text-muted-foreground hover:bg-muted')}>
           <ChevronRight className="size-5" />
