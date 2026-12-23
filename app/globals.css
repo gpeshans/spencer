@@ -143,6 +143,69 @@ html:has(.scene) {
   background-color: var(--sidebar);
 }
 
+/* What covers the page while the installed app starts (components/splash.tsx):
+   the house at night, with the name above it. Before that, iPhones and iPads
+   show the same picture as an image, which `splash()` in scripts/brand-assets.ts
+   draws. For the house to stay where it is, both measure everything from the
+   bottom and by the width of the screen; the limits by height only count in
+   windows of other shapes. */
+.splash {
+  display: none;
+}
+[data-splash]:not(:has(.scene)) .splash {
+  --house: min(100vw, 60vh);
+  --ground: calc(0.4 * var(--house));
+  --name: calc(0.59 * var(--house));
+  --coin: calc(50% + 0.141 * var(--house)) calc(100% - var(--ground) - 0.11 * var(--house));
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  clip-path: circle(120% at var(--coin));
+  background:
+    url("../components/wordmark.svg") bottom calc(var(--ground) + 0.94 * var(--house)) center / var(--name) no-repeat,
+    url("../components/house.svg") bottom var(--ground) center / var(--house) no-repeat,
+    linear-gradient(to top, #0c4b3a var(--ground), var(--sidebar) 0);
+}
+@media (min-aspect-ratio: 5/8) {
+  [data-splash]:not(:has(.scene)) .splash {
+    --house: min(78vw, 60vh);
+    --ground: calc(0.36 * var(--house));
+    --name: calc(0.48 * var(--house));
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  [data-splash]:not(:has(.scene)) .splash {
+    --house: min(50vw, 80vh);
+    --ground: calc(0.15 * var(--house));
+    --name: calc(0.32 * var(--house));
+  }
+}
+/* On the way out it closes on the yellow coin in the armchair. */
+[data-splash="leaving"]:not(:has(.scene)) .splash {
+  pointer-events: none;
+  animation: splash-close 0.7s both;
+}
+@keyframes splash-close {
+  from {
+    animation-timing-function: cubic-bezier(0.5, 0.1, 0.5, 1);
+  }
+  60%,
+  80% {
+    clip-path: circle(calc(0.05 * var(--house)) at var(--coin));
+  }
+  to {
+    clip-path: circle(0 at var(--coin));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-splash="leaving"]:not(:has(.scene)) .splash {
+    opacity: 0;
+    animation: none;
+    transition: opacity 0.2s;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

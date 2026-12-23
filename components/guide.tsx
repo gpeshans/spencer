@@ -43,8 +43,13 @@ export function GuideProvider({ isNew, children }: { isNew: boolean; children: R
 
   useEffect(() => {
     if (!isNew) return;
-    const timer = setTimeout(open, FIRST_LOOK);
-    return () => clearTimeout(timer);
+    const timer = setInterval(() => {
+      // The installed app starts behind a picture (`Splash`).
+      if (document.documentElement.dataset.splash) return;
+      clearInterval(timer);
+      open();
+    }, FIRST_LOOK);
+    return () => clearInterval(timer);
   }, [isNew, open]);
 
   function close() {

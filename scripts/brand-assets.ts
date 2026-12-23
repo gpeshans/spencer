@@ -32,23 +32,10 @@ function tile({ scale, radius, style = '' }: { scale: number; radius: number; st
   );
 }
 
-/** How far the family reaches from the left edge of the screen, in its own units. */
-const FAMILY_WIDTH = Math.max(...COINS.map(({ x, r }) => x + r)) - 16;
-
-/** The family looks up from the bottom left, at the name above it or, on a wide screen, beside it. */
-function splash(width: number, height: number): string {
-  const wide = width > height;
-  const coins = wide ? height / 104 : Math.min(width / 80, height / 142);
-  const beside = wide ? FAMILY_WIDTH * coins : 0;
-  const nameWidth = (width - beside) * (wide ? 0.7 : 0.64);
-  const name = { x: beside + (width - beside - nameWidth) / 2, y: height * (wide ? 0.4 : 0.24), scale: nameWidth / WORDMARK.width };
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
-    `<rect width="${width}" height="${height}" fill="${BRAND_COLORS.forest}"/>` +
-    `<path fill="#fff" transform="translate(${name.x} ${name.y}) scale(${name.scale})" d="${WORDMARK.path}"/>` +
-    `<g transform="translate(${coins * -16} ${height - coins * 99}) scale(${coins})">${family}</g></svg>`
-  );
-}
+/** The name, 348×84 units with its baseline at 68. */
+const wordmark =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${WORDMARK.width}" height="84" viewBox="0 -68 ${WORDMARK.width} 84">` +
+  `<path fill="#fff" d="${WORDMARK.path}"/></svg>\n`;
 
 /** The family's house, 600×540 units, standing on `ground` in the middle of `width`. */
 async function houseAt({ width, ground, scale }: { width: number; ground: number; scale: number }): Promise<string> {
@@ -56,6 +43,24 @@ async function houseAt({ width, ground, scale }: { width: number; ground: number
   const drawing = file.replace(/<style>[^]*<\/style>/, '').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
   const size = { width: 600 * scale, height: 540 * scale };
   return `<svg x="${(width - size.width) / 2}" y="${ground - size.height}" width="${size.width}" height="${size.height}" viewBox="0 20 600 540">${drawing}</svg>`;
+}
+
+/** What iPhones and iPads show while the app starts. The page then goes on with `.splash` in globals.css: same picture, same place. */
+async function splash({ width, height }: { width: number; height: number }): Promise<string> {
+  const layout =
+    width > height ? { house: 0.5, ground: 0.15, name: 0.32 }
+    : width / height > 5 / 8 ? { house: 0.78, ground: 0.36, name: 0.48 }
+    : { house: 1, ground: 0.4, name: 0.59 };
+  const house = layout.house * width;
+  const ground = height - layout.ground * house;
+  const name = { width: layout.name * house, scale: (layout.name * house) / WORDMARK.width };
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+    `<rect width="${width}" height="${height}" fill="${BRAND_COLORS.forest}"/>` +
+    `<rect y="${ground}" width="${width}" height="${height - ground}" fill="${BRAND_COLORS.ground}"/>` +
+    `<path fill="#fff" transform="translate(${(width - name.width) / 2} ${ground - 0.94 * house - 16 * name.scale}) scale(${name.scale})" d="${WORDMARK.path}"/>` +
+    `${await houseAt({ width, ground, scale: house / 600 })}</svg>`
+  );
 }
 
 /** What a chat or a social network shows for a link: the login screen's scene. Some crop it to a square. */
@@ -86,6 +91,7 @@ async function main(): Promise<void> {
   // In a browser tab the eyes are smaller than a pixel, so they are left out.
   const style = '<style>@media (max-width: 24px) { .eyes { display: none } }</style>';
   await writeFile(path.join(root, 'app/icon.svg'), tile({ ...TILE, scale: 0.96, style }));
+  await writeFile(path.join(root, 'components/wordmark.svg'), wordmark);
 
   await png(tile(TILE), square(192), 'public/icon-192.png');
   await png(tile(TILE), square(512), 'public/icon-512.png');
@@ -100,7 +106,7 @@ async function main(): Promise<void> {
   await mkdir(path.join(root, 'public/splash'), { recursive: true });
   for (const screen of SPLASH_SCREENS) {
     const size = splashSize(screen);
-    await png(splash(size.width, size.height), size, `public${splashFile(screen)}`);
+    await png(await splash(size), size, `public${splashFile(screen)}`);
   }
 }
 

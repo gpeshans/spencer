@@ -39,7 +39,8 @@ export interface SplashScreen extends Screen {
 /**
  * Screens that get their own splash image. iOS shows one only when it matches
  * the screen exactly; anything else, such as an iPhone on its side, starts on a
- * plain background. Android builds its splash from the manifest instead.
+ * plain background. Android shows the icon on the manifest's background colour
+ * instead. Once the page is there, `Splash` takes over on every system.
  */
 export const SPLASH_SCREENS: SplashScreen[] = [
   ...IPHONES.map((screen) => ({ ...screen, orientation: 'portrait' as const })),
