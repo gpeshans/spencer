@@ -48,16 +48,18 @@ export const getCategories = cache(async (): Promise<CategoryLists> => {
   };
 });
 
-/** Target share of income per bucket (percent), with defaults for any missing. */
+/** The household's budget: the share of its income for each bucket, in percent. */
 export const getBucketTargets = cache(async (): Promise<Record<BucketKey, number>> => {
   const supabase = await createClient();
-  const { data } = await supabase.from('bucket_targets').select('bucket, target_pct');
+  const { data, error } = await supabase.from('bucket_targets').select('bucket, target_pct');
+  // An error page, not somebody else's budget, which the editor would then save.
+  if (error) throw new Error(`Loading the budget failed: ${error.code} ${error.message}`);
 
   const map = Object.fromEntries(BUCKETS.map((b) => [b.key, b.defaultTargetPct])) as Record<
     BucketKey,
     number
   >;
-  (data ?? []).forEach((r) => {
+  data.forEach((r) => {
     map[r.bucket] = Number(r.target_pct);
   });
   return map;

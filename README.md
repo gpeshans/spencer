@@ -98,7 +98,7 @@ Reports are optional, and they need an Anthropic API key: see [step 7 of the gui
 
 ## Using Spencer
 
-Start by setting your income, under _Monthly income_. The budget goals are shares of it.
+The first time you sign in, Spencer asks for your household's name and currency, what comes in each month and how you want to split it. Then it gives you a link to invite the others. You can change all of it later.
 
 On a phone, the main pages are in the bar at the bottom, and the rest are in the menu under your avatar, top right. On a tablet or a computer, they are all in the sidebar.
 

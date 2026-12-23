@@ -164,6 +164,18 @@
     animation: coin-blink 3s infinite;
   }
 }
+/* In the setup, a finished step opens a coin's eyes. */
+@media (prefers-reduced-motion: no-preference) {
+  .coin-wakes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: coin-wake 0.5s 0.35s ease-out both;
+  }
+}
+@keyframes coin-wake {
+  from { transform: scaleY(0.1); }
+  60% { transform: scaleY(1.25); }
+}
 @keyframes coin-blink {
   0%, 90%, 100% { transform: scaleY(1); }
   95% { transform: scaleY(0.1); }

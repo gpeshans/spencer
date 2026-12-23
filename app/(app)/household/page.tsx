@@ -13,8 +13,7 @@ export const metadata: Metadata = { title: 'Members' };
 /** Who is in the household and, for its owner, invites and settings. The database checks who may do what. */
 export default async function HouseholdPage() {
   const { group, household, members, profile, isOwner, isAdmin } = await requireGroupContext();
-  const invites = isOwner ? await getOpenInvites() : [];
-  const day = new Intl.DateTimeFormat(household.locale, { day: 'numeric', month: 'long', timeZone: household.timeZone });
+  const invites = isOwner ? await getOpenInvites(household) : [];
 
   return (
     <div className="flex flex-col gap-8 px-4 pb-6 pt-4">
@@ -22,9 +21,7 @@ export default async function HouseholdPage() {
       <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start lg:gap-x-12">
         <div className="flex min-w-0 flex-col gap-8">
           <HouseholdMembers members={members} myId={profile.id} ownerId={group.ownerId} isAdmin={isAdmin} />
-          {isOwner && (
-            <InviteLinks open={invites.map(({ id, expires_at }) => ({ id, expires: day.format(new Date(expires_at)) }))} />
-          )}
+          {isOwner && <InviteLinks open={invites} />}
         </div>
         {isOwner && (
           <section aria-labelledby="settings-title" className="flex min-w-0 flex-col gap-4">

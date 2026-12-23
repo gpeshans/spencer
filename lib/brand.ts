@@ -10,12 +10,21 @@ export const BRAND_COLORS = {
   coral: '#FF6B4A',
 } as const;
 
-/** Back to front. Each coin has two eyes, `eyes.dx` either side of `eyes.x`. */
-export const COINS = [
+/** A coin has two eyes, `eyes.dx` either side of `eyes.x`. */
+export type CoinShape = {
+  x: number;
+  y: number;
+  r: number;
+  fill: string;
+  eyes: { x: number; y: number; r: number; dx: number };
+};
+
+/** Back to front. */
+export const COINS: readonly CoinShape[] = [
   { x: 35, y: 42, r: 29, fill: BRAND_COLORS.sun, eyes: { x: 38, y: 36, r: 3.6, dx: 7.6 } },
   { x: 71, y: 55, r: 22, fill: BRAND_COLORS.mint, eyes: { x: 74, y: 49, r: 3, dx: 6.3 } },
   { x: 48, y: 76, r: 15, fill: BRAND_COLORS.coral, eyes: { x: 49.5, y: 74, r: 2.4, dx: 5 } },
-] as const;
+];
 
 /** How much of the icon tile the family fills, and the tile's corner radius. */
 export const TILE = { scale: 0.86, radius: 23 } as const;

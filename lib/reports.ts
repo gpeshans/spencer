@@ -248,15 +248,14 @@ export async function getYearData(year: Date, household: HouseholdSettings): Pro
 export async function getCurrentIncome(timeZone: string): Promise<Record<string, number>> {
   const supabase = await createClient();
   const today = todayISO(timeZone);
-  const { data } = await supabase
-    .from('income')
-    .select('*')
-    .lte('effective_from', today)
-    .order('effective_from', { ascending: true });
+  // An error page when it fails: saving an editor that came up empty would set the income to nothing.
+  const rows = await everyRow((start, end) =>
+    supabase.from('income').select('*').lte('effective_from', today).order('effective_from').order('category').range(start, end),
+  );
+  return Object.fromEntries(rows.map(({ category, amount }) => [category, Number(amount)]));
+}
 
-  const map: Record<string, number> = {};
-  (data ?? []).forEach((r) => {
-    map[r.category] = Number(r.amount);
-  });
-  return map;
+/** What comes in each month at present, from every category together. */
+export async function getMonthlyIncome(timeZone: string): Promise<number> {
+  return Object.values(await getCurrentIncome(timeZone)).reduce((total, amount) => total + amount, 0);
 }

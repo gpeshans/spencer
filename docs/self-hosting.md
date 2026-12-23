@@ -51,7 +51,7 @@ npm install
 
    No CLI? Paste the files from `supabase/migrations/` into _SQL Editor_ instead, **every one, in numeric order**. They're idempotent, so running one twice is harmless.
 
-A fresh database then has one household (named Family), the default categories and the default budget targets. It has no people yet: that's the next step.
+A fresh database then has one household (named Family), the default categories and a budget. It has no people yet: that's the next step.
 
 ## 3. Choose who can sign in
 
@@ -110,10 +110,9 @@ npm run dev
 
 Open <http://localhost:3000> and sign in with an allow-listed Google account. Then:
 
-1. Set your household's name, currency, number format and time zone: open _Households_, in the sidebar or, on a phone, in the menu under your avatar (top right).
-2. Set your monthly income, under _Monthly income_ in the same place. The budget goals measure spending against it.
-3. Add a spending. It shows up under **Month** and **Year**.
-4. Optionally, adjust the categories and budget targets under _Categories & budget_.
+1. Set up the household, in three steps: its name, currency, number format and time zone, what comes in each month, and your monthly budget. All of it can be changed later, in the sidebar or, on a phone, in the menu under your avatar (top right).
+2. Add a spending. It shows up under **Month** and **Year**.
+3. Optionally, adjust the categories under _Categories & budget_.
 
 ## 6. Deploy to Vercel
 
@@ -210,7 +209,7 @@ No _Households_ in the sidebar or the menu? You aren't an admin yet. Set `is_adm
 
 ### Adding another family
 
-In _Households_, choose _New household_ and set its name, currency, number format and time zone. It starts with the default categories and budget targets. Then add the family's addresses to it.
+In _Households_, choose _New household_ and set its name, currency, number format and time zone. It starts with the default categories and budget. Then add the family's addresses to it. The first of them to sign in owns the household, and sets up its income and budget.
 
 - **Families can't see each other's data.** Row-level security keeps every household to itself, and an admin gets no exception: the screen shows names, addresses and settings only. Whoever can open your Supabase project can read everything in it, though, so tell the other family that.
 - **Reports share your API key** and the daily spending cap.
@@ -315,6 +314,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0013_invites_and_members` | Invite links, removing someone, leaving, and handing a household over. Coming off the allow-list now takes the person out of the household, so they can join another. |
 | `0014_find_spendings` | The functions behind the _Spendings_ screen, which find spendings and add them up. |
 | `0015_three_decimals` | Room for amounts with three decimals, as in dinars, and up to 12 digits before them. |
+| `0016_starting_budget` | A new household's budget starts at 50 / 30 / 15 / 5 %. Households with people in them keep theirs. |
 
 ### Environment variables
 

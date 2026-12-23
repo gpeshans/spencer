@@ -96,6 +96,17 @@ export async function requireGroupContext() {
   return (await getGroupContext()) ?? redirect('/login');
 }
 
+/** Whether the user owns a household with nothing in it yet, so that it still wants setting up. */
+export async function isNewOwner(): Promise<boolean> {
+  const ctx = await getGroupContext();
+  if (!ctx?.isOwner) return false;
+  const [spendings, income] = await Promise.all([
+    ctx.supabase.from('spendings').select('id').limit(1),
+    ctx.supabase.from('income').select('id').limit(1),
+  ]);
+  return spendings.data?.length === 0 && income.data?.length === 0;
+}
+
 /**
  * Where a signed-in account without a readable profile stands (migration 0012):
  * it can set up a household, it's refused, or it has just been added to the
@@ -123,10 +134,11 @@ export async function getInvite(token: string): Promise<{ id: string; name: stri
   return data[0] ?? null;
 }
 
-/** The owner's invite links that nobody has used yet. */
-export async function getOpenInvites(): Promise<{ id: string; expires_at: string }[]> {
+/** The owner's invite links that nobody has used yet, each with the day it expires. */
+export async function getOpenInvites({ locale, timeZone }: HouseholdSettings): Promise<{ id: string; expires: string }[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('open_invites');
   if (error) console.error('open_invites failed:', error.code, error.message);
-  return data ?? [];
+  const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone });
+  return (data ?? []).map(({ id, expires_at }) => ({ id, expires: day.format(new Date(expires_at)) }));
 }

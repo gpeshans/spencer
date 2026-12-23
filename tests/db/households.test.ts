@@ -112,14 +112,49 @@ describe.skipIf(!dockerAvailable())('migration 0011: households and their admin'
     });
   });
 
-  it('gives a new household the same defaults as the first one', async () => {
+  it("gives a new household the first one's categories, and a budget to start with", async () => {
     await rolledBack(async (tx) => {
       const [created] = await as(tx, ALICE, CREATE, ['New', 'MKD', 'en-AT', 'Europe/Skopje']);
       const categories = (id: string) =>
         tx`select kind, key, label, icon_name, color, bucket, sort, active from public.categories where group_id = ${id} order by kind, sort`;
-      const targets = (id: string) => tx`select bucket, target_pct from public.bucket_targets where group_id = ${id} order by bucket`;
       expect([...(await categories(created!.id as string))]).toEqual([...(await categories(FAMILY))]);
-      expect([...(await targets(created!.id as string))]).toEqual([...(await targets(FAMILY))]);
+      const targets = await tx`select bucket, target_pct::float as share from public.bucket_targets where group_id = ${created!.id as string}`;
+      // The same as defaultTargetPct in lib/categories.ts.
+      expect(Object.fromEntries(targets.map(({ bucket, share }) => [bucket, share]))).toEqual({
+        needs: 50,
+        wants: 30,
+        savings: 15,
+        emergency: 5,
+      });
+    });
+  });
+
+  it('gives that budget to a household nobody has been in, and leaves all others alone', async () => {
+    const migration = readFileSync(new URL('../../supabase/migrations/0016_starting_budget.sql', import.meta.url), 'utf8');
+    const START = 'needs 50, wants 30, savings 15, emergency 5';
+    const OLD = 'needs 20, wants 10, savings 40, emergency 30';
+    await rolledBack(async (tx) => {
+      const make = async (name: string) => (await as(tx, ALICE, CREATE, [name, 'EUR', 'de-DE', 'Europe/Berlin']))[0]!.id as string;
+      const [waiting, joined, left] = [await make('Waiting'), await make('Joined'), await make('Left')];
+      await tx`insert into public.allowed_emails (email, group_id) values ('first@example.test', ${joined})`;
+      await signUp(tx, 'first@example.test');
+      const budget = async (id: string) => {
+        const rows = await tx`select bucket || ' ' || target_pct::int as share from public.bucket_targets where group_id = ${id} order by bucket`;
+        return rows.map(({ share }) => share).join(', ');
+      };
+      // Everyone has left the last one, but what they recorded is still there.
+      await tx`insert into public.spendings (group_id, user_id, amount, category, bucket) values (${left}, ${ALICE}, 5, 'groceries', 'needs')`;
+      await tx`
+        update public.bucket_targets
+        set target_pct = case bucket when 'needs' then 20 when 'wants' then 10 when 'savings' then 40 else 30 end`;
+
+      await tx`set local role postgres`;
+      await tx.unsafe(migration);
+      await tx`reset role`;
+      expect(await budget(waiting)).toBe(START);
+      expect(await budget(joined)).toBe(OLD);
+      expect(await budget(left)).toBe(OLD);
+      expect(await budget(FAMILY)).toBe(OLD);
     });
   });
 

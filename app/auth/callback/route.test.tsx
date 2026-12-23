@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const auth = vi.hoisted(() => ({ exchangeCodeForSession: vi.fn(), signOut: vi.fn() }));
-const session = vi.hoisted(() => ({ getProfile: vi.fn(), finishSignIn: vi.fn() }));
+const session = vi.hoisted(() => ({ getProfile: vi.fn(), finishSignIn: vi.fn(), isNewOwner: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth }) }));
 vi.mock('@/lib/session', () => session);
 const jar = vi.hoisted(() => ({ value: undefined as string | undefined, delete: vi.fn() }));
@@ -26,6 +26,7 @@ beforeEach(() => {
   auth.exchangeCodeForSession.mockReset().mockResolvedValue({ error: null });
   session.getProfile.mockReset().mockResolvedValue({ profile: { id: 'u1' } });
   session.finishSignIn.mockReset().mockResolvedValue('refused');
+  session.isNewOwner.mockReset().mockResolvedValue(false);
 });
 
 describe('GET /auth/callback', () => {
@@ -52,6 +53,17 @@ describe('GET /auth/callback', () => {
     session.getProfile.mockResolvedValue(null);
     session.finishSignIn.mockResolvedValue('member');
     expect(await landing('code=c&next=/year')).toBe('/year');
+  });
+
+  it("has the first person in an admin's new household set it up", async () => {
+    session.isNewOwner.mockResolvedValue(true);
+    expect(await landing('code=c')).toBe('/welcome');
+    // They were after something else.
+    expect(await landing('code=c&next=/year')).toBe('/year');
+
+    session.getProfile.mockResolvedValue(null);
+    session.finishSignIn.mockResolvedValue('member');
+    expect(await landing('code=c')).toBe('/welcome');
   });
 
   it("doesn't blame the allow-list when the database can't say", async () => {

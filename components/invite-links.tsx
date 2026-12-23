@@ -11,7 +11,14 @@ import { invitePath } from '@/lib/after-sign-in';
 import { send } from '@/lib/send';
 
 /** Makes invite links for the owner, and lists the ones still open. */
-export function InviteLinks({ open }: { open: { id: string; expires: string }[] }) {
+export function InviteLinks({
+  open,
+  isSecondary = false,
+}: {
+  open: { id: string; expires: string }[];
+  /** Something else is the main thing to do on the page. */
+  isSecondary?: boolean;
+}) {
   const [link, setLink] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -49,7 +56,7 @@ export function InviteLinks({ open }: { open: { id: string; expires: string }[] 
 
       {link ? <NewLink link={link} /> : null}
 
-      <Button variant={link ? 'outline' : 'default'} size="lg" className="h-11" disabled={pending} onClick={create}>
+      <Button variant={link || isSecondary ? 'outline' : 'default'} size="lg" className="h-11" disabled={pending} onClick={create}>
         <Link2 /> {link ? 'Create another link' : 'Create invite link'}
       </Button>
 
