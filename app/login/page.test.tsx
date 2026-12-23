@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { finishSignIn, getAuthed, getProfile, isSignupOpen } from '@/lib/session';
 
@@ -83,6 +83,24 @@ describe('the login page', () => {
     expect(await page()).toContain('Only people who have been invited');
     vi.mocked(isSignupOpen).mockResolvedValue(true);
     expect(await page()).toContain('set up your household');
+  });
+
+  describe('the terms', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('says what signing in agrees to, and where to read it', async () => {
+      vi.stubEnv('OPERATOR_NAME', 'Ada Example');
+      vi.stubEnv('OPERATOR_EMAIL', 'ada@example.test');
+      const html = await page();
+      expect(html).toContain('By continuing, you accept the');
+      expect(html).toMatch(/<a [^>]*href="\/terms"[^>]*>Terms of use<\/a>/);
+      expect(html).toMatch(/<a [^>]*href="\/privacy"[^>]*>Privacy notice<\/a>/);
+    });
+
+    it("aren't mentioned where nobody has said who runs this copy", async () => {
+      vi.stubEnv('OPERATOR_NAME', undefined);
+      expect(await page()).not.toContain('By continuing');
+    });
   });
 
   it('shows a plain sign-in page when signed out', async () => {

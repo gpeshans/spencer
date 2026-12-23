@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getAuthed, getGroupContext, getInvite } from '@/lib/session';
 
@@ -40,6 +40,23 @@ describe('the invite page', () => {
     expect(html).toContain(`data-next="/invite/${'a'.repeat(64)}">Continue with Google, choosing an account`);
     expect(html).not.toContain('Join household');
     expect(html).not.toContain('Open in browser');
+  });
+
+  describe('the terms', () => {
+    beforeEach(() => {
+      vi.stubEnv('OPERATOR_NAME', 'Ada Example');
+      vi.stubEnv('OPERATOR_EMAIL', 'ada@example.test');
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('are part of signing in', async () => {
+      expect(await page()).toContain('By continuing, you accept the');
+    });
+
+    it("aren't asked for again once someone is signed in", async () => {
+      vi.mocked(getAuthed).mockResolvedValue({ user: { email: 'nina@example.test' } } as never);
+      expect(await page()).not.toContain('By continuing');
+    });
   });
 
   it("offers a way out of another app's browser", async () => {

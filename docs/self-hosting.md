@@ -13,6 +13,7 @@ Steps 1–5 give you Spencer on `http://localhost:3000`. Step 6 puts it online.
 - [6. Deploy to Vercel](#6-deploy-to-vercel)
 - [7. Optional: reports](#7-optional-reports)
 - [8. Optional: report tracing](#8-optional-report-tracing)
+- [9. Optional: terms and privacy notice](#9-optional-terms-and-privacy-notice)
 - [Looking after it](#looking-after-it): people, income, updates
 - [Troubleshooting](#troubleshooting)
 - [Reference](#reference): migrations and environment variables
@@ -194,6 +195,16 @@ On Vercel, keep **Fluid compute** turned on. It's the default for new projects, 
 
 Set `BRAINTRUST_API_KEY` to send a trace of each report to the `spencer-reports` project in [Braintrust](https://www.braintrust.dev). A trace holds metadata and metrics only: the models, stages, tokens, cost and timing, never the question, prompts, SQL or data. On Vercel, set the key for **Production** only. Tracing needs Node.js 22.18 or newer.
 
+## 9. Optional: terms and privacy notice
+
+If people outside your family use your Spencer, tell them who runs it and what happens to their data. Spencer comes with terms of use (`/terms`) and a privacy notice (`/privacy`), which stay hidden until you say who you are.
+
+1. **Read both texts** and change what doesn't fit your copy. They are in `app/(legal)/`. The privacy notice names the companies and countries behind Spencer's own site, for example a Supabase project in Ireland, and it assumes that you have a data processing agreement with each of them. Vercel includes one only from its Pro plan. Both texts are a starting point, not legal advice: have someone who knows the law where you live check them.
+2. **Set `OPERATOR_NAME` and `OPERATOR_EMAIL`**, and `OPERATOR_ADDRESS` if your country asks for a postal address, as EU countries do for public sites. On Vercel, redeploy afterwards.
+3. **Check the sign-in page.** Below the Google button it now says what people accept by continuing, with a link to each page. **Account** links to both as well.
+
+When you change a text, change its date too (`changed` in the page's file).
+
 ## Looking after it
 
 ### Adding someone
@@ -332,5 +343,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `REPORTS_SCOPE_KEY` | reports | The same value as the Vault secret `reports_scope_key`, at least 32 characters. |
 | `REPORTS_DATABASE_URL` | reports | The transaction pooler URL for `reports_login`, ending in `?sslmode=require`. |
 | `BRAINTRUST_API_KEY` | tracing | Optional. On Vercel, Production only. |
+| `OPERATOR_NAME`, `OPERATOR_EMAIL` | terms and privacy notice | Optional. Both appear once these two are set. |
+| `OPERATOR_ADDRESS` | terms and privacy notice | Optional. A postal address, on one line. |
 
 Every `NEXT_PUBLIC_*` value is built into the app: change it, then rebuild.

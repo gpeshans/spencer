@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { Coin } from '@/components/coin';
+import { AcceptTerms } from '@/components/accept-terms';
+import { CoinList } from '@/components/coin-list';
 import { DeleteAccountButton } from '@/components/delete-account-button';
 import { GoogleSignInButton } from '@/components/google-sign-in-button';
 import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Scene } from '@/components/scene';
 import { SignOutButton } from '@/components/sign-out-button';
-import { COINS } from '@/lib/brand';
 import { inAppBrowser } from '@/lib/in-app-browser';
 import { finishSignIn, getAuthed, getProfile, isSignupOpen } from '@/lib/session';
 
@@ -16,12 +16,11 @@ const HEADLINE = 'See where your family’s money goes';
 
 export const metadata: Metadata = { title: { absolute: `Spencer: ${HEADLINE.toLowerCase()}` } };
 
-/** One for each coin of the logo. */
 const REASONS = [
   'Add what you spend in seconds, no bank login needed.',
   'Share one budget with everyone at home.',
   'Ask in your own words, get a report with charts.',
-];
+] as const;
 
 const ERROR_MESSAGES: Record<string, string> = {
   not_allowed: 'This Google account hasn’t been invited to Spencer. Ask your family for an invite link, or use another account.',
@@ -52,16 +51,7 @@ export default async function LoginPage({
 
   return (
     <Scene title={HEADLINE}>
-      <ul className="flex flex-col gap-2.5 leading-snug text-pretty text-muted-foreground">
-        {COINS.map((coin, i) => (
-          <li key={coin.fill} className="flex items-start gap-3">
-            <svg viewBox={`${coin.x - coin.r} ${coin.y - coin.r} ${coin.r * 2} ${coin.r * 2}`} aria-hidden="true" className="-mt-0.5 size-6 shrink-0">
-              <Coin coin={coin} />
-            </svg>
-            {REASONS[i]}
-          </li>
-        ))}
-      </ul>
+      <CoinList points={REASONS} className="text-muted-foreground" />
       {message && (
         <p role="alert" className="rounded-lg bg-[#FFB8A6] px-4 py-3 text-sm font-medium text-sidebar">
           {message}
@@ -78,6 +68,7 @@ export default async function LoginPage({
         <p className="mt-3 text-center text-sm text-pretty text-muted-foreground">
           {signupOpen ? 'New here? Sign in to set up your household.' : 'Only people who have been invited can sign in.'}
         </p>
+        <AcceptTerms className="mt-3" />
       </div>
       {authed && status === 'refused' && (
         <div className="flex flex-col items-center text-center">

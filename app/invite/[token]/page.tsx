@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { AcceptInvite } from '@/components/accept-invite';
+import { AcceptTerms } from '@/components/accept-terms';
 import { GoogleSignInButton } from '@/components/google-sign-in-button';
 import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Scene } from '@/components/scene';
@@ -78,6 +79,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       {about}
       {inApp && <InAppBrowserNotice {...inApp} path={path} />}
       <GoogleSignInButton next={path} isChoosingAccount />
+      <AcceptTerms />
     </Scene>
   );
 }
