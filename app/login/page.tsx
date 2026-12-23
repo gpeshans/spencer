@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -8,14 +8,13 @@ import { GoogleSignInButton } from '@/components/google-sign-in-button';
 import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Scene } from '@/components/scene';
 import { SignOutButton } from '@/components/sign-out-button';
-import { BRAND_COLORS, COINS } from '@/lib/brand';
+import { COINS } from '@/lib/brand';
 import { inAppBrowser } from '@/lib/in-app-browser';
 import { finishSignIn, getAuthed, getProfile, isSignupOpen } from '@/lib/session';
 
 const HEADLINE = 'See where your family’s money goes';
 
 export const metadata: Metadata = { title: { absolute: `Spencer: ${HEADLINE.toLowerCase()}` } };
-export const viewport: Viewport = { themeColor: BRAND_COLORS.forest };
 
 /** One for each coin of the logo. */
 const REASONS = [

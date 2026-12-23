@@ -29,7 +29,7 @@ export function PeriodTotals({
     {
       label: rest,
       value: formatMoney(left, household),
-      tone: left >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400',
+      tone: left >= 0 ? 'text-positive' : 'text-destructive',
     },
   ];
   const longest = Math.max(...totals.map(({ value }) => value.length));

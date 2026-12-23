@@ -55,7 +55,7 @@ function SheetContent({ className, children, ...props }: ComponentProps<typeof D
           {/* Last, so that opening focuses the first field and not this. */}
           <Dialog.Close
             aria-label="Close"
-            className="absolute top-3 right-3 hidden size-9 items-center justify-center rounded-lg text-muted-foreground outline-none pointer-coarse:size-10 hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 tablet:inline-flex"
+            className="absolute top-3 right-3 hidden size-9 items-center justify-center rounded-lg text-muted-foreground outline-none pointer-coarse:size-10 hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring tablet:inline-flex"
           >
             <X className="size-4" />
           </Dialog.Close>

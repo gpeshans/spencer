@@ -43,7 +43,7 @@ export function CategoryBreakdown({
             type="button"
             aria-pressed={picked === category}
             onClick={(event) => onPick(category, event.currentTarget)}
-            className={cn(ROW, '-mx-2 rounded-lg px-2 text-left transition outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-muted pointer-coarse:py-2.5')}
+            className={cn(ROW, '-mx-2 rounded-lg px-2 text-left transition outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring aria-pressed:bg-muted pointer-coarse:py-2.5')}
           >
             {row}
           </button>

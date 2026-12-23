@@ -1,7 +1,5 @@
 import { preload } from 'react-dom';
 
-import { BRAND_COLORS } from '@/lib/brand';
-
 import house from './house.svg';
 import name from './wordmark.svg';
 
@@ -26,7 +24,7 @@ export function Splash({ nonce }: { nonce?: string }) {
         // Browsers hide the nonce from the page, so React can't find the one it sent.
         suppressHydrationWarning
         dangerouslySetInnerHTML={{
-          __html: `(${showSplash})(${JSON.stringify({ installed: INSTALLED, least: LEAST, most: MOST, color: BRAND_COLORS.forest })})`,
+          __html: `(${showSplash})(${JSON.stringify({ installed: INSTALLED, least: LEAST, most: MOST })})`,
         }}
       />
     </>
@@ -37,7 +35,7 @@ export function Splash({ nonce }: { nonce?: string }) {
  * Runs in the browser before the first paint. It is sent as text, so it can't
  * use anything from outside itself.
  */
-export function showSplash({ installed, least, most, color }: { installed: string; least: number; most: number; color: string }) {
+export function showSplash({ installed, least, most }: { installed: string; least: number; most: number }) {
   try {
     if (!matchMedia(installed).matches || sessionStorage.getItem('splash')) return;
     sessionStorage.setItem('splash', 'shown');
@@ -46,11 +44,6 @@ export function showSplash({ installed, least, most, color }: { installed: strin
     return;
   }
 
-  // The first theme colour counts, so the bar above the page goes with the picture.
-  const bar = document.createElement('meta');
-  bar.name = 'theme-color';
-  bar.content = color;
-  document.head.prepend(bar);
   const root = document.documentElement;
   root.dataset.splash = 'shown';
 
@@ -60,7 +53,6 @@ export function showSplash({ installed, least, most, color }: { installed: strin
   // iPhones and iPads have shown the same picture while the page was loading.
   const seen = painted.then(() => wait('standalone' in navigator ? 0 : least));
   void Promise.race([Promise.all([ready, seen]), wait(most)]).then(async () => {
-    bar.remove();
     root.dataset.splash = 'leaving';
     // As long as the way out in globals.css takes.
     await wait(700);

@@ -130,7 +130,7 @@ export function CategoryForm({
                   className={cn(
                     'min-h-10 rounded-lg border px-2.5 py-2 text-xs font-medium transition active:scale-95',
                     active
-                      ? 'border-primary bg-primary/10 text-foreground'
+                      ? 'border-brand bg-brand/10 text-foreground'
                       : 'border-border text-muted-foreground hover:bg-muted',
                   )}
                 >

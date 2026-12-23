@@ -113,7 +113,7 @@ export function AddSpendingForm({
         <div className="min-w-0">
           <div className="mb-1 flex items-center justify-between text-sm font-medium">
             <h2 className="text-muted-foreground">Recent</h2>
-            <Link href={SPENDINGS.href} className="-my-2 rounded-md py-3 underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+            <Link href={SPENDINGS.href} className="-my-2 rounded-md py-3 underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring">
               All spendings
             </Link>
           </div>

@@ -16,6 +16,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
+  --color-positive: var(--positive);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
@@ -60,29 +61,38 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The logo's forest green is in everything here, down to the greys. Lines and
+   tints are light, so that the colours of the charts stand out. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  /* Forest green: the tile behind the coin family (lib/brand.ts). */
+  --background: #ffffff;
+  --foreground: #0b251d;
+  /* Forest green: the tile behind the coin family (lib/brand.ts). For the name,
+     links, and whatever is on or picked. */
   --brand: #07382b;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  /* As light as it can be for small text on --muted: 4.6 to 1. */
-  --muted-foreground: oklch(0.54 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  /* The same goes for this on its own tint, as on buttons and badges. */
+  --card: #ffffff;
+  --card-foreground: #0b251d;
+  --popover: #ffffff;
+  --popover-foreground: #0b251d;
+  /* For the button to press. Nothing else is filled with it. */
+  --primary: #0c4b3a;
+  --primary-foreground: #ffffff;
+  --secondary: #edf7f2;
+  --secondary-foreground: #0b251d;
+  --muted: #edf7f2;
+  /* For small text, on --muted too: 5.4 to 1. */
+  --muted-foreground: #536960;
+  --accent: #edf7f2;
+  --accent-foreground: #0b251d;
+  /* Reads as well on its own tint, as on buttons and badges. */
   --destructive: oklch(0.505 0.213 27.518);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Money left over. When it is less than nothing, it has the red above. */
+  --positive: #007651;
+  /* All that was spent, where the parts of it have no colours of their own. */
+  --spent: #14614b;
+  --border: #d8e6df;
+  --input: #cfdfd7;
+  /* Seen by those who use the keyboard: 4.6 to 1 on the page. */
+  --ring: #0f8661;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -100,27 +110,32 @@
   --sidebar-ring: #7cf2c0;
 }
 
+/* The forest at night. The page is darker than the sidebar, and cards and menus
+   lie between the two. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: #081913;
+  --foreground: #eff7f3;
   /* The forest green is too dark to read here, so the wordmark takes the middle coin's mint. */
   --brand: #7cf2c0;
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --card: #0e241d;
+  --card-foreground: #eff7f3;
+  --popover: #0e241d;
+  --popover-foreground: #eff7f3;
+  /* The yellow coin, as on the sidebar: green would be lost on green. */
+  --primary: #ffb81f;
+  --primary-foreground: #07382b;
+  --secondary: #173229;
+  --secondary-foreground: #eff7f3;
+  --muted: #173229;
+  --muted-foreground: #9fb6ac;
+  --accent: #173229;
+  --accent-foreground: #eff7f3;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --positive: #7ce7b9;
+  --spent: #93b3a5;
+  --border: rgb(206 240 224 / 13%);
+  --input: rgb(206 240 224 / 18%);
+  --ring: #7cf2c0;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -210,7 +225,7 @@ html:has(.scene) {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;

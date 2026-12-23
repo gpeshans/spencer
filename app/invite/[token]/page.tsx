@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -9,12 +9,10 @@ import { InAppBrowserNotice } from '@/components/in-app-browser-notice';
 import { Scene } from '@/components/scene';
 import { SignOutButton } from '@/components/sign-out-button';
 import { invitePath } from '@/lib/after-sign-in';
-import { BRAND_COLORS } from '@/lib/brand';
 import { inAppBrowser } from '@/lib/in-app-browser';
 import { getAuthed, getGroupContext, getInvite } from '@/lib/session';
 
 export const metadata: Metadata = { title: { absolute: 'You’re invited to Spencer' }, robots: { index: false }, referrer: 'no-referrer' };
-export const viewport: Viewport = { themeColor: BRAND_COLORS.forest };
 
 /** Where an invite link leads: sign in, then choose to join. Opening it changes nothing. */
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {

@@ -8,7 +8,8 @@ import type { GroupMember } from '@/types/models';
 /**
  * The phone's slim sticky top bar: the logo and wordmark on the left, the profile
  * menu on the right. Owns the top safe-area inset (the notch), so pages below it
- * only manage their own vertical rhythm. Wide screens have the Sidebar.
+ * only manage their own vertical rhythm. Wide screens have the Sidebar, and like
+ * there, the coins sit right on the colour of their tile.
  */
 export function AppHeader({
   me,
@@ -24,15 +25,15 @@ export function AppHeader({
   isAdmin: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/70 tablet:hidden">
+    <header className="sticky top-0 z-40 bg-sidebar pt-[env(safe-area-inset-top)] tablet:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <Link
           href="/"
           aria-label="Spencer home"
-          className="flex items-center gap-2 rounded-md py-1.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex items-center gap-2 rounded-md py-1.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-3 focus-visible:ring-sidebar-ring"
         >
           <Logo className="size-7" />
-          <Wordmark />
+          <Wordmark className="text-white" />
         </Link>
         <UserMenu me={me} groupName={groupName} members={members} isOwner={isOwner} isAdmin={isAdmin} />
       </div>

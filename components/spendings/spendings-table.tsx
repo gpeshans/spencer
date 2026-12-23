@@ -114,7 +114,7 @@ function SortHeading({
         type="button"
         onClick={() => onSort(isDown ? up : down)}
         className={cn(
-          'inline-flex h-10 items-center gap-1 rounded-md outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+          'inline-flex h-10 items-center gap-1 rounded-md outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring',
           isSorted && 'text-foreground',
         )}
       >

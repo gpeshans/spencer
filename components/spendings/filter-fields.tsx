@@ -182,7 +182,7 @@ function Choice({ children, ...props }: ComponentProps<'input'>) {
     <label
       className={cn(
         'relative inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm transition-colors select-none hover:bg-muted pointer-coarse:h-10',
-        'has-checked:border-transparent has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+        'has-checked:border-transparent has-checked:bg-brand has-checked:text-background has-focus-visible:ring-3 has-focus-visible:ring-ring',
       )}
     >
       <input {...props} className="sr-only" />

@@ -63,17 +63,17 @@ export function UserMenu({
       <Menu.Trigger
         data-guide="menu"
         className={cn(
-          'outline-none focus-visible:ring-3',
+          'outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring',
           inSidebar
-            ? 'flex w-full items-center justify-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-sidebar-accent focus-visible:ring-sidebar-ring data-[popup-open]:bg-sidebar-accent'
-            : '-m-1 rounded-full p-1 transition-transform focus-visible:ring-ring/50 active:scale-95',
+            ? 'flex w-full items-center justify-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-sidebar-accent data-[popup-open]:bg-sidebar-accent'
+            : '-m-1 rounded-full p-1 transition-transform active:scale-95',
         )}
       >
-        <Avatar className={cn('border', inSidebar && 'border-sidebar-border text-foreground')}>
+        <Avatar className="border border-sidebar-border">
           {me.avatar_url ? (
             <AvatarImage src={me.avatar_url} alt="" referrerPolicy="no-referrer" />
           ) : null}
-          <AvatarFallback>{initialsFrom(me.display_name, me.email)}</AvatarFallback>
+          <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">{initialsFrom(me.display_name, me.email)}</AvatarFallback>
         </Avatar>
         {inSidebar && (
           <>

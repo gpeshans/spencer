@@ -97,7 +97,7 @@ function Progress({ run }: { run: RunState }) {
             className={index > at ? 'flex items-center gap-2 text-sm text-muted-foreground' : 'flex items-center gap-2 text-sm'}
           >
             {index < at ? (
-              <CircleCheck className="size-4 text-primary" />
+              <CircleCheck className="size-4 text-brand" />
             ) : index === at ? (
               <LoaderCircle className="size-4 animate-spin" />
             ) : (

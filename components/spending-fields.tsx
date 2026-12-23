@@ -52,7 +52,7 @@ export function SpendingFields({
       {/* Amount — the primary input. A label, so that a tap anywhere in the box starts typing. */}
       <label
         className={cn(
-          'flex cursor-text items-end justify-center gap-1 rounded-2xl bg-muted/50 px-4',
+          'flex cursor-text items-end justify-center gap-1 rounded-2xl bg-muted px-4',
           compact ? 'py-5' : 'py-8',
         )}
       >

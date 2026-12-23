@@ -20,7 +20,7 @@ const TOTAL = 'hidden pr-4 wide:table-cell';
 const FIRST = 'sticky left-0 z-10 bg-background pr-3 pl-3.5 text-left font-normal';
 /** Fades what is half under it: "25.830" must not read as "5.830". */
 const FADE = 'after:absolute after:inset-y-0 after:left-full after:w-6 after:bg-linear-to-r after:from-background after:to-transparent';
-const LINK = 'block rounded-md outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset';
+const LINK = 'block rounded-md outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset';
 
 /**
  * Each category by month: where it is more than usual, and since when. Every
@@ -173,7 +173,7 @@ export function CategoryMonths({
                         CELL,
                         column === shown.length && AVERAGE,
                         column === shown.length + 1 && TOTAL,
-                        (amount ?? 0) < 0 && 'text-red-600 dark:text-red-400',
+                        (amount ?? 0) < 0 && 'text-destructive',
                       )}
                     >
                       {inUnit(amount)}
