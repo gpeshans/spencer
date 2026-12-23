@@ -25,11 +25,13 @@ export type Bucket = {
   defaultTargetPct: number;
 };
 
+// A blue, and the three coins of the logo, deep enough for a white page. People
+// who don't see red or green can tell each pair apart (lib/chart-colors.test.ts).
 export const BUCKETS: Bucket[] = [
   { key: 'needs', label: 'Needs', color: '#1971c2', defaultTargetPct: 50 },
-  { key: 'wants', label: 'Wants', color: '#f08c00', defaultTargetPct: 30 },
-  { key: 'savings', label: 'Savings & Investments', color: '#2f9e44', defaultTargetPct: 15 },
-  { key: 'emergency', label: 'Emergency', color: '#7048e8', defaultTargetPct: 5 },
+  { key: 'wants', label: 'Wants', color: '#e09a00', defaultTargetPct: 30 },
+  { key: 'savings', label: 'Savings & Investments', color: '#12a177', defaultTargetPct: 15 },
+  { key: 'emergency', label: 'Emergency', color: '#e24a2b', defaultTargetPct: 5 },
 ];
 
 export const BUCKET_BY_KEY = Object.fromEntries(BUCKETS.map((b) => [b.key, b])) as Record<

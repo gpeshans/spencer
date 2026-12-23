@@ -8,14 +8,13 @@ import type { GroupMember, MemberTotal } from '@/types/models';
  * group (join order), never by how much they spent — a month where one member
  * outspends the other must not repaint both.
  *
- * Open Color steps, validated for colour-blind separation and >= 3:1 contrast
- * against both the light and dark surface, on every pair. Because each step
- * clears both lightness bands the same hexes serve both themes, so chart
- * configs need `color` only, no light/dark split. Deliberately clear of the
- * bucket palette's blue/green so the section doesn't read as a restatement of
- * "Buckets vs. goals" above it.
+ * Each pair is told apart by colour-blind people too, and every step has at
+ * least 3:1 contrast on the light and the dark surface (lib/chart-colors.test.ts).
+ * So the same hexes serve both themes, and chart configs need `color` only, no
+ * light/dark split. Deliberately clear of all four bucket colours, so the
+ * section doesn't read as a restatement of "Buckets vs. goals" above it.
  */
-export const MEMBER_COLORS = ['#ae3ec9', '#e8590c', '#0ca678', '#c2255c'] as const;
+export const MEMBER_COLORS = ['#ae3ec9', '#1098ad', '#d6336c', '#81900c'] as const;
 
 /** For spend by an author who is no longer in the group. */
 const FORMER_MEMBER_COLOR = '#868e96';

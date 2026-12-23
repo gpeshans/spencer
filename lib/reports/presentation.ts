@@ -19,8 +19,21 @@ import type { HouseholdSettings } from '@/types/models';
 export interface ReportPresentation {
   vocabulary: ReportVocabulary;
   styles: ReportStyles;
+  /** For what has no colour of its own in `styles`, in this order. */
+  palette: readonly string[];
   household: HouseholdSettings;
 }
+
+/**
+ * From the logo's green on. Whatever comes next to each other in a chart is told
+ * apart by colour-blind people too, and so is each pair of the first four, as
+ * lines can cross. All have 3:1 contrast on the light and the dark surface, and
+ * on the paper of the PDF (lib/chart-colors.test.ts).
+ */
+export const REPORT_COLORS = [
+  '#0f8661', '#1971c2', '#bd8600', '#9172fe', '#e0457b',
+  '#9b5a2c', '#ae3ec9', '#e4600f', '#249ebd', '#81900c',
+] as const;
 
 let vocabulary: ReportVocabulary | undefined;
 
@@ -64,5 +77,5 @@ export async function reportPresentation(): Promise<ReportPresentation> {
   const [styles, context] = await Promise.all([reportStyles(), getGroupContext()]);
   // Never guess the currency: a wrong one would look right.
   if (!context) throw new Error("The household couldn't be loaded.");
-  return { vocabulary: reportVocabulary(), styles, household: context.household };
+  return { vocabulary: reportVocabulary(), styles, palette: REPORT_COLORS, household: context.household };
 }

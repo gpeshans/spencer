@@ -40,8 +40,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ run
     // Read as the signed-in person: RLS hides everyone else's runs.
     const stored = await loadRun(me.supabase, runId);
     if (!stored) return problem(404, 'not_found', 'There is no such report run.');
-    const { vocabulary, styles, household } = await reportPresentation();
-    const report = buildReport(stored.state, vocabulary, { currency: household.currency, styles });
+    const { vocabulary, styles, palette, household } = await reportPresentation();
+    const report = buildReport(stored.state, vocabulary, { currency: household.currency, styles, palette });
     if (!report) return problem(409, 'not_finished', 'This report has no results to download yet.');
     const pdf = await renderReportPdf(report, {
       ...reportPdfFormat(household),

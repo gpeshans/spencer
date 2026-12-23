@@ -196,7 +196,7 @@ export function CategoryMonths({
   );
 }
 
-/** The more above the average, the deeper: from just visible to where the text on it still reads well. */
+/** The more above the average, the deeper the yellow: from just visible to where the text on it still reads well. */
 function shade(above: number): string {
-  return `rgb(28 126 214 / ${0.08 + above * 0.24})`;
+  return `rgb(255 184 31 / ${0.14 + above * 0.34})`;
 }

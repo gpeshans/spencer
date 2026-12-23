@@ -229,10 +229,10 @@ function PlanReview({
 }
 
 function Results({ run, presentation }: { run: RunState; presentation: ReportPresentation }) {
-  const { vocabulary, styles, household } = presentation;
+  const { vocabulary, styles, palette, household } = presentation;
   const report = useMemo(
-    () => buildReport(run, vocabulary, { currency: household.currency, styles }),
-    [run, vocabulary, styles, household.currency],
+    () => buildReport(run, vocabulary, { currency: household.currency, styles, palette }),
+    [run, vocabulary, styles, palette, household.currency],
   );
   if (!report) return null;
   return (
