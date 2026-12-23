@@ -98,7 +98,7 @@ Reports are optional, and they need an Anthropic API key: see [step 7 of the gui
 
 ## Using Spencer
 
-The first time you sign in, Spencer asks for your household's name and currency, what comes in each month and how you want to split it. Then it gives you a link to invite the others. You can change all of it later.
+The first time you sign in, Spencer asks for your household's name and currency, what comes in each month and how you want to split it. Then it gives you a link to invite the others. You can change all of it later. When you are in, a short guide shows you around.
 
 On a phone, the main pages are in the bar at the bottom, and the rest are in the menu under your avatar, top right. On a tablet or a computer, they are all in the sidebar.
 
@@ -106,7 +106,7 @@ On a phone, the main pages are in the bar at the bottom, and the rest are in the
 - **Month** shows the income, what's spent and what's left, and each bucket against its goal. Tap a bucket to see its categories and spendings. Below that are the split by category and by person, and the month's spendings. The arrows go back to earlier months.
 - **Year** sets each month's spending against its income, and lists every category by month. The months in which one cost more than usual stand out, and each amount opens its spendings. On a phone, tap **Compare the months** to see the table.
 - **Spendings** lists everything your household has recorded. Search the notes, filter by date, category, person or amount, sort it, and read the total at the top. On a phone, it's in the menu under your avatar.
-- **The menu** under your avatar has your family, the theme, _Install app_ and _Sign out_.
+- **The menu** under your avatar has your family, the theme, the guide (_Show me around_), _Install app_ and _Sign out_.
 
 ## Documentation
 

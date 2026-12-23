@@ -1,12 +1,13 @@
 'use client';
 
 import { Menu } from '@base-ui/react/menu';
-import { ChevronsUpDown, Download, LogOut, Monitor, Moon, Sun, Users } from 'lucide-react';
+import { ChevronsUpDown, Download, LogOut, Monitor, Moon, Signpost, Sun, Users } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 
+import { useOpenGuide } from '@/components/guide';
 import { REPORTS, setupPages, SPENDINGS } from '@/components/nav-pages';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { initialsFrom } from '@/lib/format';
@@ -45,6 +46,7 @@ export function UserMenu({
   const { theme, setTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const install = useInstallPrompt();
+  const openGuide = useOpenGuide();
   // next-themes only knows the active theme on the client; gate the radio value
   // until mount so the server-rendered markup matches the first client render.
   const mounted = useMounted();
@@ -59,6 +61,7 @@ export function UserMenu({
   return (
     <Menu.Root>
       <Menu.Trigger
+        data-guide="menu"
         className={cn(
           'outline-none focus-visible:ring-3',
           inSidebar
@@ -178,14 +181,16 @@ export function UserMenu({
               </>
             )}
 
+            <Menu.Separator className="my-1.5 h-px bg-border" />
+            <Menu.Item className={itemClass} onClick={openGuide}>
+              <Signpost className="size-4 text-muted-foreground" />
+              Show me around
+            </Menu.Item>
             {(install.canPrompt || install.showIOSHint) && (
-              <>
-                <Menu.Separator className="my-1.5 h-px bg-border" />
-                <Menu.Item className={itemClass} onClick={() => install.trigger()}>
-                  <Download className="size-4 text-muted-foreground" />
-                  Install app
-                </Menu.Item>
-              </>
+              <Menu.Item className={itemClass} onClick={() => install.trigger()}>
+                <Download className="size-4 text-muted-foreground" />
+                Install app
+              </Menu.Item>
             )}
 
             {/* Stays in view on a small phone, where the menu is taller than the screen. */}
