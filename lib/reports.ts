@@ -3,7 +3,6 @@ import 'server-only';
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 
 import { compare, type Comparison, monthBefore, yearBefore } from '@/lib/comparison';
-import { findWithoutFunctions, isWithoutFunctions } from '@/lib/find-spendings-without-functions';
 import { monthRange, todayISO, yearRange } from '@/lib/format';
 import { memberName } from '@/lib/members';
 import { filterArgs, SPENDINGS_PER_PAGE, type SpendingsSort, type SpendingsView } from '@/lib/spendings-view';
@@ -111,16 +110,6 @@ export async function findSpendings(view: SpendingsView): Promise<FoundSpendings
     authorNames(supabase),
   ]);
   const error = rows.error ?? sums.error;
-  if (isWithoutFunctions(error)) {
-    const found = await findWithoutFunctions(supabase, filters, {
-      column,
-      ascending,
-      start,
-      end: start + SPENDINGS_PER_PAGE - 1,
-      members: [...authors.keys()],
-    });
-    return { spendings: attachAuthors(found.rows, authors), count: found.count, total: found.total };
-  }
   // Better an error page than a total that isn't true.
   if (error) throw new Error(`Finding spendings failed: ${error.code} ${error.message}`);
   return { spendings: attachAuthors(rows.data, authors), count: sums.data!.count, total: sums.data!.total };
