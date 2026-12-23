@@ -22,6 +22,7 @@ import type {
   SectionResult,
 } from 'report-engine';
 
+import { LIMIT_REACHED } from '@/lib/limits';
 import type { Database, Json, ReportEventAction, ReportRunRow } from '@/types/database';
 
 import { reportsEnv } from './env';
@@ -219,21 +220,19 @@ export async function recentRuns(client: Client, limit = 10): Promise<RunSummary
   }));
 }
 
-export async function runsStartedSince(ownerId: string, since: Date): Promise<number> {
-  const { count, error } = await adminClient()
-    .from('report_runs')
-    .select('id', { count: 'exact', head: true })
-    .eq('owner_id', ownerId)
-    .gte('created_at', since.toISOString());
-  if (error) throw new StoreError('count runs', error.message);
-  return count ?? 0;
+/** Counts a report against today's limit, or answers why it can't start (migration 0021). */
+export async function countReport({ ownerId, groupId }: Owner, perDay: number): Promise<string | null> {
+  const { error } = await adminClient().rpc('use_report', { person: ownerId, household: groupId, per_day: perDay });
+  if (error?.code === LIMIT_REACHED) return error.message;
+  if (error) throw new StoreError('count report', error.message);
+  return null;
 }
 
 const PAGE = 1000;
 const MAX_PAGES = 20;
 
 /**
- * LLM spend across the household since `since`; the API key is shared. The
+ * LLM spend of all households since `since`; they share the API key. The
  * API returns at most 1,000 rows at a time, so it reads page by page. Beyond
  * 20 pages the budget is treated as spent, failing closed.
  */

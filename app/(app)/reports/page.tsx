@@ -25,7 +25,7 @@ export default async function ReportsPage() {
         <PageTitle>Reports</PageTitle>
         <p className="text-sm text-muted-foreground">
           Ask a question about your household’s spending and income, and get a report with charts and tables that
-          you can download as a PDF.
+          you can download as a PDF. Your household can make {reportsConfig.limits.reportsPerDay} reports a day.
         </p>
       </div>
 

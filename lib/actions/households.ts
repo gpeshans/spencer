@@ -1,7 +1,7 @@
 'use server';
 
 import { resultOf, type Result } from '@/lib/actions/result';
-import { householdProblem, type HouseholdInput } from '@/lib/households';
+import { householdProblem, MAX_HOUSEHOLDS, type HouseholdInput } from '@/lib/households';
 import { getAuthed, getGroupContext } from '@/lib/session';
 
 /** The same settings, as the arguments of the database functions. */
@@ -71,5 +71,16 @@ export async function setSignupOpen(open: boolean): Promise<Result> {
   const supabase = await adminClient();
   if (!supabase) return { error: 'Not authorized' };
   const { error } = await supabase.rpc('admin_set_signup_open', { is_open: open });
+  return resultOf(error);
+}
+
+/** Sign-up stops by itself once there are this many households. */
+export async function setMaxHouseholds(max: number): Promise<Result> {
+  const supabase = await adminClient();
+  if (!supabase) return { error: 'Not authorized' };
+  if (!Number.isInteger(max) || max < 1 || max > MAX_HOUSEHOLDS) {
+    return { error: 'Enter a whole number from 1 to 100,000' };
+  }
+  const { error } = await supabase.rpc('admin_set_max_households', { new_max: max });
   return resultOf(error);
 }

@@ -388,7 +388,7 @@ Parser: `libpg-query` (the real Postgres grammar), pinned to the server's major 
 
 - **Spend:**
   - A per-run LLM budget (default $0.50) and a daily one (default $5), both checked before every call.
-  - A per-user rate limit of 20 runs per hour.
+  - A household can start 5 runs a day (migration 0021; until then it was 20 per person per hour).
 - **Time:**
   - Each LLM attempt has its own cancellable deadline, and each stage has a timeout.
   - The whole run is limited to 280 s, inside Vercel's 300 s.
@@ -541,7 +541,7 @@ Execution continues in `after()`, so it survives a closed tab. Small mutations (
   - A run's state maps onto `report_runs` without another migration: the intent's flags are stored next to the intent, and the unchecked sections and approval reasons next to the plan.
   - The code-built probes are logged in `report_queries` with source `probe`.
 - **Guards.**
-  - The daily budget ($5) covers the last 24 hours across the household, because the API key is shared.
+  - The daily budget ($5) covers the last 24 hours across all households, because they share the API key.
   - The run budget carries over what the run spent before an approval.
   - A signed-out request to `/api/...` gets a JSON 401 from the proxy, not the login page.
 

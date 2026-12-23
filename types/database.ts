@@ -452,6 +452,8 @@ export interface Database {
       find_spendings: { Args: SpendingFilterArgs; Returns: Spending[] };
       sum_spendings: { Args: SpendingFilterArgs; Returns: { count: number; total: number }[] };
       admin_set_signup_open: { Args: { is_open: boolean }; Returns: undefined };
+      admin_signup: { Args: Record<never, never>; Returns: { is_open: boolean; max_households: number }[] };
+      admin_set_max_households: { Args: { new_max: number }; Returns: undefined };
       admin_households: {
         Args: Record<never, never>;
         Returns: {
@@ -475,6 +477,8 @@ export interface Database {
       };
       admin_add_person: { Args: { household: string; new_email: string }; Returns: undefined };
       admin_remove_person: { Args: { old_email: string }; Returns: undefined };
+      /** For the service role only. */
+      use_report: { Args: { person: string; household: string; per_day: number }; Returns: undefined };
     };
     Enums: {
       bucket: 'needs' | 'wants' | 'investments' | 'savings';

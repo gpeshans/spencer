@@ -17,6 +17,13 @@ describe('what an action answers', () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
+  it.each([['any action', failed], ['a household action', resultOf]])('says so when a daily limit is used up: %s', (_, answer) => {
+    const message = 'Your household can add 500 entries a day. Try again tomorrow.';
+    expect(answer({ code: 'PT429', message })).toEqual({ error: message });
+    expect(log).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it('passes on what a household function has to say', () => {
     expect(resultOf({ code: '22023', message: 'Give your household a name' })).toEqual({ error: 'Give your household a name' });
   });

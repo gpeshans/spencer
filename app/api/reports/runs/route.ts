@@ -4,8 +4,8 @@ import { newRun } from 'report-engine';
 
 import { reportEngine } from '@/lib/reports/engine';
 import { failure, problem, readJson, signedIn } from '@/lib/reports/http';
-import { dailyBudgetLeft, RUN_LIMIT_WINDOW_MS, streamRun } from '@/lib/reports/runner';
-import { insertRun, recordEvent, runsStartedSince } from '@/lib/reports/store';
+import { dailyBudgetLeft, streamRun } from '@/lib/reports/runner';
+import { countReport, insertRun, recordEvent } from '@/lib/reports/store';
 import { reportsConfig } from '@/reports.config';
 
 // Planning runs inside this request, and so does execution when no approval is
@@ -22,13 +22,12 @@ export async function POST(request: Request): Promise<Response> {
     // A missing secret or a database URL without TLS is a 503 before anything is written.
     reportEngine();
     const state = newRun(randomUUID(), typeof body.request === 'string' ? body.request : '');
-    const { runsPerHour } = reportsConfig.limits;
-    if ((await runsStartedSince(me.owner.ownerId, new Date(Date.now() - RUN_LIMIT_WINDOW_MS))) >= runsPerHour) {
-      return problem(429, 'rate_limited', `You can start ${runsPerHour} reports an hour. Try again later.`);
-    }
     if (!(await dailyBudgetLeft())) {
       return problem(429, 'budget_exceeded', 'The daily budget for reports is used up. Try again tomorrow.');
     }
+    // Last, so that only a report that starts is counted.
+    const refusal = await countReport(me.owner, reportsConfig.limits.reportsPerDay);
+    if (refusal) return problem(429, 'rate_limited', refusal);
     await insertRun(state, me.owner);
     await recordEvent('create', me.owner, state.id, { length: state.request.length });
     return streamRun(state, me.owner);

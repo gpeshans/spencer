@@ -111,7 +111,9 @@ describe.skipIf(!dockerAvailable())('migration 0012: self-service households', (
       const nina = await signUp(tx, 'nina@example.test');
       await as(tx, ALICE, 'select public.admin_set_signup_open(false)');
       expect(await status(tx, nina)).toBe('refused');
-      expect(await refused(tx, nina, CREATE, SETTINGS)).toBe('42501: Not authorized');
+      expect(await refused(tx, nina, CREATE, SETTINGS)).toBe(
+        '42501: Sign-up is closed right now. Ask your family for an invite link.',
+      );
     });
   });
 
