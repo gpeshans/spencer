@@ -3,11 +3,11 @@ import type { Metadata } from 'next';
 
 import { MonthDetails } from '@/components/month-details';
 import { PeriodSwitcher } from '@/components/period-switcher';
+import { PeriodTotals } from '@/components/period-totals';
 import { RefreshOnReturn } from '@/components/refresh-on-return';
-import { Stat, Stats } from '@/components/stat';
 import { getBucketTargets } from '@/lib/categories-data';
 import { comparisonLabel } from '@/lib/comparison';
-import { currentMonthStartISO, formatMoney, formatMonthTitle } from '@/lib/format';
+import { currentMonthStartISO, formatMonthTitle } from '@/lib/format';
 import { getMonthData } from '@/lib/reports';
 import { requireGroupContext } from '@/lib/session';
 
@@ -40,8 +40,6 @@ export default async function OverviewPage({ searchParams }: Props) {
   const nextKey = format(addMonths(month, 1), 'yyyy-MM');
   const canGoNext = monthKey < currentKey;
 
-  const remaining = data.incomeTotal - data.spentTotal;
-
   return (
     <div className="flex flex-col gap-6 px-4 pb-6 pt-4">
       <RefreshOnReturn />
@@ -52,15 +50,13 @@ export default async function OverviewPage({ searchParams }: Props) {
         next={canGoNext ? `/overview?m=${nextKey}` : null}
       />
 
-      <Stats note={data.comparison && comparisonLabel(data.comparison, household)}>
-        <Stat label="Income" value={formatMoney(data.incomeTotal, household)} />
-        <Stat label="Spent" value={formatMoney(data.spentTotal, household)} />
-        <Stat
-          label="Left"
-          value={formatMoney(remaining, household)}
-          tone={remaining >= 0 ? 'positive' : 'negative'}
-        />
-      </Stats>
+      <PeriodTotals
+        income={data.incomeTotal}
+        spent={data.spentTotal}
+        rest="Left"
+        note={data.comparison && comparisonLabel(data.comparison, household)}
+        household={household}
+      />
 
       {data.spentTotal === 0 ? (
         <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">

@@ -44,6 +44,16 @@ export function formatMoney(
   }).format(safe);
 }
 
+/** A number rounded to so many decimals, for a table that names its currency once: "1.235". */
+export function formatRounded(value: number, decimals: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    // Not "-0" for a little below nothing.
+    signDisplay: 'negative',
+  }).format(value);
+}
+
 /** How formatMoney() writes the currency itself, for beside an input: "€", "£", "MKD". */
 export function currencySymbol({ currency, locale }: MoneyFormat): string {
   const parts = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0);
@@ -117,6 +127,12 @@ export function formatMonthTitle(d: Date, locale: string): string {
 /** e.g. "July" */
 export function formatMonthName(d: string | Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { month: 'long' }).format(toDate(d));
+}
+
+/** All twelve, January first: "January", "Jan" or "J". */
+export function monthNames(locale: string, length: 'long' | 'short' | 'narrow'): string[] {
+  const { format } = new Intl.DateTimeFormat(locale, { month: length });
+  return Array.from({ length: 12 }, (_, month) => format(new Date(2026, month, 1)));
 }
 
 /** e.g. "14 July" */

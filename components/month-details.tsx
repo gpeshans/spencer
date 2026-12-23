@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useIsWide } from '@/components/use-is-wide';
 import { BUCKETS, type BucketKey } from '@/lib/categories';
 import { formatMoney } from '@/lib/format';
-import { memberName } from '@/lib/members';
+import { isShared, memberName } from '@/lib/members';
 import { lookInto, NO_PICKS, pick, type Picks, sortSpendings } from '@/lib/month-view';
 import type { SpendingsSort } from '@/lib/spendings-view';
 import { sum, totalsByBucket } from '@/lib/totals';
@@ -56,8 +56,10 @@ export function MonthDetails({
     picked: filter.category,
     onPick: isWide ? (key: string, pressed: Element) => onPick('category', key, pressed) : undefined,
   };
-  // With one person there is nothing to split, and no need to say who recorded what.
-  const withPeople = members.length > 1 || spendings.some((spending) => spending.user_id !== members[0]?.id);
+  const withPeople = isShared(
+    members,
+    spendings.map(({ user_id }) => user_id),
+  );
 
   // Both can be long, so they aren't drawn again each time a row is opened or picked.
   const dayList = useMemo(() => <SpendingDayList spendings={spendings} household={household} />, [spendings, household]);

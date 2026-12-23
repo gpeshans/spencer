@@ -25,6 +25,11 @@ export function memberName(m: Pick<GroupMember, 'display_name' | 'email'>): stri
   return m.display_name?.trim() || m.email?.split('@')[0] || 'Member';
 }
 
+/** Whether there is anyone to tell apart. One person alone needs no names on what they recorded. */
+export function isShared(members: Pick<GroupMember, 'id'>[], authorIds: string[]): boolean {
+  return members.length > 1 || authorIds.some((id) => id !== members[0]?.id);
+}
+
 export type MemberSeries = {
   userId: string;
   /**
