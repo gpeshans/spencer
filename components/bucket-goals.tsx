@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useHousehold } from '@/components/household-provider';
 import { type OnPick, PickChevron, PickRow } from '@/components/pick-row';
 import { BUCKETS, type BucketKey } from '@/lib/categories';
@@ -95,7 +97,10 @@ export function BucketGoals({
 
       {!hasIncome && (
         <p className="text-xs text-muted-foreground">
-          Set your monthly income to compare spending against your goals.
+          <Link href="/income" className="font-medium text-foreground underline underline-offset-4">
+            Set your monthly income
+          </Link>{' '}
+          to compare your spending with your budget.
         </p>
       )}
     </div>
