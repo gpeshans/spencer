@@ -115,7 +115,7 @@
 .dark {
   --background: #081913;
   --foreground: #eff7f3;
-  /* The forest green is too dark to read here, so the wordmark takes the middle coin's mint. */
+  /* The forest green is too dark to read here, so this is the middle coin's mint. */
   --brand: #7cf2c0;
   --card: #0e241d;
   --card-foreground: #eff7f3;
