@@ -2,11 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { failed, type Result } from '@/lib/actions/result';
 import { amountToStore } from '@/lib/amount-input';
 import { getCategories } from '@/lib/categories-data';
 import { getProfile } from '@/lib/session';
-
-type Result = { error: string | null };
 
 function revalidateAll() {
   // Spendings, or totals of them, are on nearly every page.
@@ -38,7 +37,7 @@ export async function addSpending(input: {
     description: input.description.trim().slice(0, 200),
     spent_on: input.spentOn,
   });
-  if (error) return { error: error.message };
+  if (error) return failed(error);
 
   revalidateAll();
   return { error: null };
@@ -80,7 +79,7 @@ export async function updateSpending(input: {
     })
     .eq('id', input.id)
     .select('id');
-  if (error) return { error: error.message };
+  if (error) return failed(error);
   if (!data?.length) return { error: 'Spending not found' };
 
   revalidateAll();
@@ -93,7 +92,7 @@ export async function deleteSpending(id: string): Promise<Result> {
 
   // RLS restricts the delete to the caller's own group.
   const { error } = await authed.supabase.from('spendings').delete().eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return failed(error);
 
   revalidateAll();
   return { error: null };

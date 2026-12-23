@@ -2,11 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { failed, type Result } from '@/lib/actions/result';
 import { BUCKET_KEYS, newCategoryKey, type BucketKey, type CategoryKind } from '@/lib/categories';
 import { CATEGORY_ICONS } from '@/lib/category-icons';
 import { getProfile } from '@/lib/session';
-
-type Result = { error: string | null };
 
 function revalidateAll() {
   revalidatePath('/');
@@ -47,7 +46,7 @@ export async function createCategory(input: CategoryInput): Promise<Result> {
     .from('categories')
     .select('key, label, sort')
     .eq('kind', input.kind);
-  if (readError) return { error: readError.message };
+  if (readError) return failed(readError);
 
   const label = input.label.trim();
   const isTaken = existing.some((category) => category.label.toLowerCase() === label.toLowerCase());
@@ -67,7 +66,7 @@ export async function createCategory(input: CategoryInput): Promise<Result> {
   });
   if (error) {
     if (error.code === '23505') return { error: 'A category with that name already exists' };
-    return { error: error.message };
+    return failed(error);
   }
 
   revalidateAll();
@@ -91,7 +90,7 @@ export async function updateCategory(input: { id: string } & CategoryInput): Pro
       bucket: input.kind === 'expense' ? input.bucket : null,
     })
     .eq('id', input.id);
-  if (error) return { error: error.message };
+  if (error) return failed(error);
 
   revalidateAll();
   return { error: null };
@@ -103,7 +102,7 @@ export async function setCategoryActive(id: string, active: boolean): Promise<Re
   if (!authed) return { error: 'Not authorized' };
 
   const { error } = await authed.supabase.from('categories').update({ active }).eq('id', id);
-  if (error) return { error: error.message };
+  if (error) return failed(error);
 
   revalidateAll();
   return { error: null };
@@ -131,7 +130,7 @@ export async function saveBucketTargets(targets: Record<BucketKey, number>): Pro
   const { error } = await ctx.supabase
     .from('bucket_targets')
     .upsert(rows, { onConflict: 'group_id,bucket' });
-  if (error) return { error: error.message };
+  if (error) return failed(error);
 
   revalidateAll();
   return { error: null };

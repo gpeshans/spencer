@@ -315,6 +315,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0014_find_spendings` | The functions behind the _Spendings_ screen, which find spendings and add them up. |
 | `0015_three_decimals` | Room for amounts with three decimals, as in dinars, and up to 12 digits before them. |
 | `0016_starting_budget` | A new household's budget starts at 50 / 30 / 15 / 5 %. Households with people in them keep theirs. |
+| `0017_report_scope_check` | Brings databases that applied an earlier version of `0008` to the current check of a report's signed household. |
 
 ### Environment variables
 

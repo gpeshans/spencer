@@ -55,7 +55,7 @@ function securityHeaders(nonce: string): Headers {
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('X-Frame-Options', 'DENY');
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   return headers;
 }
 

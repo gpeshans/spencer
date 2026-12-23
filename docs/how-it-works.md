@@ -119,7 +119,7 @@ lib/                     Supabase clients, session, categories, formatting, serv
 packages/report-engine/  the report engine, published separately as querybrief
 proxy.ts                 session refresh, the sign-in redirect and the start page (Next.js 16 Proxy)
 reports.config.ts        the report engine's settings: models, limits, timeouts
-supabase/migrations/     schema, row-level security and triggers (0001 → 0016)
+supabase/migrations/     schema, row-level security and triggers (0001 → 0017)
 supabase/reporting/      the semantic model the report planner reads
 evals/reports/           the report evaluation: questions, made-up data, grading
 scripts/                 report model, smoke-test and evaluation commands

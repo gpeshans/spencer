@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 import postgres from 'postgres';
 import { RUN_STATUSES, signScope } from 'report-engine';
@@ -77,7 +78,7 @@ describe.skipIf(!dockerAvailable())('the migrations on a local Postgres 17.6', (
     expect(applied).toContain('0007_tighten_table_grants.sql');
     expect(applied).toContain('0008_reporting.sql');
     expect(applied).toContain('0009_reporting_hardening.sql');
-    expect(applied.at(-1)).toBe('0016_starting_budget.sql');
+    expect(applied.at(-1)).toBe('0017_report_scope_check.sql');
   });
 
   describe('the reporting login', () => {
@@ -185,6 +186,31 @@ describe.skipIf(!dockerAvailable())('the migrations on a local Postgres 17.6', (
         const [row] = await asReader(scope, (tx) => tx`select count(*)::int as n from reporting.spendings`);
         expect(row?.n, label).toBe(0);
       }
+    });
+
+    it('checks scopes the same way on a database that applied an earlier 0008', async () => {
+      const migration = (name: string) => readFileSync(new URL(`../../supabase/migrations/${name}.sql`, import.meta.url), 'utf8');
+      await rolledBack(
+        db.admin.begin(async (tx) => {
+          const check = async () => {
+            const [row] = await tx`
+              select prosrc, prosecdef, proconfig, proacl::text
+              from pg_proc
+              where oid = 'reporting.scope_group_id()'::regprocedure`;
+            return row!;
+          };
+          const current = await check();
+          expect(migration('0008_reporting')).toContain(current.prosrc);
+
+          await tx`set local role postgres`;
+          await tx`
+            create or replace function reporting.scope_group_id() returns uuid
+            language sql stable security definer set search_path = '' as 'select null::uuid'`;
+          await tx.unsafe(migration('0017_report_scope_check'));
+          expect(await check()).toEqual(current);
+          throw new Rollback(null);
+        }),
+      );
     });
 
     it('ignores JWT claims, even forged ones', async () => {
