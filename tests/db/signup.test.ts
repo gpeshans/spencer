@@ -84,7 +84,7 @@ describe.skipIf(!dockerAvailable())('migration 0012: self-service households', (
         `select (select count(*) from public.spendings)::int as spendings, (select count(*) from public.categories)::int as categories,
            (select sum(target_pct) from public.bucket_targets)::int as targets`,
       );
-      expect(defaults).toEqual({ spendings: 0, categories: 19, targets: 100 });
+      expect(defaults).toEqual({ spendings: 0, categories: 24, targets: 100 });
 
       await as(tx, nina, `insert into public.spendings (amount, category) values (5, 'groceries')`);
       expect(await as(tx, ALICE, 'select id from public.spendings where group_id <> $1', [FAMILY])).toEqual([]);

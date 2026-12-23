@@ -126,30 +126,35 @@ export function compareCategories(
 
 // ── Default seed lists ────────────────────────────────────────────────────────
 // Fallback used only when a group has no categories yet. Mirrors the seed in
-// supabase/migrations/0019_bucket_names.sql.
+// supabase/migrations/0020_default_categories.sql.
 export const DEFAULT_EXPENSE_CATEGORIES: CategoryDTO[] = [
   { kind: 'expense', key: 'groceries', label: 'Groceries', iconName: 'shopping-cart', color: '#2f9e44', bucket: 'needs', sort: 10, active: true },
-  { kind: 'expense', key: 'dining', label: 'Dining', iconName: 'utensils-crossed', color: '#e8590c', bucket: 'wants', sort: 20, active: true },
+  { kind: 'expense', key: 'dining', label: 'Eating out', iconName: 'utensils', color: '#e8590c', bucket: 'wants', sort: 20, active: true },
   { kind: 'expense', key: 'transport', label: 'Transport', iconName: 'car', color: '#1c7ed6', bucket: 'needs', sort: 30, active: true },
-  { kind: 'expense', key: 'housing', label: 'Housing', iconName: 'house', color: '#6741d9', bucket: 'needs', sort: 40, active: true },
-  { kind: 'expense', key: 'utilities', label: 'Utilities', iconName: 'zap', color: '#f59f00', bucket: 'needs', sort: 50, active: true },
+  { kind: 'expense', key: 'shopping', label: 'Shopping', iconName: 'shopping-bag', color: '#e64980', bucket: 'wants', sort: 40, active: true },
+  { kind: 'expense', key: 'kids', label: 'Kids', iconName: 'baby', color: '#9c6644', bucket: 'needs', sort: 50, active: true },
   { kind: 'expense', key: 'health', label: 'Health', iconName: 'heart-pulse', color: '#e03131', bucket: 'needs', sort: 60, active: true },
-  { kind: 'expense', key: 'shopping', label: 'Shopping', iconName: 'shopping-bag', color: '#e64980', bucket: 'wants', sort: 70, active: true },
+  { kind: 'expense', key: 'personal-care', label: 'Personal care', iconName: 'scissors', color: '#a9608f', bucket: 'needs', sort: 70, active: true },
   { kind: 'expense', key: 'entertainment', label: 'Entertainment', iconName: 'clapperboard', color: '#ae3ec9', bucket: 'wants', sort: 80, active: true },
-  { kind: 'expense', key: 'kids', label: 'Kids', iconName: 'baby', color: '#9c6644', bucket: 'needs', sort: 90, active: true },
+  { kind: 'expense', key: 'gifts-charity', label: 'Gifts & charity', iconName: 'gift', color: '#9775fa', bucket: 'wants', sort: 90, active: true },
   { kind: 'expense', key: 'travel', label: 'Travel', iconName: 'plane', color: '#15aabf', bucket: 'wants', sort: 100, active: true },
-  { kind: 'expense', key: 'savings', label: 'Savings', iconName: 'piggy-bank', color: '#099268', bucket: 'savings', sort: 110, active: true },
-  { kind: 'expense', key: 'investments', label: 'Investments', iconName: 'trending-up', color: '#3b5bdb', bucket: 'investments', sort: 120, active: true },
-  { kind: 'expense', key: 'emergency', label: 'Emergency', iconName: 'umbrella', color: '#c2255c', bucket: 'savings', sort: 130, active: true },
-  { kind: 'expense', key: 'other', label: 'Other', iconName: 'more-horizontal', color: '#868e96', bucket: 'wants', sort: 140, active: true },
+  { kind: 'expense', key: 'home-garden', label: 'Home & garden', iconName: 'sofa', color: '#7a7a1a', bucket: 'needs', sort: 110, active: true },
+  { kind: 'expense', key: 'housing', label: 'Housing', iconName: 'house', color: '#6741d9', bucket: 'needs', sort: 120, active: true },
+  { kind: 'expense', key: 'utilities', label: 'Utilities', iconName: 'zap', color: '#f59f00', bucket: 'needs', sort: 130, active: true },
+  { kind: 'expense', key: 'insurance', label: 'Insurance', iconName: 'shield-check', color: '#5b7083', bucket: 'needs', sort: 140, active: true },
+  { kind: 'expense', key: 'loans', label: 'Loans', iconName: 'hand-coins', color: '#b08900', bucket: 'needs', sort: 150, active: true },
+  { kind: 'expense', key: 'savings', label: 'Savings', iconName: 'piggy-bank', color: '#099268', bucket: 'savings', sort: 160, active: true },
+  { kind: 'expense', key: 'investments', label: 'Investments', iconName: 'trending-up', color: '#3b5bdb', bucket: 'investments', sort: 170, active: true },
+  { kind: 'expense', key: 'other', label: 'Other', iconName: 'more-horizontal', color: '#868e96', bucket: 'wants', sort: 180, active: true },
 ];
 
 export const DEFAULT_INCOME_CATEGORIES: CategoryDTO[] = [
   { kind: 'income', key: 'salary', label: 'Salary', iconName: 'wallet', color: '#2f9e44', bucket: null, sort: 10, active: true },
   { kind: 'income', key: 'bonus', label: 'Bonus', iconName: 'gift', color: '#ae3ec9', bucket: null, sort: 20, active: true },
-  { kind: 'income', key: 'rental', label: 'Rental', iconName: 'building-2', color: '#1c7ed6', bucket: null, sort: 30, active: true },
-  { kind: 'income', key: 'investments', label: 'Investments', iconName: 'trending-up', color: '#f59f00', bucket: null, sort: 40, active: true },
-  { kind: 'income', key: 'other', label: 'Other', iconName: 'coins', color: '#868e96', bucket: null, sort: 50, active: true },
+  { kind: 'income', key: 'benefits', label: 'Benefits', iconName: 'hand-heart', color: '#e64980', bucket: null, sort: 30, active: true },
+  { kind: 'income', key: 'rental', label: 'Rental', iconName: 'building-2', color: '#1c7ed6', bucket: null, sort: 40, active: true },
+  { kind: 'income', key: 'investments', label: 'Investments', iconName: 'trending-up', color: '#f59f00', bucket: null, sort: 50, active: true },
+  { kind: 'income', key: 'other', label: 'Other', iconName: 'coins', color: '#868e96', bucket: null, sort: 60, active: true },
 ];
 
 // ── Color contrast helper ────────────────────────────────────────────────────

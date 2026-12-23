@@ -36,7 +36,7 @@ Income is per category (salary, bonus and so on) and **effective-dated**: a chan
 
 ## Categories and budget buckets
 
-Each household has its own categories, which you edit in the app under _Categories & budget_: add, rename or archive them, and pick an icon and a colour. They live in `public.categories`, seeded with 14 expense and 5 income categories. Spendings refer to a category by its key, so archiving one keeps its history intact. `lib/categories.ts` keeps the catch-all **Other** at the end of every list.
+Each household has its own categories, which you edit in the app under _Categories & budget_: add, rename or archive them, and pick an icon and a colour. They live in `public.categories`, seeded with 18 expense and 6 income categories (`0020_default_categories`). Spendings refer to a category by its key, so archiving one keeps its history intact. `lib/categories.ts` keeps the catch-all **Other** at the end of every list.
 
 Every expense category belongs to one of four **buckets**, which show how the income is split:
 

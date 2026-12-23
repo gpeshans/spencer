@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { newCategoryKey, textOn } from './categories';
+import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES, newCategoryKey, textOn } from './categories';
+import { CATEGORY_ICONS } from './category-icons';
+
+// That the database starts a household with the same ones is checked in tests/db/households.test.ts.
+describe.each([
+  ['expense', DEFAULT_EXPENSE_CATEGORIES],
+  ['income', DEFAULT_INCOME_CATEGORIES],
+])('the default %s categories', (_, categories) => {
+  it('have an icon that the app knows', () => {
+    expect(categories.filter(({ iconName }) => !(iconName in CATEGORY_ICONS))).toEqual([]);
+  });
+
+  it.each(['key', 'label', 'iconName', 'color'] as const)('never share a %s', (field) => {
+    expect(new Set(categories.map((category) => category[field])).size).toBe(categories.length);
+  });
+});
 
 describe('newCategoryKey', () => {
   it.each([

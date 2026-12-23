@@ -17,10 +17,10 @@ import {
 import { send } from '@/lib/send';
 import { cn } from '@/lib/utils';
 
-// The app's category palette (Open Color family) offered as quick swatches.
+// The colours of the default categories and one more, offered as quick swatches.
 const PALETTE = [
-  '#2f9e44', '#099268', '#15aabf', '#1c7ed6', '#3b5bdb', '#6741d9', '#ae3ec9',
-  '#e64980', '#c2255c', '#e03131', '#e8590c', '#f59f00', '#9c6644', '#868e96',
+  '#2f9e44', '#099268', '#15aabf', '#1c7ed6', '#3b5bdb', '#6741d9', '#9775fa', '#ae3ec9', '#a9608f', '#e64980',
+  '#c2255c', '#e03131', '#e8590c', '#f59f00', '#b08900', '#7a7a1a', '#9c6644', '#5b7083', '#868e96',
 ];
 
 export function CategoryForm({
