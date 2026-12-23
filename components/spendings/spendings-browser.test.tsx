@@ -9,6 +9,7 @@ import { type Person, readView, type SpendingsView } from '@/lib/spendings-view'
 import { SpendingsBrowser } from './spendings-browser';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({}) }));
+vi.mock('@/components/download-button', () => ({ DownloadButton: ({ address }: { address: string }) => <a data-download={address} /> }));
 
 const household = { currency: 'EUR', locale: 'en-GB', timeZone: 'Europe/Berlin' } as const;
 const categories = ['groceries', 'dining'];
@@ -86,6 +87,15 @@ describe('the Spendings page', () => {
   it('has no pages to turn when all of it fits on one', () => {
     expect(page({ count: 50 })).not.toContain('Pages of results');
     expect(page({ count: 51 })).toContain('Pages of results');
+  });
+
+  it('downloads what it found, on whichever page it is, and nothing where there is nothing', () => {
+    const address = (html: string) => /data-download="([^"]*)"/.exec(html)?.[1].replaceAll('&amp;', '&');
+    expect(address(page())).toBe('/api/export/spendings');
+    expect(address(page({ view: { search: 'bakery', person: ben.id, sort: 'highest', page: 2 }, count: 120 }))).toBe(
+      '/api/export/spendings?q=bakery&person=u2&sort=highest',
+    );
+    expect(address(page({ count: 0 }))).toBeUndefined();
   });
 
   it('tells an empty household from a search that found nothing', () => {

@@ -3,7 +3,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function Loading() {
   return (
     <div className="flex max-w-xl flex-col gap-6 px-4 pb-6 pt-4">
-      <Skeleton className="h-7 w-40 tablet:h-8" />
+      <div className="flex min-h-9 items-center pointer-coarse:min-h-10">
+        <Skeleton className="h-7 w-40 tablet:h-8" />
+      </div>
       <Skeleton className="h-10 w-full" />
       <div className="flex flex-col gap-4">
         {Array.from({ length: 5 }).map((_, i) => (

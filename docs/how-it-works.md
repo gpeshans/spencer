@@ -8,6 +8,7 @@ This page is for anyone who wants to understand or change Spencer. To set it up,
 - [Categories and budget buckets](#categories-and-budget-buckets)
 - [Month and Year](#month-and-year)
 - [Finding spendings](#finding-spendings)
+- [Downloading your data](#downloading-your-data)
 - [Reports](#reports)
 - [Security](#security)
 - [Project map](#project-map)
@@ -65,6 +66,12 @@ Each person keeps the same colour everywhere, assigned in the order people joine
 
 The search, filters, order and page are all in the page's address (`lib/spendings-view.ts`), so a view can be bookmarked, and other pages can link to one. The database does the searching and the adding up, in two functions that run with the rights of the person asking (`0014_find_spendings`), so row-level security applies to them as it does to everything else.
 
+## Downloading your data
+
+**Spendings** and **Monthly income** each have a download button, which saves an Excel file (`app/api/export/`, `lib/export.ts`). The spendings are all those that match the filters, on every page; without filters, that's everything. The income is every amount ever set, with the day it started. Anyone in the household can download them, since they can already see it all.
+
+In the file, amounts are numbers and days are dates, so they sort and add up in any spreadsheet program, which shows the amounts the way its own region writes them. A note stays a text even when it looks like a formula, so opening the file can't run anything. The app puts the file together itself (`lib/xlsx.ts`): an Excel file is a zip archive with a few XML files in it.
+
 ## Reports
 
 Reports answer a question in plain language with a report: a headline, short insights, charts, tables and a PDF. The engine lives in `packages/report-engine`, to be published as `querybrief`, and [the report engine spec](report-engine-spec.md) describes it in full. In short:
@@ -110,6 +117,7 @@ app/
     admin/               Households and their people (admins only)
     reports/             Reports: ask a question, read a report
   api/reports/           report runs: start, follow, answer, approve, reject, PDF
+  api/export/            spendings and income as Excel files
   login/                 Google sign-in
   auth/callback/         the sign-in code exchange and the allow-list check
   invite/                where an invite link leads
