@@ -15,19 +15,21 @@ describe('the footer', () => {
     vi.useRealTimers();
   });
 
-  it('says whose Spencer this is, and leads to the pages about it', () => {
+  it('has the copyright line, with this year', () => {
     vi.useFakeTimers({ now: new Date('2027-03-01T12:00:00Z') });
     const html = renderToStaticMarkup(<SiteFooter />);
-    expect(html).toContain('© 2027 Ada Example');
-    expect(addresses(html)).toEqual(['/terms', '/privacy', '/contact']);
+    expect(html).toContain('© 2027 Spencer - The Family Finance Buddy');
+    expect(addresses(html)).toEqual([]);
   });
 
-  it('only adds the contact page where the other two are linked already', () => {
-    expect(addresses(renderToStaticMarkup(<SiteFooter onlyContact />))).toEqual(['/contact']);
+  it('can lead to the terms and the privacy notice', () => {
+    expect(addresses(renderToStaticMarkup(<SiteFooter withTerms />))).toEqual(['/terms', '/privacy']);
   });
 
-  it("isn't there where nobody has said who runs this copy", () => {
+  it("doesn't lead to pages that this copy doesn't have", () => {
     vi.stubEnv('OPERATOR_NAME', undefined);
-    expect(renderToStaticMarkup(<SiteFooter />)).toBe('');
+    const html = renderToStaticMarkup(<SiteFooter withTerms />);
+    expect(html).toContain('Spencer - The Family Finance Buddy');
+    expect(addresses(html)).toEqual([]);
   });
 });

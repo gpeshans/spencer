@@ -40,7 +40,6 @@ describe('its answers', () => {
     ['a page for everyone', '/invite/x.png', 200],
     ['the terms', '/terms', 200],
     ['the privacy notice', '/privacy', 200],
-    ['the contact page', '/contact', 200],
     ['a page to sign in for', '/overview', 307],
     ['a request from the app', '/api/reports/runs', 401],
   ])('carry the security headers: %s', async (_, path, status) => {

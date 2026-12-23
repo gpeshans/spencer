@@ -27,7 +27,7 @@ export function Scene({ title, children }: { title: string; children: React.Reac
         {children}
       </main>
       <div className="bg-(--ground) px-6 pb-[max(0.5rem,env(safe-area-inset-bottom))] tablet:landscape:col-span-2 tablet:landscape:flex tablet:landscape:items-center lg:landscape:px-10">
-        <SiteFooter onlyContact className="justify-center tablet:landscape:w-full tablet:landscape:justify-between" />
+        <SiteFooter className="justify-center" />
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-8 pb-12 tablet:pt-12">{children}</main>
       <div className="border-t pb-[env(safe-area-inset-bottom)]">
-        <SiteFooter className="mx-auto max-w-2xl px-5 py-3" />
+        <SiteFooter withTerms className="mx-auto max-w-2xl px-5 py-3" />
       </div>
     </div>
   );

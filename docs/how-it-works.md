@@ -133,7 +133,7 @@ app/
     reports/             Reports: ask a question, read a report
   api/reports/           report runs: start, follow, answer, approve, reject, PDF
   api/export/            spendings and income as Excel files
-  (legal)/               terms of use, privacy notice and contact page, for anyone to read
+  (legal)/               terms of use and privacy notice, for anyone to read
   login/                 Google sign-in
   auth/callback/         the sign-in code exchange and the allow-list check
   invite/                where an invite link leads

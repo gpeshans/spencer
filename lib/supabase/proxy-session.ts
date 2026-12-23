@@ -102,7 +102,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isPublicPath = ['/login', '/auth', '/invite/', '/terms', '/privacy', '/contact'].some((path) => pathname.startsWith(path));
+  const isPublicPath = ['/login', '/auth', '/invite/', '/terms', '/privacy'].some((path) => pathname.startsWith(path));
 
   if (!user && !isPublicPath) {
     // A fetch from the app gets a 401 it can act on, not the login page's HTML.

@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import ContactPage from './contact/page';
 import LegalLayout from './layout';
 import PrivacyPage from './privacy/page';
 import TermsPage from './terms/page';
@@ -48,29 +47,8 @@ describe.each([
   });
 });
 
-describe('the contact page', () => {
-  /** The name and the address, as the lines they are shown on. */
-  const lines = (html: string) => [...html.matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map(([, line]) => line);
-
-  it('has the name, the address line by line, and the email', () => {
-    const html = renderToStaticMarkup(<ContactPage />);
-    expect(lines(html)).toEqual(['Ada Example', 'Example Street 1', '12345 Exampletown']);
-    expect(html).toContain('href="mailto:ada@example.test"');
-  });
-
-  it('can do without an address', () => {
-    vi.stubEnv('OPERATOR_ADDRESS', undefined);
-    expect(lines(renderToStaticMarkup(<ContactPage />))).toEqual(['Ada Example']);
-  });
-
-  it("doesn't exist where nobody has said who runs this copy", () => {
-    vi.stubEnv('OPERATOR_NAME', undefined);
-    expect(() => renderToStaticMarkup(<ContactPage />)).toThrow('NOT FOUND');
-  });
-});
-
-it('all three lead to one another in the footer', () => {
+it('both lead to each other in the footer', () => {
   const html = renderToStaticMarkup(<LegalLayout>text</LegalLayout>);
   const footer = html.slice(html.indexOf('<footer'));
-  for (const href of ['/terms', '/privacy', '/contact']) expect(footer).toContain(`href="${href}"`);
+  for (const href of ['/terms', '/privacy']) expect(footer).toContain(`href="${href}"`);
 });
