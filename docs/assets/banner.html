@@ -1,28 +1,25 @@
 <!doctype html>
 <!--
-  The README banner (banner-light.png and banner-dark.png). Edit the text here,
-  then render both themes at twice the size, from the repository root:
+  The README banner (banner.png): the logo and the family's house at night, as on
+  the login screen. Both come from the app's own files, so render it again after
+  `npm run brand:assets`. Edit the text here, then render it at twice the size,
+  from the repository root:
 
-    chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    for theme in light dark; do
-      "$chrome" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$(mktemp -d)" \
-        --force-device-scale-factor=2 --window-size=1280,640 \
-        --default-background-color=00000000 --virtual-time-budget=10000 \
-        --screenshot="docs/assets/banner-$theme.png" "file://$PWD/docs/assets/banner.html#$theme"
-    done
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+      --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$(mktemp -d)" \
+      --force-prefers-reduced-motion --force-device-scale-factor=2 --window-size=1280,640 \
+      --default-background-color=00000000 --virtual-time-budget=10000 \
+      --screenshot="docs/assets/banner.png" "file://$PWD/docs/assets/banner.html"
 
-  Then shrink them to 256-colour PNGs (about 1 MB to 200 KB each) with sharp,
-  which comes with Next.js:
+  Reduced motion keeps the coins' eyes open. Then shrink it to a 256-colour PNG
+  with sharp, which comes with Next.js:
 
-    node -e 'const sharp = require("sharp"); for (const t of ["light", "dark"]) {
-      const f = `docs/assets/banner-${t}.png`;
-      sharp(f).png({ palette: true, quality: 92, effort: 10, compressionLevel: 9 })
-        .toBuffer().then((png) => require("fs").writeFileSync(f, png)); }'
+    node -e 'const f = "docs/assets/banner.png"; require("sharp")(f)
+      .png({ palette: true, quality: 92, effort: 10, compressionLevel: 9 })
+      .toBuffer().then((png) => require("fs").writeFileSync(f, png));'
 
-  Fonts: Bricolage Grotesque for the wordmark, as in the app, and Geist, both from
-  Google Fonts. The coins repeat lib/brand.ts.
-  Icons: Lucide (ISC License, see THIRD_PARTY_NOTICES.md). Every
-  name and amount in the phone is made up.
+  Font: Geist, as in the app, from Google Fonts. Icons: Lucide (ISC License, see
+  THIRD_PARTY_NOTICES.md).
 -->
 <html lang="en">
 <head>
@@ -30,39 +27,19 @@
 <title>Spencer banner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=block" rel="stylesheet">
-<script>
-  if (location.hash === '#dark') document.documentElement.classList.add('dark');
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=block" rel="stylesheet">
 <style>
+  /* The night of the login screen (.scene in app/globals.css). */
   :root {
     --forest: #07382b;
+    --ground: #0c4b3a;
     --pale: #cdeede;
     --mint: #7cf2c0;
-    --frame: #111113;
-    /* The phone's screen has the app's own colours (app/globals.css). */
-    --screen: #ffffff;
-    --fg: #0b251d;
-    --muted-fg: #536960;
-    --muted: #edf7f2;
-    --card: #ffffff;
-    --card-border: #d8e6df;
-    --tick: rgba(11, 37, 29, 0.7);
-  }
-  .dark {
-    --frame: #2c2c30;
-    --screen: #081913;
-    --fg: #eff7f3;
-    --muted-fg: #9fb6ac;
-    --muted: #173229;
-    --card: #0e241d;
-    --card-border: rgba(206, 240, 224, 0.13);
-    --tick: rgba(239, 247, 243, 0.7);
   }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; background: transparent; }
-  body { font-family: 'Geist', system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; }
+  body { font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   .banner {
@@ -71,46 +48,43 @@
     height: 640px;
     overflow: hidden;
     border-radius: 28px;
-    background: var(--forest);
+    background: linear-gradient(to top, var(--ground) 56px, var(--forest) 0);
     color: #fff;
   }
-  .coins { position: absolute; inset: 0; }
+  .stars { position: absolute; inset: 0; fill: var(--mint); opacity: 0.55; }
+  /* The drawing's bottom edge is the ground. */
+  .house { position: absolute; right: 26px; bottom: 56px; width: 600px; }
 
-  /* ---- Left: the logo, the pitch and the features ---- */
   .copy {
     position: absolute;
-    left: 88px;
+    left: 80px;
     top: 0;
-    bottom: 0;
-    width: 700px;
+    bottom: 56px;
+    width: 600px;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
-  .wordmark {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 700;
-    font-size: 124px;
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
+  .logo { display: flex; align-items: center; gap: 14px; margin-left: -10px; }
+  .logo .family { width: 148px; }
+  .logo .name { width: 366px; }
   h1 {
-    margin: 26px 0 0;
-    font-size: 42px;
-    line-height: 1.1;
+    margin: 22px 0 0;
+    font-size: 39px;
+    line-height: 1.15;
     font-weight: 600;
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
   .pitch {
-    margin: 18px 0 0;
-    max-width: 560px;
+    margin: 14px 0 0;
+    max-width: 540px;
     font-size: 23px;
     line-height: 1.45;
     color: var(--pale);
   }
   /* Two chips to a row. */
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 30px 0 0; padding: 0; list-style: none; max-width: 520px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; max-width: 520px; }
   .chips li {
     display: flex;
     align-items: center;
@@ -122,83 +96,19 @@
     font-weight: 500;
   }
   .chips svg { color: var(--mint); font-size: 20px; }
-
-  /* ---- Right: the Month screen on a phone ---- */
-  .phone {
-    position: absolute;
-    left: 872px;
-    top: 58px;
-    width: 312px;
-    height: 650px;
-    padding: 10px;
-    border-radius: 50px;
-    background: var(--frame);
-    /* Not box-shadow: Chrome draws a large one in tiles, with a faint seam at 256 px. */
-    filter: drop-shadow(0 30px 36px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.08));
-  }
-  .screen {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 40px;
-    background: var(--screen);
-    color: var(--fg);
-    font-size: 12px;
-    padding: 0 16px;
-  }
-  .head { margin: 0 -16px; padding: 0 16px; background: var(--forest); color: #fff; }
-  .status { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 4px 10px 0; font-size: 13px; font-weight: 600; }
-  .status .island { position: absolute; left: 50%; top: 11px; width: 86px; height: 24px; margin-left: -43px; border-radius: 12px; background: #000; }
-  .status .bars { display: flex; gap: 2px; align-items: flex-end; }
-  .status .bars i { width: 3px; background: currentColor; border-radius: 1px; }
-  .status .battery { width: 22px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); padding: 2px; margin-left: 5px; }
-  .status .battery i { display: block; width: 70%; height: 100%; border-radius: 1px; background: currentColor; }
-
-  .apphead { display: flex; justify-content: space-between; align-items: center; height: 40px; }
-  .apphead .wm { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.035em; display: flex; align-items: center; gap: 7px; }
-  .avatar { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; }
-
-  .monthnav { display: flex; justify-content: space-between; align-items: center; height: 38px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
-  .monthnav svg { color: var(--muted-fg); font-size: 17px; }
-
-  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 12px 13px; margin-top: 9px; }
-  .label { font-size: 11px; color: var(--muted-fg); }
-  .title { font-size: 12.5px; font-weight: 600; margin-bottom: 9px; }
-
-  .summary { display: flex; justify-content: space-between; align-items: center; }
-  .amount { font-size: 25px; font-weight: 600; letter-spacing: -0.02em; margin: 2px 0 1px; font-variant-numeric: tabular-nums; }
-  .donut { width: 86px; height: 86px; transform: rotate(-90deg); }
-  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 10px; font-size: 11px; }
-  .legend span { display: flex; align-items: center; gap: 6px; }
-  .legend b { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-
-  .goal + .goal { margin-top: 10px; }
-  .goal .row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
-  .goal .row span { display: flex; align-items: center; gap: 6px; font-weight: 500; }
-  .goal .row em { font-style: normal; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
-  .bar { position: relative; height: 7px; margin-top: 5px; border-radius: 99px; background: var(--muted); }
-  .bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; }
-  .bar .tick { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--tick); }
-
-  .item { display: flex; align-items: center; gap: 10px; }
-  .item + .item { margin-top: 10px; }
-  .item .ic { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; flex: none; }
-  .item .what { flex: 1; min-width: 0; }
-  .item .what div:first-child { font-weight: 500; font-size: 12px; }
-  .item .amt { font-weight: 600; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <div class="banner">
-  <!-- The family looks out from behind the phone. -->
-  <svg class="coins" viewBox="0 0 1280 640" fill="#07382b">
-    <circle cx="868" cy="452" r="150" fill="#ffb81f"/><circle cx="770" cy="420" r="17"/><circle cx="838" cy="420" r="17"/>
-    <circle cx="1176" cy="236" r="96" fill="#7cf2c0"/><circle cx="1206" cy="212" r="12"/><circle cx="1250" cy="212" r="12"/>
-    <circle cx="778" cy="596" r="68" fill="#ff6b4a"/><circle cx="762" cy="586" r="10"/><circle cx="804" cy="586" r="10"/>
+  <svg class="stars" viewBox="0 0 1280 640">
+    <circle cx="52" cy="150" r="2.5"/><circle cx="196" cy="58" r="3"/><circle cx="402" cy="40" r="2"/><circle cx="566" cy="84" r="2.5"/><circle cx="36" cy="430" r="2"/>
   </svg>
+  <img class="house" src="../../components/house.svg" alt="">
   <div class="copy">
-    <div class="wordmark">Spencer</div>
+    <div class="logo">
+      <img class="family" src="../../app/icon.svg" alt="">
+      <img class="name" src="../../components/wordmark.svg" alt="Spencer">
+    </div>
     <h1>Simple family spending tracker</h1>
     <p class="pitch">Add a spending in a couple of taps, see where the month went, and keep the family budget on track.</p>
     <ul class="chips">
@@ -207,102 +117,6 @@
       <li><svg class="i" viewBox="0 0 24 24"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/></svg>Budget buckets</li>
       <li><svg class="i" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg>Reports in plain language</li>
     </ul>
-  </div>
-
-  <div class="phone">
-    <div class="screen">
-      <div class="head">
-        <div class="status">
-          <span>9:41</span>
-          <div class="island"></div>
-          <span style="display:flex;align-items:center">
-            <span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
-            <span class="battery"><i></i></span>
-          </span>
-        </div>
-
-        <div class="apphead">
-          <span class="wm"><svg width="24" height="24" viewBox="0 0 100 100" fill="#07382b"><rect width="100" height="100" rx="23"/><g transform="translate(7.43 5.28) scale(0.86)"><circle cx="35" cy="42" r="29" fill="#ffb81f"/><circle cx="30.4" cy="36" r="3.6"/><circle cx="45.6" cy="36" r="3.6"/><circle cx="71" cy="55" r="22" fill="#7cf2c0"/><circle cx="67.7" cy="49" r="3"/><circle cx="80.3" cy="49" r="3"/><circle cx="48" cy="76" r="15" fill="#ff6b4a"/><circle cx="44.5" cy="74" r="2.4"/><circle cx="54.5" cy="74" r="2.4"/></g></svg>Spencer</span>
-          <span class="avatar" style="background:rgba(255,255,255,0.12)">A</span>
-        </div>
-      </div>
-
-      <div class="monthnav">
-        <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-        <span>December 2026</span>
-        <svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-      </div>
-
-      <div class="card">
-        <div class="summary">
-          <div>
-            <div class="label">Spent this month</div>
-            <div class="amount">€3,182.40</div>
-            <div class="label">of €4,200.00 income</div>
-          </div>
-          <!-- Category shares of €3,182.40, as dashes on a circle of circumference 100, starting at the top. -->
-          <svg class="donut" viewBox="0 0 42 42">
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--muted)" stroke-width="6"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#6741d9" stroke-width="6" stroke-dasharray="29.25 70.75" stroke-dashoffset="0"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#099268" stroke-width="6" stroke-dasharray="27.68 72.32" stroke-dashoffset="-29.852"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#2f9e44" stroke-width="6" stroke-dasharray="14.68 85.32" stroke-dashoffset="-58.133"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#c2255c" stroke-width="6" stroke-dasharray="12.6 87.4" stroke-dashoffset="-73.411"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#e8590c" stroke-width="6" stroke-dasharray="6.07 93.93" stroke-dashoffset="-86.609"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#1c7ed6" stroke-width="6" stroke-dasharray="3.43 96.57" stroke-dashoffset="-93.283"/>
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#9c6644" stroke-width="6" stroke-dasharray="2.08 97.92" stroke-dashoffset="-97.318"/>
-          </svg>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:#6741d9"></i>Housing<b>€950</b></span>
-          <span><i class="dot" style="background:#099268"></i>Savings<b>€900</b></span>
-          <span><i class="dot" style="background:#2f9e44"></i>Groceries<b>€486</b></span>
-          <span><i class="dot" style="background:#c2255c"></i>Emergency<b>€420</b></span>
-        </div>
-      </div>
-
-      <!-- Each bar's own scale: the larger of actual and goal, plus a quarter. -->
-      <div class="card">
-        <div class="title">Budget goals</div>
-        <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#1971c2"></i>Needs</span><em>39% · goal 45%</em></div>
-          <div class="bar"><div class="fill" style="width:69%;background:#1971c2"></div><div class="tick" style="left:80%"></div></div>
-        </div>
-        <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#e09a00"></i>Wants</span><em>5% · goal 10%</em></div>
-          <div class="bar"><div class="fill" style="width:40%;background:#e09a00"></div><div class="tick" style="left:80%"></div></div>
-        </div>
-        <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#12a177"></i>Investments</span><em>6% · goal 10%</em></div>
-          <div class="bar"><div class="fill" style="width:48%;background:#12a177"></div><div class="tick" style="left:80%"></div></div>
-        </div>
-        <div class="goal">
-          <div class="row"><span><i class="dot" style="background:#e24a2b"></i>Savings</span><em>31% · goal 35%</em></div>
-          <div class="bar"><div class="fill" style="width:71%;background:#e24a2b"></div><div class="tick" style="left:80%"></div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="title">Today</div>
-        <div class="item">
-          <span class="ic" style="background:#2f9e44"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>
-          <div class="what"><div>Weekly shop</div><div class="label">Groceries</div></div>
-          <span class="avatar" style="background:#ae3ec9;width:20px;height:20px;font-size:9px">A</span>
-          <span class="amt">€84.20</span>
-        </div>
-        <div class="item">
-          <span class="ic" style="background:#e8590c"><svg class="i" viewBox="0 0 24 24"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/></svg></span>
-          <div class="what"><div>Pizza night</div><div class="label">Dining</div></div>
-          <span class="avatar" style="background:#1098ad;width:20px;height:20px;font-size:9px">S</span>
-          <span class="amt">€32.50</span>
-        </div>
-        <div class="item">
-          <span class="ic" style="background:#1c7ed6"><svg class="i" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>
-          <div class="what"><div>Train tickets</div><div class="label">Transport</div></div>
-          <span class="avatar" style="background:#ae3ec9;width:20px;height:20px;font-size:9px">A</span>
-          <span class="amt">€19.80</span>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 </body>

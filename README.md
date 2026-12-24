@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img src="docs/assets/banner-light.png" alt="Spencer, a simple family spending tracker: add a spending in a couple of taps, see where the month went, and keep the family budget on track.">
-</picture>
+<img src="docs/assets/banner.png" alt="Spencer, a simple family spending tracker: add a spending in a couple of taps, see where the month went, and keep the family budget on track. The logo is a family of three coins, drawn at home in their house at night.">
 
 # Spencer — Spending Tracer
 
@@ -14,7 +11,7 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/year-wide-dark.png">
-    <img src="docs/assets/screenshots/year-wide-light.png" width="93%" alt="The Year screen on a computer, for 2026: income €50,400, spent €42,674.75 and saved €7,725.25, each month's spending against its income, the budget buckets against their goals, and a table of categories by month in which the months above average are shaded.">
+    <img src="docs/assets/screenshots/year-wide-light.png" width="93%" alt="The Year screen on a computer, for 2026: income €50,400, spent €44,018.50 and saved €6,381.50, each month's spending against its income, the budget buckets against their goals, and a table of categories by month in which the months above average are shaded.">
   </picture>
 </p>
 <p align="center">
@@ -24,7 +21,7 @@ You run your own copy. Spencer is open source, and free accounts at Supabase, Go
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/month-dark.png">
-    <img src="docs/assets/screenshots/month-light.png" width="23%" alt="The Month screen for December 2026: income €4,200, spent €3,528.06, €671.94 left, each budget bucket's spending against its goal, and a donut chart by category.">
+    <img src="docs/assets/screenshots/month-light.png" width="23%" alt="The Month screen for December 2026: income €4,200, spent €3,738.74, €461.26 left, each budget bucket's spending against its goal, and a donut chart by category.">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/year-dark.png">
