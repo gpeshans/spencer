@@ -2,6 +2,7 @@
 
 import { CircleAlert } from 'lucide-react';
 import {
+  AI_NOTE,
   formatNarrative,
   formatPeriod,
   formatValue,
@@ -33,6 +34,7 @@ export function ReportView({ report, format, actions }: { report: ReportDocument
           {(period || report.assumptions.length > 0) && (
             <p className="text-xs text-muted-foreground">{[period, ...report.assumptions].filter(Boolean).join(' · ')}</p>
           )}
+          <p className="text-xs text-muted-foreground">{AI_NOTE}</p>
         </div>
         {actions}
       </div>

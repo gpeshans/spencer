@@ -106,6 +106,8 @@ describe('GET /api/reports/runs/[runId]/pdf', () => {
       expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
       // Geist is embedded, not the built-in Helvetica.
       expect(pdf.toString('latin1')).toMatch(/\/FontName \/[A-Z]{6}\+Geist/);
+      // Software can tell that an AI wrote it. The file's properties name each value by its object's number.
+      expect(pdf.toString('latin1')).toMatch(/\n(\d+) 0 obj\n\(AI-generated\)\nendobj[\s\S]*\/Keywords \1 0 R/);
     }
   });
 

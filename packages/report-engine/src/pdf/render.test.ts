@@ -174,10 +174,23 @@ const report = (rows: number): ReportDocument => ({
   ]),
 });
 
+/** What draws the pages, unpacked. */
+function drawnIn(pdf: Buffer): string {
+  const packed = pdf.toString('latin1').matchAll(/\/FlateDecode\s*>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g);
+  return Array.from(packed, ([, stream]) => inflateSync(Buffer.from(stream!, 'latin1')).toString('latin1')).join('\n');
+}
+
+/** The words on the pages, line by line. Only for Helvetica, whose text isn't stored as glyph numbers. */
+function wordsIn(pdf: Buffer): string {
+  const lines = Array.from(drawnIn(pdf).matchAll(/\[([^\]]*)\] TJ/g), ([, line]) =>
+    Array.from(line!.matchAll(/<([0-9a-f]*)>/gi), ([, hex]) => Buffer.from(hex!, 'hex').toString('latin1')).join(''),
+  );
+  return lines.join('\n');
+}
+
 /** The colours that pages are drawn in, as hex. */
 function colorsIn(pdf: Buffer): Set<string> {
-  const packed = pdf.toString('latin1').matchAll(/\/FlateDecode\s*>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g);
-  const drawn = Array.from(packed, ([, stream]) => inflateSync(Buffer.from(stream!, 'latin1')).toString('latin1')).join('\n');
+  const drawn = drawnIn(pdf);
   const hex = (share: string) => Math.round(Number(share) * 255).toString(16).padStart(2, '0');
   return new Set(Array.from(drawn.matchAll(/([\d.]+) ([\d.]+) ([\d.]+) scn/gi), ([, r, g, b]) => `#${hex(r!)}${hex(g!)}${hex(b!)}`));
 }
@@ -209,6 +222,16 @@ describe('renderReportPdf', () => {
     expect(branded).toContain('#0c4b3a');
     expect(branded).toContain('#737373');
     expect(branded).not.toContain('#0a0a0a');
+  });
+
+  it('says that an AI wrote it, on the page and in the file’s properties', async () => {
+    // Without a narrative too: the AI also wrote the title, the summary and the queries.
+    for (const shown of [report(3), { ...report(3), narrative: null }]) {
+      const pdf = await renderReportPdf(shown, { locale: 'de-DE' });
+      expect(wordsIn(pdf)).toContain('An AI wrote this report. It can get things wrong, so check important figures.');
+      // The properties name each value by its object's number.
+      expect(pdf.toString('latin1')).toMatch(/\n(\d+) 0 obj\n\(AI-generated\)\nendobj[\s\S]*\/Keywords \1 0 R/);
+    }
   });
 
   it('fetches nothing and links nowhere', async () => {

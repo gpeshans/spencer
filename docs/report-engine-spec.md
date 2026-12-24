@@ -483,6 +483,7 @@ Cost comes from a price table that includes cache pricing. beep-server's recorde
   - SQL, parameters, cost and failure causes never enter it.
   - **Added in M3 (v2):** the period and comparison period, the assumptions, the narrative, a verification per section (verified, unverified, truncated) and the sources (one sentence per section on how its numbers were computed). Derived values become extra columns or figures of their section.
   - **On the page and in the PDF:** only "unverified" shows, as a badge or marker; verified sections stay plain. The sources sit at the end, collapsed on the page.
+  - **Written by an AI:** every report says so under its title (`AI_NOTE`), with or without a narrative, on the page and in the PDF. People have to be told (EU AI Act, Article 50).
   - **Saving the document** waits for M5 (stage 9).
 - **Values.**
   - Each column's format comes from the semantic model: a metric's unit, a plain column's `columnUnits` entry, or the grain of a time column (labelled "Month", "Week" and so on).
@@ -506,7 +507,7 @@ Cost comes from a price table that includes cache pricing. beep-server's recorde
   - **Page:** A4, in the consumer's TTF fonts; spencer passes Geist from the `geist` package, and without fonts the PDF uses Helvetica.
   - **Charts:** horizontal bars are flex views; upright bars, lines and pie rings are SVG.
   - **Tables:** a table's header row repeats on every page it runs onto.
-  - **Contents:** the PDF shows the chart and then its table, with a footer carrying the name and "Page N of M".
+  - **Contents:** the PDF shows the chart and then its table, with a footer carrying the name and "Page N of M". Its properties carry the keyword `AI-generated`, so that software can tell too.
   - **react-pdf limits found:**
     - A line height set on the page throws the page-number text off the page.
     - A fixed row loses pages next to other fixed rows.

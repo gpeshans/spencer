@@ -116,6 +116,7 @@ This is the working copy inside spencer. It is meant to be published as `querybr
     - The consumer's `brand` and `logo` (filled SVG paths) head the first page. Its `colors` replace the neutral greys, all or some.
     - Figures, charts and tables come from the same document as the app's page.
     - Every page carries a footer with page numbers.
+    - The first page says that an AI wrote the report, and the file's keywords say `AI-generated`. An app that shows the report itself should show `AI_NOTE` from `report-engine/report` too.
   - **Nothing is fetched while rendering:** no images, no remote fonts, no links.
 
 ## License
