@@ -20,10 +20,10 @@ export const reportsConfig = {
   limits: {
     /** LLM spend per run, across its requests. */
     runUsd: 0.5,
-    /** LLM spend over the last 24 hours, across the household: the API key is shared. */
+    /** LLM spend over the last 24 hours, all households together: they share the API key. */
     dailyUsd: 5,
-    /** New runs per person per hour. */
-    runsPerHour: 20,
+    /** Reports a household can start in a day, and also a person, if they change household (migration 0021). */
+    reportsPerDay: 5,
   },
   /** Spencer shows the household's category, bucket and member names to the LLM (decided 2026-11-16). */
   shareValues: true,

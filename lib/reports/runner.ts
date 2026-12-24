@@ -30,8 +30,7 @@ import { flushTraces, traceRun, type TraceLlmCall } from './tracing';
  * as it happens (docs/report-engine-spec.md §9).
  */
 
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
+const DAY_MS = 24 * 3_600_000;
 
 /**
  * Work on a run stops after this long, so it always ends saved, inside the
@@ -40,7 +39,7 @@ const DAY_MS = 24 * HOUR_MS;
  */
 export const RUN_DEADLINE_MS = 270_000;
 
-/** The household's LLM spend over the last 24 hours stays under the daily budget. */
+/** All households' LLM spend over the last 24 hours stays under the daily budget. */
 const dailyBudget: SpendGuard = {
   async before() {
     const spent = await spentSince(new Date(Date.now() - DAY_MS));
@@ -207,5 +206,3 @@ async function expireIfDue(state: RunState, owner: Owner): Promise<RunState> {
   }
   return state;
 }
-
-export const RUN_LIMIT_WINDOW_MS = HOUR_MS;

@@ -155,7 +155,7 @@ How it works:
 
 The design is in [the report engine spec](report-engine-spec.md).
 
-**Cost.** In the evaluation set, a question costs about $0.05 in API usage. Spencer stops a single report at $0.50 and the whole deployment, all households together, at $5 a day, and allows 20 reports per person per hour. The limits are in `reports.config.ts`.
+**Cost.** In the evaluation set, a question costs about $0.05 in API usage. Spencer stops a single report at $0.50 and the whole deployment, all households together, at $5 a day, and a household can make 5 reports a day. The limits are in `reports.config.ts`.
 
 1. **Create two secrets.** Generate two random values, one for the reports login's password and one for the key that signs each query's household. Hexadecimal values keep the password safe to put in a URL:
 
@@ -223,13 +223,31 @@ No _Households_ in the sidebar or the menu? You aren't an admin yet. Set `is_adm
 In _Households_, choose _New household_ and set its name, currency, number format and time zone. It starts with the default categories and budget. Then add the family's addresses to it. The first of them to sign in owns the household, and sets up its income and budget.
 
 - **Families can't see each other's data.** Row-level security keeps every household to itself, and an admin gets no exception: the screen shows names, addresses and settings only. Whoever can open your Supabase project can read everything in it, though, so tell the other family that.
-- **Reports share your API key** and the daily spending cap.
+- **Reports share your API key** and the daily spending cap. Each household can make 5 a day.
 
 ### Opening sign-up
 
 Sign-up is closed until an admin opens it: in _Households_, choose _Open sign-up_. From then on, anyone with a Google account can sign in and set up a household of their own, which they own. They can't see any other household. _Close sign-up_ stops new ones; the households that exist keep working.
 
+Sign-up also stops by itself once there are 50 households. _Change limit_, in the same place, raises that, and sign-up goes on. You can still add households yourself when it's full.
+
 Before you open it, publish the Google app, because in _Testing_ only its test users can sign in. Everyone's reports share your API key and the daily spending cap.
+
+### What a household can use
+
+| Limit | Default | Where to change it |
+|---|---|---|
+| Reports a day | 5 | `reportsPerDay` in `reports.config.ts` |
+| New spendings, income and categories a day, together | 500 | `max_entries_per_day` in the database |
+| People, with those who haven't signed in yet | 10 | `max_people` in the database |
+
+A day starts at midnight UTC. To change the last two, run this in Supabase's SQL editor:
+
+```sql
+update private.settings set max_people = 12, max_entries_per_day = 1000;
+```
+
+Households that are over a new limit keep what they have. What you import in the SQL editor doesn't count.
 
 ### The household's owner
 
@@ -330,6 +348,7 @@ Then run `git push` to update your fork on GitHub, and Vercel deploys it.
 | `0018_delete_account` | People can delete their account, or a household they are alone in. What they recorded in a shared household stays. |
 | `0019_bucket_names` | Renames two buckets: "Savings & Investments" to Investments, and "Emergency" to Savings. The category Savings moves to the bucket of that name, past months included. Deploy the new code right after it. |
 | `0020_default_categories` | The categories a new household starts with: 18 for expenses and 6 for income. Households that people are in keep theirs. |
+| `0021_household_limits` | Limits for each household: reports and new entries a day, and people. Sign-up closes by itself at 50 households. Apply it before you deploy the new code. |
 
 ### Environment variables
 

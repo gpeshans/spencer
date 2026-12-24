@@ -102,6 +102,10 @@ export default function PrivacyPage() {
             companies that run our servers include IP addresses too, and go after 7 days at most.
           </li>
           <li>What each report cost stays, without your name.</li>
+          <li>
+            If you made a report on the day you delete your account, a code made from your email address stays, usually until the next
+            day. It keeps the daily limit on reports working.
+          </li>
           <li>Deleted data can remain in backups for up to 30 days.</li>
           <li>Google keeps Spencer on the list of apps connected to your Google account until you remove it there.</li>
         </ul>

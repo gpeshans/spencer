@@ -43,10 +43,10 @@ describe('streamRun', () => {
   });
 
   it("turns an error answer into the server's message", async () => {
-    respondWith(Response.json({ error: { code: 'rate_limited', message: 'You can start 20 reports an hour.' } }, { status: 429 }));
+    respondWith(Response.json({ error: { code: 'rate_limited', message: 'Your household can make 5 reports a day.' } }, { status: 429 }));
     const error = await streamRun('/api/reports/runs', {}, () => {}).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ReportApiError);
-    expect(error).toMatchObject({ status: 429, code: 'rate_limited', message: 'You can start 20 reports an hour.' });
+    expect(error).toMatchObject({ status: 429, code: 'rate_limited', message: 'Your household can make 5 reports a day.' });
   });
 
   it('resolves with what it got when the connection drops, so the page can poll', async () => {

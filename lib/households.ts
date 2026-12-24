@@ -4,6 +4,9 @@ import { zoneNameNow } from '@/lib/time-zones';
 
 /** What the household screens work with. */
 
+/** The highest that an admin can set the number of households to. */
+export const MAX_HOUSEHOLDS = 100_000;
+
 export interface HouseholdPerson {
   email: string;
   name: string | null;

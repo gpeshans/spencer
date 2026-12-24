@@ -82,7 +82,7 @@ People delete their own account under **Account** (`app/(app)/account/`). Someon
 - **An owner** with others in the household makes someone else the owner first.
 - **An admin** can't delete their account in the app, so that Spencer never ends up without one.
 
-Two things stay. The cost of each report request does, without a name, because the daily budget counts it. And a report that someone else has made keeps the names it was written with.
+Three things stay. The cost of each report request does, without a name, because the daily budget counts it. A report that someone else has made keeps the names it was written with. And if they made a report that day, a hash of their email address stays until someone uses Spencer on a later day, so that a new account doesn't start at zero again (`0021_household_limits`).
 
 ## Reports
 
@@ -100,6 +100,7 @@ Reports answer a question in plain language with a report: a headline, short ins
 - **Every table is scoped and locked down.** Row-level security scopes each table to the household. Tables have only the grants they need (`0007_tighten_table_grants`). The allow-list itself is hidden from the API (`0002_lock_allowed_emails`). Direct API writes can't change a spending's author or store malformed values (`0009_reporting_hardening`).
 - **Sign-in redirects are pinned.** In production, sign-in returns to `NEXT_PUBLIC_SITE_URL` rather than to a host named in the request's headers, so a spoofed header can't send someone elsewhere once they're signed in. The session cookies are `Secure` there too.
 - **Reports are read-only.** Their SQL runs as a separate login, read-only, over views only. It's scoped to one household by a value signed with a key kept in Supabase Vault, so even wrong SQL can't reach another household's rows. Each report and each day have a spending cap (`reports.config.ts`).
+- **One household can't use up what everyone shares.** It can make 5 reports and add 500 entries (spendings, income and categories) a day, and have 10 people. The database counts reports and entries as they happen (`0021_household_limits`), so deleting something frees nothing, and requests sent at the same moment can't pass a limit together. A day is a UTC day. Sign-up closes by itself at 50 households.
 - **What leaves your Supabase project:**
   - Google sees sign-ins.
   - Anthropic sees report questions, their query results, and your category, bucket and person names, and only when someone runs a report.
