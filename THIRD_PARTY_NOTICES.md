@@ -38,7 +38,7 @@ Copyright 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0, t
 
 ## Lucide icons
 
-The README banner (`docs/assets/banner.html`, and the `banner-light.png` and `banner-dark.png` made from it) draws icons from [Lucide](https://lucide.dev). The smartphone and chevron icons come from the Feather project, under the MIT License that follows the ISC License. The screenshots in `docs/assets/screenshots/` show Lucide icons too, as the app draws them through the `lucide-react` package.
+The README banner (`docs/assets/banner.html`, and the `banner.png` made from it) draws icons from [Lucide](https://lucide.dev). The screenshots in `docs/assets/screenshots/` show Lucide icons too, as the app draws them through the `lucide-react` package. Some of those, such as the plus and the chevrons, come from the Feather project, under the MIT License that follows the ISC License.
 
 ```
 ISC License
