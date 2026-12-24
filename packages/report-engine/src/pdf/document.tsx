@@ -1,7 +1,7 @@
 import { Circle, Document, Line, Page, Path, Polyline, Rect, StyleSheet, Svg, Text, View } from '@react-pdf/renderer';
 import type { ReactNode } from 'react';
 
-import type { ChartPoint, ChartSpec, Figure, ReportBlock, ReportDocument, ReportSection, ReportTable } from '../report/document';
+import { AI_NOTE, type ChartPoint, type ChartSpec, type Figure, type ReportBlock, type ReportDocument, type ReportSection, type ReportTable } from '../report/document';
 import { isNumeric, type FormatOptions } from '../report/format';
 import { formatNarrative, formatPeriod, formatValue } from './format';
 import { extent, labelEvery, niceTicks, pieSlices } from './geometry';
@@ -126,7 +126,15 @@ export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfL
   const drawing: Drawing = { format, colors, styles };
   const footer = [look.brand, report.title].filter(Boolean).join(' · ');
   return (
-    <Document title={report.title} subject={report.summary} creator={look.brand ?? undefined} producer={look.brand ?? undefined} language={look.locale}>
+    <Document
+      title={report.title}
+      subject={report.summary}
+      // AI_NOTE for software, which reads a file's properties rather than its pages.
+      keywords="AI-generated"
+      creator={look.brand ?? undefined}
+      producer={look.brand ?? undefined}
+      language={look.locale}
+    >
       <Page size="A4" style={[styles.page, { fontFamily: look.family }]} wrap>
         {/*
           Two full-width fixed texts, one aligned left and one right. A fixed row, or a
@@ -165,6 +173,7 @@ export function ReportPdf({ report, look }: { report: ReportDocument; look: PdfL
           )}
           {report.assumptions.length > 0 && <Text style={styles.meta}>Assumes: {report.assumptions.join(' ')}</Text>}
           {look.asOf && <Text style={styles.meta}>Data as of {look.asOf}</Text>}
+          <Text style={styles.meta}>{AI_NOTE}</Text>
         </View>
         {report.narrative && (
           <View style={styles.narrative} wrap={false}>

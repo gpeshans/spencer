@@ -7,6 +7,7 @@ export { buildVocabulary } from '../plan/vocabulary';
 export { buildReport, DEFAULT_PALETTE, type ReportOptions } from './build';
 export { chartFor, isColor, MAX_BARS, MAX_SERIES, MAX_SLICES, type ChartInput } from './chart';
 export { humanize, roleOf, unitFormat, type ColumnRole, type ReportVocabulary } from './columns';
+export { AI_NOTE } from './document';
 export type {
   ChartPoint,
   ChartSeries,

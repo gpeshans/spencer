@@ -91,7 +91,7 @@ Reports answer a question in plain language with a report: a headline, short ins
 1. **Understand and plan.** Claude, Anthropic's model, reads the question and plans the report's sections against a description of the reporting views (`supabase/reporting/semantic-model.json`). An unclear question gets a question back. A large plan, or one that might go over its budget, waits for your approval first.
 2. **Write and check the SQL.** Claude writes each section's SQL, and code checks it with the real Postgres parser before it runs: a single `SELECT`, over the reporting views only, calling only allow-listed functions.
 3. **Run it.** All of a report's SQL runs in one read-only transaction, under the separate `reports_login` database login, which sees only the asking household's rows.
-4. **Verify and narrate.** Code recomputes the numbers it can with SQL compiled from the plan, and marks any section it couldn't verify. Claude then writes the headline and insights from the checked results.
+4. **Verify and narrate.** Code recomputes the numbers it can with SQL compiled from the plan, and marks any section it couldn't verify. Claude then writes the headline and insights from the checked results. Every report says, on the page and in the PDF, that an AI wrote it. The PDF's properties say so too, for software that reads them.
 
 ## Security
 

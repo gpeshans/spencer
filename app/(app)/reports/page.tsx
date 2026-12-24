@@ -24,8 +24,8 @@ export default async function ReportsPage() {
       <div className="flex flex-col gap-1">
         <PageTitle>Reports</PageTitle>
         <p className="text-sm text-muted-foreground">
-          Ask a question about your household’s spending and income, and get a report with charts and tables that
-          you can download as a PDF. Your household can make {reportsConfig.limits.reportsPerDay} reports a day.
+          Ask a question about your household’s spending and income, and an AI writes a report with charts and tables
+          that you can download as a PDF. Your household can make {reportsConfig.limits.reportsPerDay} reports a day.
         </p>
       </div>
 

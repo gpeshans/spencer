@@ -143,6 +143,12 @@ export interface ReportDocument {
   sources: ReportSource[];
 }
 
+/**
+ * Shown on every report, on the page and in the PDF: people have to be told that
+ * an AI wrote it (EU AI Act, Article 50).
+ */
+export const AI_NOTE = 'An AI wrote this report. It can get things wrong, so check important figures.';
+
 /** Labels and colours for a dimension's values, e.g. a category's colour. */
 export interface ValueStyle {
   label?: string;

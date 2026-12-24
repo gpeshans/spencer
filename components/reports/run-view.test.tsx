@@ -230,6 +230,20 @@ describe('RunView', () => {
     expect(html).toContain('Spend by category, from 2026-10-01 to 2026-10-31.');
   });
 
+  it('says that an AI wrote the report, once there is one', () => {
+    const note = 'An AI wrote this report. It can get things wrong, so check important figures.';
+    const results: RunState['results'] = [
+      { section: 'by_category', status: 'ok', sql: 'select 1', params: [], summary: 'Spend per category.', columns: [], rows: [], truncated: false, attempts: 1, problems: [] },
+    ];
+    for (const status of ['succeeded', 'partial'] as const) {
+      const { body } = split(render(base({ status, plan, results })));
+      expect(body.split(note), status).toHaveLength(2);
+    }
+    for (const status of ['planning', 'executing', 'failed', 'rejected'] as const) {
+      expect(render(base({ status, plan, results })), status).not.toContain(note);
+    }
+  });
+
   it('shows the checking and writing steps while a run finishes', () => {
     const html = render(base({ status: 'executing', stage: 'narrating', plan }));
     expect(html).toContain('Checking the numbers');
